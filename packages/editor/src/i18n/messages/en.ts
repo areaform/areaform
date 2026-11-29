@@ -312,6 +312,7 @@ export const en = {
     'preset.warehouse': 'Warehouse',
     'preset.cafe': 'Café',
     'preset.mall': 'Shopping centre',
+    'preset.storage': 'Self-storage',
     'preset.flat': 'Flat',
     'languages.fillingIn': 'Filling in',
     'languages.fillingInField': 'Language you are filling in',

@@ -107,6 +107,7 @@ export const uk: Messages = {
     'category.office': 'Кабінет',
     'category.open-space': 'Відкритий простір',
     'category.parking': 'Паркінг',
+    'category.reception': 'Рецепція',
     'category.registration': 'Реєстрація',
     'category.road': 'Проїзд',
     'category.room': 'Кімната',

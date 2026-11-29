@@ -1,0 +1,582 @@
+<!doctype html>
+<!--
+    An example client site (ADR-0022's update 2026-11-20): a made-up self-storage business's home
+    page with the demo building's plan in 3D, its four unit sizes with prices, each linking to the
+    reservation demo at /storage-leasing/, and a 2D plan that draws the way from the entrance to
+    any unit. Boxwell Storage, its prices and its address are invented. One file, no build, no fonts
+    or scripts from anyone but Areaform's own embed.js; kept out of search engines.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Boxwell Storage · an example site · Areaform</title>
+        <meta
+            name="description"
+            content="An example site: a made-up self-storage building with its Areaform plan, four unit sizes with prices, reservations on the plan and the way to each unit."
+        />
+        <meta name="robots" content="noindex" />
+        <!-- Share tags, for a link sent to a prospect; still kept out of search -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Areaform" />
+        <meta property="og:url" content="https://areaform.app/examples/boxwell/" />
+        <meta property="og:title" content="Boxwell Storage · an example site · Areaform" />
+        <meta
+            property="og:description"
+            content="An example site: a made-up self-storage building with its Areaform plan, four unit sizes with prices, reservations on the plan and the way to each unit."
+        />
+        <meta property="og:image" content="https://areaform.app/og.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" href="https://areaform.app/favicon.svg" type="image/svg+xml" />
+        <style>
+            :root {
+                --paper: #f5f2ec;
+                --paper-2: #ebe6dc;
+                --card: #ffffff;
+                --ink: #20262b;
+                --muted: #5f646a;
+                --line: rgb(32 38 43 / 0.12);
+                --accent: #c4621d;
+                --accent-deep: #9f4c12;
+                --on-accent: #ffffff;
+                --good: #2f7a52;
+                --sans:
+                    'Avenir Next', Avenir, ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+                    Roboto, sans-serif;
+                --wrap: 1160px;
+                --gut: clamp(16px, 5vw, 48px);
+            }
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font: 400 17px / 1.6 var(--sans);
+                -webkit-font-smoothing: antialiased;
+            }
+            h1,
+            h2,
+            h3,
+            p,
+            dl,
+            dd,
+            ul {
+                margin: 0;
+            }
+            a {
+                color: inherit;
+            }
+            :focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+            .wrap {
+                max-width: calc(var(--wrap) + 2 * var(--gut));
+                margin: 0 auto;
+                padding-inline: var(--gut);
+            }
+
+            /* the example bar: Areaform's, not Boxwell's */
+            .example {
+                background: #0b0c0e;
+                color: #dfe3e8;
+                font:
+                    400 14px / 1.4 system-ui,
+                    sans-serif;
+            }
+            .example .wrap {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 4px 16px;
+                padding-block: 10px;
+            }
+            .example a {
+                color: #fff;
+                font-weight: 500;
+                text-underline-offset: 3px;
+            }
+
+            /* Boxwell's own page */
+            header .wrap {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                padding-block: 20px;
+            }
+            .brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 22px;
+                font-weight: 700;
+                letter-spacing: 0.01em;
+                text-decoration: none;
+            }
+            /* Boxwell's mark: a box seen from above */
+            .mark {
+                width: 24px;
+                height: 24px;
+                border: 3px solid var(--accent);
+                border-radius: 3px;
+                background: linear-gradient(var(--accent), var(--accent)) center / 3px 100%
+                    no-repeat;
+            }
+            header nav ul {
+                display: flex;
+                gap: 24px;
+                padding: 0;
+                list-style: none;
+            }
+            header nav a {
+                color: var(--muted);
+                text-decoration: none;
+            }
+            header nav a:hover {
+                color: var(--ink);
+            }
+            .button {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                padding: 0 20px;
+                border-radius: 8px;
+                background: var(--accent);
+                color: var(--on-accent);
+                font-weight: 600;
+                text-decoration: none;
+                transition: background-color 160ms ease;
+            }
+            .button:hover {
+                background: var(--accent-deep);
+            }
+            .button-quiet {
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+            }
+            .button-quiet:hover {
+                background: var(--paper-2);
+            }
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .hero .wrap {
+                display: grid;
+                gap: 32px;
+                align-items: center;
+                padding-block: 24px 64px;
+            }
+            .where {
+                color: var(--muted);
+                font-size: 15px;
+            }
+            .where strong {
+                color: var(--good);
+                font-weight: 600;
+            }
+            h1 {
+                margin-block: 12px 16px;
+                font-size: clamp(34px, 4vw, 52px);
+                line-height: 1.08;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+            }
+            .lead {
+                max-width: 34em;
+                margin-bottom: 28px;
+                color: var(--muted);
+                font-size: 19px;
+            }
+            .plan-frame {
+                height: 460px;
+                overflow: hidden;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                background: var(--card);
+            }
+            @media (min-width: 960px) {
+                .hero .wrap {
+                    grid-template-columns: 5fr 7fr;
+                }
+            }
+
+            section {
+                padding-block: 64px;
+                border-top: 1px solid var(--line);
+            }
+            .head {
+                max-width: 40em;
+                margin-bottom: 32px;
+            }
+            h2 {
+                margin-bottom: 10px;
+                font-size: clamp(26px, 3vw, 36px);
+                line-height: 1.15;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+            }
+            .head p {
+                color: var(--muted);
+            }
+
+            /* the four sizes */
+            .sizes {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 16px;
+                padding: 0;
+                list-style: none;
+            }
+            .size {
+                display: grid;
+                grid-template-rows: auto auto 1fr auto;
+                gap: 8px;
+                padding: 22px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--card);
+            }
+            /* each size drawn to scale: a 4 m square is the card's width */
+            .size .box {
+                height: 64px;
+                display: flex;
+                align-items: flex-end;
+                margin-bottom: 4px;
+            }
+            .size .box span {
+                display: block;
+                border: 2px solid var(--accent);
+                border-radius: 3px;
+                background: color-mix(in oklab, var(--accent) 14%, var(--card));
+            }
+            .size h3 {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                font-size: 20px;
+            }
+            .size .price {
+                font-variant-numeric: tabular-nums;
+            }
+            .size .per {
+                color: var(--muted);
+                font-size: 14px;
+                font-weight: 400;
+            }
+            .size .area {
+                color: var(--muted);
+                font-size: 15px;
+            }
+            .size .fits {
+                font-size: 15px;
+            }
+            .size .button {
+                justify-self: start;
+                margin-top: 8px;
+            }
+
+            /* finding your unit */
+            .find .wrap {
+                display: grid;
+                gap: 32px;
+            }
+            .steps {
+                display: grid;
+                gap: 16px;
+                padding: 0;
+                list-style: none;
+                counter-reset: step;
+            }
+            .steps li {
+                display: grid;
+                grid-template-columns: 32px 1fr;
+                gap: 12px;
+                counter-increment: step;
+            }
+            .steps li::before {
+                content: counter(step);
+                display: grid;
+                place-items: center;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: var(--paper-2);
+                font-weight: 700;
+            }
+            .steps strong {
+                display: block;
+            }
+            .steps span {
+                color: var(--muted);
+                font-size: 15px;
+            }
+            @media (min-width: 960px) {
+                .find .wrap {
+                    grid-template-columns: 4fr 8fr;
+                    align-items: start;
+                }
+            }
+
+            .facts {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 16px;
+            }
+            .facts div {
+                padding: 18px 20px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--card);
+            }
+            .facts dt {
+                color: var(--muted);
+                font-size: 14px;
+            }
+            .facts dd {
+                font-size: 18px;
+                font-weight: 600;
+            }
+
+            footer .wrap {
+                padding-block: 32px 48px;
+                color: var(--muted);
+                font-size: 14px;
+            }
+
+            @media (max-width: 720px) {
+                header nav {
+                    display: none;
+                }
+                .plan-frame {
+                    height: 360px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="example">
+            <div class="wrap">
+                <span
+                    >An example site: Boxwell Storage is made up, to show an Areaform plan, unit
+                    reservations and directions on a self-storage business’s own page.</span
+                >
+                <a href="https://areaform.app/self-storage/">Areaform for self-storage →</a>
+            </div>
+        </div>
+
+        <header>
+            <div class="wrap">
+                <a class="brand" href="#top"
+                    ><span class="mark" aria-hidden="true"></span>Boxwell Storage</a
+                >
+                <nav aria-label="Boxwell">
+                    <ul>
+                        <li><a href="#sizes">Sizes and prices</a></li>
+                        <li><a href="#find">Find your unit</a></li>
+                        <li><a href="#visit">Visit us</a></li>
+                    </ul>
+                </nav>
+                <a class="button" href="https://areaform.app/storage-leasing/">Reserve a unit</a>
+            </div>
+        </header>
+
+        <main id="top">
+            <div class="hero">
+                <div class="wrap">
+                    <div>
+                        <p class="where">
+                            <strong>Open today 8:00–20:00</strong> · Mill Lane, Alderbury
+                        </p>
+                        <h1>Storage from a 1&nbsp;m² locker to an 11&nbsp;m² room</h1>
+                        <p class="lead">
+                            Two dry, heated floors with a goods lift, a loading bay you can back up
+                            to, and trolleys at the door. See which units are free, reserve one, and
+                            find it on the plan.
+                        </p>
+                        <div class="actions">
+                            <a class="button" href="#sizes">Choose a size</a>
+                            <a class="button button-quiet" href="#find">Find your unit</a>
+                        </div>
+                    </div>
+                    <!-- The Areaform snippet, as Boxwell would paste it -->
+                    <div class="plan-frame">
+                        <div
+                            data-areaform="sp_demo-storage"
+                            data-view="3d"
+                            data-motion="tour"
+                            style="height: 100%"
+                        ></div>
+                    </div>
+                </div>
+            </div>
+
+            <section id="sizes" aria-labelledby="sizes-h">
+                <div class="wrap">
+                    <div class="head">
+                        <h2 id="sizes-h">Four sizes, one price a month</h2>
+                        <p>
+                            No deposit and no fixed term: give a week’s notice. Reserve online for
+                            free and pay at reception on your first visit.
+                        </p>
+                    </div>
+                    <ul class="sizes">
+                        <li class="size">
+                            <div class="box" aria-hidden="true">
+                                <span style="width: 16px; height: 16px"></span>
+                            </div>
+                            <h3>
+                                Locker
+                                <span class="price">€19<span class="per"> a month</span></span>
+                            </h3>
+                            <p class="area">1 m², first floor</p>
+                            <p class="fits">Documents, a few boxes, sports kit or a bike.</p>
+                            <a
+                                class="button button-quiet"
+                                href="https://areaform.app/storage-leasing/?size=locker"
+                                >Reserve a locker</a
+                            >
+                        </li>
+                        <li class="size">
+                            <div class="box" aria-hidden="true">
+                                <span style="width: 16px; height: 48px"></span>
+                            </div>
+                            <h3>
+                                Small
+                                <span class="price">€39<span class="per"> a month</span></span>
+                            </h3>
+                            <p class="area">About 3 m²</p>
+                            <p class="fits">The contents of a box room, or 30 moving boxes.</p>
+                            <a
+                                class="button button-quiet"
+                                href="https://areaform.app/storage-leasing/?size=small"
+                                >Reserve a small unit</a
+                            >
+                        </li>
+                        <li class="size">
+                            <div class="box" aria-hidden="true">
+                                <span style="width: 24px; height: 64px"></span>
+                            </div>
+                            <h3>
+                                Medium
+                                <span class="price">€69<span class="per"> a month</span></span>
+                            </h3>
+                            <p class="area">About 6 m²</p>
+                            <p class="fits">A one-bedroom flat, or a small shop’s stock.</p>
+                            <a
+                                class="button button-quiet"
+                                href="https://areaform.app/storage-leasing/?size=medium"
+                                >Reserve a medium unit</a
+                            >
+                        </li>
+                        <li class="size">
+                            <div class="box" aria-hidden="true">
+                                <span style="width: 48px; height: 64px"></span>
+                            </div>
+                            <h3>
+                                Large
+                                <span class="price">€119<span class="per"> a month</span></span>
+                            </h3>
+                            <p class="area">About 11 m², on both floors</p>
+                            <p class="fits">A three-bedroom house, or business stock on pallets.</p>
+                            <a
+                                class="button button-quiet"
+                                href="https://areaform.app/storage-leasing/?size=large"
+                                >Reserve a large unit</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="find" id="find" aria-labelledby="find-h">
+                <div class="wrap">
+                    <div>
+                        <div class="head">
+                            <h2 id="find-h">Find your unit</h2>
+                            <p>
+                                Tap your unit’s number on the plan to see the way from the entrance,
+                                by the goods lift if you bring a trolley.
+                            </p>
+                        </div>
+                        <ol class="steps">
+                            <li>
+                                <div>
+                                    <strong>Park by the entrance</strong>
+                                    <span>Ten spaces, free for customers.</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Or back up to the roller door</strong>
+                                    <span>Three unloading bays on the right of the building.</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Take the goods lift upstairs</strong>
+                                    <span
+                                        >Lockers and the smaller units are on the first floor.</span
+                                    >
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                    <!-- The same snippet in 2D, with Here at the entrance -->
+                    <div class="plan-frame">
+                        <div
+                            data-areaform="sp_demo-storage"
+                            data-view="2d"
+                            data-here="level-0:4,0.8"
+                            style="height: 100%"
+                        ></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="visit" aria-labelledby="visit-h">
+                <div class="wrap">
+                    <div class="head">
+                        <h2 id="visit-h">Visit us</h2>
+                        <p>Reception is just inside the entrance from the car park.</p>
+                    </div>
+                    <dl class="facts">
+                        <div>
+                            <dt>Reception</dt>
+                            <dd>8:00–20:00 every day</dd>
+                        </div>
+                        <div>
+                            <dt>Your unit</dt>
+                            <dd>6:00–22:00 with your code</dd>
+                        </div>
+                        <div>
+                            <dt>Address</dt>
+                            <dd>4 Mill Lane, Alderbury</dd>
+                        </div>
+                        <div>
+                            <dt>Phone</dt>
+                            <dd>555 0182</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="wrap">
+                Boxwell Storage, its prices and its address are invented for this example. Plan,
+                reservations and directions by Areaform.
+            </div>
+        </footer>
+
+        <script src="https://cdn.areaform.app/v1/embed.js" async></script>
+    </body>
+</html>

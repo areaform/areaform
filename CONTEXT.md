@@ -31,7 +31,7 @@ Where an Inner Space's plan lies in its unit: turned by `rotation`, then moved b
 _Avoid_: Transform, Placement, Alignment
 
 **Space Kind**:
-What sort of place a Space is (exhibition, office, store, warehouse, cafe, mall, flat, or client-defined). It only selects a Preset; it never changes how the core behaves.
+What sort of place a Space is (exhibition, office, store, warehouse, cafe, mall, storage, flat, or client-defined). It only selects a Preset; it never changes how the core behaves.
 _Avoid_: Type, Category, Template
 
 **Preset**:
