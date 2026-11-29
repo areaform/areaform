@@ -35,7 +35,7 @@ const point = z.tuple([z.number(), z.number()]);
 export const INSTRUCTIONS = `Builds a Draft of a Space from a design Source (a Figma frame or an image) for a person to review, and updates plans saved earlier from the person's own data.
 
 Work in this order:
-1. create_draft with the Space Kind (exhibition, office, store, warehouse, cafe, mall, flat); ask if the Source doesn't make it clear.
+1. create_draft with the Space Kind (exhibition, office, store, warehouse, cafe, mall, storage, flat); ask if the Source doesn't make it clear.
 2. calibrate from a dimension shown on the Source. Never guess the scale: if the Source shows no known length, ask the person for one.
 3. attach_source with an image of the whole Source: a file path, or a URL such as the one the Figma MCP's get_screenshot returns.
 4. For a Figma frame, figma_extract first: it proposes Commands for layers named by the convention and lists the layers it skipped.
@@ -109,7 +109,7 @@ export function createServer(
                 kind: z
                     .string()
                     .describe(
-                        'Space Kind: exhibition, office, store, warehouse, cafe, mall, flat or client-defined',
+                        'Space Kind: exhibition, office, store, warehouse, cafe, mall, storage, flat or client-defined',
                     ),
                 size: z
                     .tuple([z.number().positive(), z.number().positive()])
