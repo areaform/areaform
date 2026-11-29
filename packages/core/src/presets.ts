@@ -130,6 +130,23 @@ export const defaultPresets: Record<string, Preset> = {
         ],
         zoneCategory: 'unit',
     },
+    storage: {
+        label: 'Self-storage',
+        gridStep: 0.25,
+        levelHeight: 3,
+        categories: [
+            // A storage unit or a locker: what customers rent, so units must not overlap.
+            { id: 'unit', label: 'Unit', exclusive: true, walkAround: true },
+            { id: 'corridor', label: 'Corridor', restricted: true },
+            { id: 'reception', label: 'Reception' },
+            { id: 'loading-dock', label: 'Loading bay' },
+            { id: 'parking', label: 'Parking' },
+            { id: 'office', label: 'Office' },
+            { id: 'wc', label: 'WC' },
+            { id: 'service', label: 'Service', restricted: true },
+        ],
+        zoneCategory: 'unit',
+    },
     flat: {
         label: 'Flat',
         gridStep: 0.5,

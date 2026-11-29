@@ -325,6 +325,7 @@ export const ru: EditorMessages = {
     'preset.warehouse': 'Склад',
     'preset.cafe': 'Кафе',
     'preset.mall': 'Торговый центр',
+    'preset.storage': 'Склад индивидуального хранения',
     'preset.flat': 'Квартира',
     'languages.fillingIn': 'Заполняете',
     'languages.fillingInField': 'Язык, который вы заполняете',

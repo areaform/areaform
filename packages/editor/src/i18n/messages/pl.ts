@@ -324,6 +324,7 @@ export const pl: EditorMessages = {
     'preset.warehouse': 'Magazyn',
     'preset.cafe': 'Kawiarnia',
     'preset.mall': 'Centrum handlowe',
+    'preset.storage': 'Self-storage',
     'preset.flat': 'Mieszkanie',
     'languages.fillingIn': 'Wypełniasz',
     'languages.fillingInField': 'Język, który wypełniasz',

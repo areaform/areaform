@@ -103,6 +103,7 @@ export const en = {
     'category.office': 'Office',
     'category.open-space': 'Open space',
     'category.parking': 'Parking',
+    'category.reception': 'Reception',
     'category.registration': 'Registration',
     'category.road': 'Road',
     'category.room': 'Room',

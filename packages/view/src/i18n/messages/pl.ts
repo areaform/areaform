@@ -108,6 +108,7 @@ export const pl: Messages = {
     'category.office': 'Gabinet',
     'category.open-space': 'Open space',
     'category.parking': 'Parking',
+    'category.reception': 'Recepcja',
     'category.registration': 'Rejestracja',
     'category.road': 'Droga',
     'category.room': 'Pokój',

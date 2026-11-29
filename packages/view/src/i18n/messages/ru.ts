@@ -107,6 +107,7 @@ export const ru: Messages = {
     'category.office': 'Кабинет',
     'category.open-space': 'Открытое пространство',
     'category.parking': 'Паркинг',
+    'category.reception': 'Ресепшн',
     'category.registration': 'Регистрация',
     'category.road': 'Проезд',
     'category.room': 'Комната',

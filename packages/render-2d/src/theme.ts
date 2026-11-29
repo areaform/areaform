@@ -98,6 +98,7 @@ export const defaultTheme: Theme = {
         // Serving visitors: teals.
         registration: { fill: '#d4eee8', stroke: '#5ea596' },
         info: { fill: '#d4eee8', stroke: '#5ea596' },
+        reception: { fill: '#d4eee8', stroke: '#5ea596' },
         'first-aid': { fill: '#dcefe0', stroke: '#4f9a66' },
         checkout: { fill: '#d4eee8', stroke: '#5ea596' },
         department: { fill: '#e2f1ec', stroke: '#86b3a3' },
