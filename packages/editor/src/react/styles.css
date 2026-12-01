@@ -909,3 +909,10 @@
     flex: 1 1 100%;
     min-width: 0;
 }
+
+/* The Space Kind: the Presets' Kinds, or one typed under Other… (ADR-0034). */
+.af-kind {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}

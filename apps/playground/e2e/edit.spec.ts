@@ -14,6 +14,46 @@ import {
     test,
 } from './helpers.ts';
 
+test('a Space Kind of the client’s own: Other…, typed past a Preset’s id, kept as typed', async ({
+    page,
+}) => {
+    await openAsSaved(page, '&mode=edit');
+    await page.evaluate(() => localStorage.clear());
+    await fromMenu(page, 'File', 'New Space…');
+    const form = page.getByRole('form', { name: 'Create space' });
+    await form.getByLabel('Kind', { exact: true }).selectOption({ label: 'Other…' });
+    // "storage" is a Preset's id on the way to "storage shed": the field stays, as typed.
+    await form.getByLabel('Name of the kind').pressSequentially('storage shed');
+    await expect(form.getByLabel('Name of the kind')).toHaveValue('storage shed');
+    await form.getByRole('button', { name: 'Create' }).click();
+    await expect.poll(() => documentOf(page).then((d) => d.kind)).toBe('storage shed');
+
+    // In the sidebar, This Space shows it under Other…, and a Preset's Kind can be chosen.
+    const section = page.getByRole('button', { name: 'This Space' });
+    if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click();
+    // Renamed there too, as one undo step; an empty name keeps the old one.
+    const name = page.getByRole('textbox', { name: 'Space name' });
+    await name.fill('Garden shed');
+    await name.press('Enter');
+    await expect.poll(() => documentOf(page).then((d) => d.name)).toBe('Garden shed');
+    await name.fill('');
+    await name.press('Enter');
+    await expect(name).toHaveValue('Garden shed');
+    const kind = page.locator('.af-kind');
+    await expect(kind.getByLabel('Name of the kind')).toHaveValue('storage shed');
+    await kind.getByLabel('Kind', { exact: true }).selectOption('office');
+    await expect.poll(() => documentOf(page).then((d) => d.kind)).toBe('office');
+
+    // The grid step, beside the units, from the ladder in the units shown; one undo step.
+    const step = page.getByRole('combobox', { name: 'Grid step' });
+    await step.selectOption({ label: '0.1 m' });
+    await expect.poll(() => documentOf(page).then((d) => d.grid.step)).toBe(0.1);
+    await page.getByRole('combobox', { name: 'Units' }).selectOption('imperial');
+    await expect(step.locator('option', { hasText: '6"' })).toHaveCount(1);
+    await page.getByRole('button', { name: /^Undo/ }).click();
+    await expect.poll(() => documentOf(page).then((d) => d.grid.step)).not.toBe(0.1);
+});
+
 test('create a Space, draw a room, add a door and an elevator, undo, save and reload', async ({
     page,
 }) => {
@@ -24,10 +64,10 @@ test('create a Space, draw a room, add a door and an elevator, undo, save and re
     await fromMenu(page, 'File', 'New Space…');
     const form = page.getByRole('form', { name: 'Create space' });
     await form.getByLabel('Name').fill('Test office');
-    await form.getByLabel('Kind').selectOption('office');
+    await form.getByLabel('Kind', { exact: true }).selectOption('office');
     await form.getByLabel('Width, m').fill('20');
     await form.getByLabel('Depth, m').fill('12');
-    await form.getByLabel('Grid step, m').fill('1');
+    await form.getByLabel('Grid step').selectOption({ label: '1 m' });
     await form.getByRole('button', { name: 'Create' }).click();
     // The new Space mounts a fresh editor and canvas; wait until the hook reports it.
     await expect.poll(() => documentOf(page).then((d) => d.name)).toBe('Test office');

@@ -33,6 +33,7 @@ export {
     type PlanControlsState,
     type ViewMode,
 } from './controls.ts';
+export { planBackground } from './background.ts';
 export { startingLevel } from './levelSwitcher.ts';
 export { levelLines, type LevelLines } from './levelLines.ts';
 export {

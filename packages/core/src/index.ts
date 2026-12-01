@@ -36,6 +36,7 @@ export {
     FIT_TOLERANCE,
     fitsUnit,
     fitToUnit,
+    INNER_SPACE_DEPTH,
     placeDocument,
     placePoint,
     withInnerSpace,

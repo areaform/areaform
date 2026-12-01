@@ -15,19 +15,23 @@ A set of Spaces placed together on a map — two exhibition centres across a cit
 _Avoid_: Map (the base map under it), Campus, Atlas, Portfolio
 
 **Inner Space**:
-A Space shown inside a Zone of another Space — a shop's own plan inside a shopping centre's unit, named by the Zone's `innerSpace` and optionally fitted into it. It stays a Space of its own with its own Document and Publish; only the outer Space's owner names it.
+A Space shown inside a Zone of another Space — a shop's own plan inside a shopping centre's unit, a container inside a storage site, a room inside a flat — named by the Zone's `innerSpace` and optionally fitted into it. Inner Spaces nest to any depth. It stays a Space of its own with its own Document and Publish; only the outer Space's owner names it.
 _Avoid_: Nested Space, Sub-space, Child Space, Tenant plan, Link
 
+**Place**:
+In the hosted product, a Space that is embedded on its own: the top Space of a tree of Inner Spaces, or one turned into a place. Pro is priced per place; Inner Spaces are counted apart ([ADR-0034](docs/adr/0034-inner-spaces-in-any-zone-at-any-depth.md)).
+_Avoid_: Location, Venue, Seat
+
 **Unit**:
-A Zone a tenant occupies in a shopping centre (Zone Category `unit`), to let or let: the Zone an Inner Space is shown inside.
+A Zone a tenant occupies in a shopping centre (Zone Category `unit`), to let or let: in a centre, the Zone an Inner Space is shown inside.
 _Avoid_: Shop (the business, not its Zone), Lot, Store
 
 **Through route**:
-One route from Here in a Space, through a fitted Inner Space's entrance, to a place inside it: the shop's ground floor merged into its unit for routing, with the step "Enter Volt". Without a Fit there is none; the route ends at the unit.
+One route from Here in a Space, through a fitted Inner Space's entrance, to a place inside it: the shop's ground floor merged into its unit for routing, with the step "Enter Volt", and so on through every fitted level deeper. Without a Fit there is none; the route ends at the Zone.
 _Avoid_: Nested route, Cross-space route, Site route (between the Spaces of a Site)
 
 **Fit**:
-Where an Inner Space's plan lies in its unit: turned by `rotation`, then moved by `x` and `y`. Both plans are in metres, so a Fit never scales. Without one, the Inner Space is shown on its own.
+Where an Inner Space's plan lies in its Zone: turned by `rotation`, then moved by `x` and `y`. Both plans are in metres, so a Fit never scales. Without one, the Inner Space is shown on its own.
 _Avoid_: Transform, Placement, Alignment
 
 **Space Kind**:

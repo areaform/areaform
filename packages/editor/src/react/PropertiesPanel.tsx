@@ -93,6 +93,7 @@ export function PropertiesPanel({
             <ZoneProperties
                 editor={editor}
                 preset={presetFor(doc.kind, presets)}
+                presets={presets}
                 levelId={levelId}
                 zone={zone}
                 doc={doc}
@@ -408,6 +409,7 @@ function FlagRow({
 function ZoneProperties({
     editor,
     preset,
+    presets,
     levelId,
     zone,
     doc,
@@ -418,6 +420,7 @@ function ZoneProperties({
 }: {
     editor: Editor;
     preset: Preset;
+    presets: Record<string, Preset> | undefined;
     levelId: string;
     zone: Zone;
     doc: AreaformDocument;
@@ -488,10 +491,15 @@ function ZoneProperties({
             <dd>
                 <HereValue value={zone.id} link={hereLink} />
             </dd>
-            {/* A shop's plan inside a unit: a shopping centre's, or a Zone that has one already. */}
-            {(zone.innerSpace || doc.kind === 'mall') && (
-                <InsidePanel editor={editor} levelId={levelId} zone={zone} source={innerSpaces} />
-            )}
+            {/* Another Space inside the Zone: a shop in a unit, a room in a flat (ADR-0034). */}
+            <InsidePanel
+                editor={editor}
+                levelId={levelId}
+                zone={zone}
+                preset={preset}
+                presets={presets}
+                source={innerSpaces}
+            />
             <dt>{i18n.t('props.fill')}</dt>
             <dd>
                 <input

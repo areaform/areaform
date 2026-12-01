@@ -27,6 +27,7 @@ import {
     type Vec3,
     type ViewPreset,
 } from '@areaform/render-3d';
+import { planBackground } from './background.ts';
 import { createPlanControls, type PlanControls, type ViewMode } from './controls.ts';
 import { createTranslator, type Messages, type Translator } from './i18n/translator.ts';
 import { createLevelSwitcher, startingLevel, type LevelSwitcher } from './levelSwitcher.ts';
@@ -193,9 +194,18 @@ export interface ViewEvents {
  * shop's plan is laid into it by a fit, so the two share coordinates and one route can go in.
  */
 export interface InnerUnit {
+    /**
+     * The Zone gone into; from two levels down, the Zones gone through joined by `/`, as a Through
+     * route names them once each level's ground floor is merged in (`flat-4/kitchen`, ADR-0034).
+     */
     zoneId: Id;
+    /** Its Level on the host's own plan. */
     levelId: Id;
     fitted: boolean;
+    /** From two levels down: the plans gone through on the way, laid in, outermost first. */
+    via?: AreaformDocument[];
+    /** From two levels down: whether each level gone into is fitted, outermost first. */
+    fits?: boolean[];
 }
 
 /** How big the View's controls are: `large` for a touch screen read standing up. */
@@ -411,6 +421,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     const in2d = () => mode === '2d';
     void createRenderer({
         container: canvas2d,
+        background: planBackground(element, '2d'),
         interaction: 'view',
         wheel,
         gestures,
@@ -463,7 +474,8 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         createRenderer3D({
             container: holder,
             ...(options.theme && { theme: options.theme }),
-            ...(options.theme3d && { theme3d: options.theme3d }),
+            // The page's `--af-bg`, unless the host gave the 3D Theme a background of its own.
+            theme3d: { background: planBackground(element, '3d'), ...options.theme3d },
             ...(options.doorHeight !== undefined && { doorHeight: options.doorHeight }),
             ...(options.labels3d !== undefined && { labels: options.labels3d }),
             ...(options.cutaway !== undefined && { cutaway: options.cutaway }),

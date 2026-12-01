@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * A text field that commits on blur or Enter, so typing a label is one undo step, not one per
@@ -14,15 +14,33 @@ export function CommitInput(props: {
     list?: string;
     placeholder?: string;
     'aria-label'?: string;
+    readOnly?: boolean;
+    /** Focused with its text selected as it appears, to type over it or keep it with Enter. */
+    autoSelect?: boolean;
+    /**
+     * Shows `value` again once committed, so a value the host refused (an empty name) goes back
+     * to what it was. Off by default: a field such as a pasted link keeps what was typed.
+     */
+    resetOnCommit?: boolean;
 }) {
-    const { value, onCommit, ...rest } = props;
+    const { value, onCommit, autoSelect, resetOnCommit, ...rest } = props;
     const [draft, setDraft] = useState(value);
     useEffect(() => setDraft(value), [value]);
+    const field = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (!autoSelect) return;
+        field.current?.focus();
+        field.current?.select();
+    }, [autoSelect]);
     const commit = () => {
-        if (draft !== value) onCommit(draft);
+        if (draft === value) return;
+        onCommit(draft);
+        // Taken, the new value comes back through `value`; refused, the field shows the old one.
+        if (resetOnCommit) setDraft(value);
     };
     return (
         <input
+            ref={field}
             className="af-input"
             type="text"
             value={draft}
