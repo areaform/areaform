@@ -23,7 +23,9 @@ export type Diagnostic =
     /** An Outline, Zone or Obstacle with two holes that overlap. */
     | { code: 'holes-overlap'; ref: ElementRef }
     /** A Stop that does not overlap the Stop of the same Connection on the Level below. */
-    | { code: 'stop-misaligned'; ref: ElementRef; other: ElementRef };
+    | { code: 'stop-misaligned'; ref: ElementRef; other: ElementRef }
+    /** A Zone whose id holds `/`, which joins the Zones of a link inside (`?inside=`, ADR-0034). */
+    | { code: 'zone-id-slash'; ref: ElementRef };
 
 export interface DiagnoseOptions {
     /** The Presets to look the Space Kind up in; the built-in `defaultPresets` when absent. */
@@ -39,8 +41,18 @@ export function diagnose(doc: AreaformDocument, { presets }: DiagnoseOptions = {
         ...wallsOverlap(level),
         ...holesOutsideOuter(level),
         ...holesOverlapping(level),
+        ...zoneIdsWithSlash(level),
     ]);
     return [...diagnostics, ...stopsMisaligned(doc)];
+}
+
+function zoneIdsWithSlash(level: Level): Diagnostic[] {
+    return level.zones
+        .filter((zone) => zone.id.includes('/'))
+        .map((zone) => ({
+            code: 'zone-id-slash',
+            ref: { kind: 'zone', id: zone.id, levelId: level.id },
+        }));
 }
 
 function outsideOutline(level: Level): Diagnostic[] {

@@ -61,6 +61,7 @@ export const uk: Messages = {
     'innerSpace.seeInside': 'Подивитися всередині',
     'innerSpace.back': '← {{name}}',
     'innerSpace.backLabel': 'Назад до: {{name}}',
+    'innerSpace.where': 'Де ви',
     'wayfinding.cancel': 'Скасувати',
     'wayfinding.noRoute': 'Маршрут не знайдено',
     'wayfinding.noStepFreeRoute': 'Маршрут без сходів не знайдено',

@@ -199,6 +199,9 @@ export function TranslatableField({
     filling,
     onDefault,
     'aria-label': ariaLabel,
+    readOnly,
+    autoSelect,
+    resetOnCommit,
 }: {
     editor: Editor;
     doc: AreaformDocument;
@@ -208,17 +211,19 @@ export function TranslatableField({
     filling: string | undefined;
     onDefault: (value: string) => void;
     'aria-label'?: string;
+    readOnly?: boolean;
+    autoSelect?: boolean;
+    resetOnCommit?: boolean;
 }) {
+    const more = {
+        ...(resetOnCommit && { resetOnCommit }),
+        ...(ariaLabel && { 'aria-label': ariaLabel }),
+        ...(readOnly && { readOnly }),
+        ...(autoSelect && { autoSelect }),
+    };
     const translating =
         !!doc.languages && !!filling && !sameLanguage(filling, doc.languages.default);
-    if (!translating)
-        return (
-            <CommitInput
-                value={text ?? ''}
-                onCommit={onDefault}
-                {...(ariaLabel && { 'aria-label': ariaLabel })}
-            />
-        );
+    if (!translating) return <CommitInput value={text ?? ''} onCommit={onDefault} {...more} />;
     return (
         <CommitInput
             value={translationIn(translations, filling) ?? ''}
@@ -226,7 +231,7 @@ export function TranslatableField({
             onCommit={(value) =>
                 editor.exec({ type: 'text.set', target, language: filling, text: value })
             }
-            {...(ariaLabel && { 'aria-label': ariaLabel })}
+            {...more}
         />
     );
 }

@@ -1,17 +1,25 @@
-/* @areaform/view — override the --af-* variables to re-theme; the Editor uses them too. `af-theme`
-   gives the same defaults to any container, e.g. a host page using `af-button`. */
-.af-editor,
-.af-view,
-.af-theme {
+/* @areaform/view — override the --af-* variables to re-theme; the Editor uses them too. The
+   defaults sit on the page's root, at no specificity, so a value set on any ancestor of the View
+   (the hosted snippet's own element, a wrapper, `:root`) or on `.af-view` itself wins; `:host` for
+   a View in a shadow root. `--af-bg` is the plan's background too, in 2D and 3D (read once, when
+   the View mounts); `--af-on-accent` is text on the accent. */
+:where(:root, :host) {
     --af-bg: #ffffff;
     --af-panel: #f6f6f3;
     --af-text: #232321;
     --af-muted: #77776f;
     --af-border: #deded8;
     --af-accent: #2f6fdb;
+    --af-on-accent: #ffffff;
     --af-danger: #c0392b;
     --af-radius: 6px;
     --af-icon-size: 16px;
+}
+
+/* `af-theme` gives the same text to any container, e.g. a host page using `af-button`. */
+.af-editor,
+.af-view,
+.af-theme {
     color: var(--af-text);
     font:
         14px/1.4 system-ui,
@@ -78,7 +86,7 @@
     padding: 2px 6px;
     font-size: 11px;
     color: var(--af-muted);
-    background: rgb(255 255 255 / 0.8);
+    background: color-mix(in srgb, var(--af-bg) 80%, transparent);
     border-radius: 4px;
 }
 .af-attribution a {
@@ -114,14 +122,14 @@
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
 }
 .af-level-switcher .af-level-button[aria-pressed='true'] {
-    color: #ffffff;
+    color: var(--af-on-accent);
     background: var(--af-accent);
     border-color: var(--af-accent);
 }
 .af-level-group {
     justify-self: start;
     padding: 0 4px;
-    background: rgb(255 255 255 / 0.8);
+    background: color-mix(in srgb, var(--af-bg) 80%, transparent);
     border-radius: 4px;
     font-size: 11px;
     font-weight: 600;
@@ -330,7 +338,7 @@
     white-space: nowrap;
     font-size: 12px;
     font-weight: 600;
-    color: var(--af-bg);
+    color: var(--af-on-accent);
     background: var(--af-accent);
     border-radius: 999px;
 }
@@ -504,7 +512,7 @@
 
 .af-place-card .af-primary {
     font-weight: 600;
-    color: var(--af-bg);
+    color: var(--af-on-accent);
     background: var(--af-accent);
     border-color: var(--af-accent);
 }
@@ -529,13 +537,27 @@
     }
 }
 
-/* **← Linden Square**: back out to the centre's plan, at the top in the middle. */
-.af-inner-back {
+/* **← Linden Square** at the top in the middle; from two levels down, the breadcrumb under it. */
+.af-inner-bar {
     position: absolute;
     top: 12px;
     left: 50%;
     translate: -50% 0;
     max-width: calc(100% - 200px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.af-inner-bar[hidden],
+.af-inner-crumbs[hidden] {
+    display: none;
+}
+
+.af-inner-back {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 6px 14px;
@@ -551,8 +573,41 @@
     pointer-events: auto;
 }
 
-.af-inner-back[hidden] {
-    display: none;
+/* Maple House › Flat 4 › Kitchen: each level above goes straight back there. */
+.af-inner-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 10px;
+    list-style: none;
+    font-size: 0.85em;
+    color: var(--af-text);
+    background: var(--af-bg);
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius);
+    pointer-events: auto;
+}
+
+.af-inner-crumbs li + li::before {
+    content: '›';
+    padding: 0 6px;
+    opacity: 0.6;
+}
+
+.af-inner-crumbs li[aria-current] {
+    font-weight: 600;
+}
+
+.af-inner-crumbs button {
+    padding: 2px 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
 }
 
 /* The unit's outline over the shop's plan, where the visitor went in. */
@@ -639,8 +694,11 @@
     width: 36px;
     height: 36px;
 }
-.af-large .af-inner-back {
+.af-large .af-inner-bar {
     top: 20px;
+}
+
+.af-large .af-inner-back {
     min-height: 52px;
     padding: 10px 22px;
 }

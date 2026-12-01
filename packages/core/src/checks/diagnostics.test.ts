@@ -414,3 +414,16 @@ describe('stop-misaligned', () => {
         ]);
     });
 });
+
+describe('zone-id-slash', () => {
+    it('finds a Zone whose id holds a slash, which no link inside can go past', () => {
+        const { doc, G } = space(
+            'flat',
+            zone('kitchen/shelf', square(1, 1)),
+            zone('hall', square(5, 1)),
+        );
+        expect(diagnose(doc)).toEqual([
+            { code: 'zone-id-slash', ref: { kind: 'zone', id: 'kitchen/shelf', levelId: G } },
+        ]);
+    });
+});

@@ -62,6 +62,7 @@ export const pl: Messages = {
     'innerSpace.seeInside': 'Zobacz wnętrze',
     'innerSpace.back': '← {{name}}',
     'innerSpace.backLabel': 'Wróć do: {{name}}',
+    'innerSpace.where': 'Gdzie jesteś',
     'wayfinding.cancel': 'Anuluj',
     'wayfinding.noRoute': 'Nie znaleziono trasy',
     'wayfinding.noStepFreeRoute': 'Nie znaleziono trasy bez schodów',

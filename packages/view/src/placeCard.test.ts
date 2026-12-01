@@ -32,4 +32,16 @@ describe("the place card's buttons from other Plugins", () => {
         card.changed();
         expect(redraw).toHaveBeenCalledTimes(3);
     });
+
+    it('is not hosted on a plan where its host shows none, as in a Space without Directions', () => {
+        const card = createPlaceCard();
+        let directions = true;
+        card.host(
+            () => {},
+            () => directions,
+        );
+        expect(card.hosted()).toBe(true);
+        directions = false;
+        expect(card.hosted()).toBe(false);
+    });
 });
