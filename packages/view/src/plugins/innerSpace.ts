@@ -1,21 +1,18 @@
-// The Inner Space Plugin (Inner Space, CONTEXT.md): a unit Zone that names another Space, such as
-// a shop's own plan in a shopping centre's unit, gets **See inside** on its place card. Going in,
-// the camera turns to the unit (in 2D, pans and zooms to it), the plan fades, and the shop's plan
-// comes in on that spot, laid in by the Zone's `fit` (else on its own, framed whole); the Level
-// switcher shows the shop's Levels, and a button at the top, named after the host's own plan,
-// goes back out. A visitor's next move, or the View's `reset`, ends a move in or out where it is.
-// The host loads each plan (`loadInnerSpace`), so a developer wires it to their own files and
+// The Inner Space Plugin (Inner Space, CONTEXT.md): a Zone that names another Space, such as a
+// shop's own plan in a shopping centre's unit or a room in a flat, gets **See inside** on its place
+// card. Going in, the camera turns to the Zone (in 2D, pans and zooms to it), the plan fades, and
+// the Inner Space comes in on that spot, laid in by the Zone's `fit` (else on its own, framed
+// whole); the Level switcher shows its Levels, and a button at the top, named after the level
+// above, goes back out. An Inner Space may have Inner Spaces of its own (ADR-0034): from two
+// levels down a breadcrumb goes straight back to any level, and going into a plan already shown
+// goes back to it. A visitor's next move, or the View's `reset`, ends a move in or out where it
+// is. The host loads each plan (`loadInnerSpace`), so a developer wires it to their own files and
 // `embed.js` to hosted Spaces.
-import {
-    placeDocument,
-    textIn,
-    type AreaformDocument,
-    type InnerSpaceRef,
-    type Zone,
-} from '@areaform/core';
+import { textIn, type AreaformDocument, type InnerSpaceRef } from '@areaform/core';
 import { cardButton, fillPlaceCard, type PlaceZone } from '../placeCard.ts';
 import type { ViewPlugin } from '../plugins.ts';
 import { tooltipText } from './tooltip.ts';
+import { crumbs, goneInto, MAX_DEPTH, shownAt, type Inside } from './innerSpaceModel.ts';
 import { zonePoint } from './wayfindingModel.ts';
 
 export interface InnerSpaceOptions {
@@ -31,11 +28,11 @@ export interface InnerSpaceOptions {
 /** The Inner Space Plugin, with a handle for the host page. Give each View its own. */
 export interface InnerSpacePlugin extends ViewPlugin {
     /**
-     * Goes into the Inner Space of the unit `zoneId`, on the host's own plan, as **See inside**
-     * does, e.g. for a link to a department (`?inside=`). False when it has none to show.
+     * Goes into the Inner Space of the Zone `zoneId` on the plan shown now, as **See inside**
+     * does, e.g. for a link inside (`?inside=`). False when it has none to show.
      */
     enter(zoneId: string): Promise<boolean>;
-    /** Back out to the host's own plan, as **← back** does. */
+    /** Up one level, as **← back** does; at the top already, nothing. */
     leave(): Promise<void>;
 }
 
@@ -44,7 +41,7 @@ const FADE_MS = 250;
 /** Seconds the camera takes to turn to the unit before going in. */
 const TURN_SECONDS = 0.8;
 
-/** The unit Zone `zoneId` names on the plan, with its Level, and its Inner Space. */
+/** The Zone `zoneId` names on the plan, with its Level, and its Inner Space. */
 function unitOf(doc: AreaformDocument, zoneId: string) {
     for (const level of doc.levels) {
         const zone = level.zones.find((z) => z.id === zoneId);
@@ -78,8 +75,12 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
         };
         /** The unit whose own card is open, while it is (see `drawOwnCard`). */
         let ownFor: PlaceZone | null = null;
-        /** The unit gone into, while its Inner Space is shown. */
-        let inside: { zone: Zone; levelId: string } | null = null;
+        /** The levels gone into, the last one shown; empty on the host's own plan. */
+        let stack: Inside[] = [];
+        /** The plan the visitor is on: the last level gone into, or the host's own. */
+        const shownPlan = () => stack.at(-1)?.doc ?? view.getHomeDocument();
+        const nameOf = (doc: AreaformDocument) =>
+            textIn(doc.name, doc.names, doc.languages, view.getContentLanguage()) ?? doc.name;
         let destroyed = false;
         /**
          * Counts moves in and out: each waits on the camera and the fade, and a later one, a
@@ -96,14 +97,20 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
 
         // --- Elements --------------------------------------------------------------------------
 
+        // **← back** and, from two levels down, the breadcrumb, at the top in the middle.
+        const bar = document.createElement('nav');
+        bar.className = 'af-inner-bar';
+        bar.hidden = true;
         const back = document.createElement('button');
         back.type = 'button';
         back.className = 'af-inner-back';
-        back.hidden = true;
         back.addEventListener('click', (e) => {
             e.stopPropagation();
             void leave();
         });
+        const trail = document.createElement('ol');
+        trail.className = 'af-inner-crumbs';
+        bar.append(back, trail);
         // The unit's outline, kept over the shop's plan so the visitor sees where they went in.
         const svgNs = 'http://www.w3.org/2000/svg';
         const outline = document.createElementNS(svgNs, 'svg');
@@ -116,21 +123,32 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
         ownCard.className = 'af-place-card';
         ownCard.hidden = true;
         // The own card joins the overlay only when it is first shown, so a plan with Wayfinding has one.
-        overlay.append(outline, back);
+        overlay.append(outline, bar);
 
         const drawBack = () => {
-            back.hidden = !inside;
-            if (!inside) return;
-            const home = view.getHomeDocument();
-            const name = textIn(home.name, home.names, home.languages, view.getContentLanguage());
-            back.textContent = t().t('innerSpace.back', { name: name ?? home.name });
-            back.setAttribute(
-                'aria-label',
-                t().t('innerSpace.backLabel', { name: name ?? home.name }),
+            bar.hidden = stack.length === 0;
+            if (stack.length === 0) return;
+            const above = nameOf(stack.at(-2)?.doc ?? view.getHomeDocument());
+            back.textContent = t().t('innerSpace.back', { name: above });
+            back.setAttribute('aria-label', t().t('innerSpace.backLabel', { name: above }));
+            bar.setAttribute('aria-label', t().t('innerSpace.where'));
+            // Named as they are drawn, so in the Content Language shown now.
+            const names = crumbs(view.getHomeDocument(), stack, nameOf);
+            trail.hidden = names.length === 0;
+            trail.replaceChildren(
+                ...names.map((name, i) => {
+                    const item = document.createElement('li');
+                    if (i === names.length - 1) {
+                        item.textContent = name;
+                        item.setAttribute('aria-current', 'location');
+                    } else item.append(cardButton(name, () => void goTo(i - 1)));
+                    return item;
+                }),
             );
         };
         const drawOutline = () => {
-            // Only a fitted plan lies on the unit; one on its own is elsewhere in its own plan.
+            // Only a fitted plan lies on its Zone; one on its own is elsewhere in its own plan.
+            const inside = stack.at(-1);
             const ring = inside?.zone.innerSpace?.fit ? inside.zone.shape.outer : null;
             const points = ring?.map((p) => view.toScreen(p));
             if (!points || points.some((p) => p === null)) {
@@ -146,19 +164,49 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
 
         // --- Going in and out ------------------------------------------------------------------
 
-        const enter = async (zoneId: string) => {
-            if (destroyed || inside) return false;
-            const home = view.getHomeDocument();
-            if (view.getDocument() !== home) return false;
-            const unit = unitOf(home, zoneId);
+        /**
+         * The Zone gone into, for Wayfinding's Through route (ADR-0031). From two levels down, the
+         * Zones gone through joined by `/`, the plans on the way and which are fitted, so one route
+         * goes in through each entrance as far as it can (ADR-0034).
+         */
+        const throughUnit = () => {
+            const top = stack[0];
+            if (!top) return undefined;
+            const fitted = stack.every((inside) => inside.zone.innerSpace?.fit !== undefined);
+            if (stack.length === 1) return { zoneId: top.zone.id, levelId: top.levelId, fitted };
+            // Wayfinding goes in as far as the levels are fitted, and ends at the next Zone.
+            return {
+                zoneId: stack.map((inside) => inside.zone.id).join('/'),
+                levelId: top.levelId,
+                fitted,
+                via: stack.slice(0, -1).map((inside) => inside.doc),
+                fits: stack.map((inside) => inside.zone.innerSpace?.fit !== undefined),
+            };
+        };
+
+        const enter = async (zoneId: string): Promise<boolean> => {
+            if (destroyed) return false;
+            const from = shownPlan();
+            const above = stack.at(-1);
+            if (view.getDocument() !== from) return false;
+            const unit = unitOf(from, zoneId);
             if (!unit) return false;
             const move = ++moves;
-            /** Whether this move still stands: nothing came after it, and it is still home. */
+            /** Whether this move still stands: nothing came after it, on the same plan. */
             const current = () =>
-                move === moves && !destroyed && view.getDocument() === home && !inside;
+                move === moves &&
+                !destroyed &&
+                view.getDocument() === from &&
+                stack.at(-1) === above;
             const plan = await load(unit.ref, { id: unit.zone.id, levelId: unit.levelId });
             if (!plan || !current()) return false;
-            const fit = unit.ref.fit;
+            // A plan already shown above: going into it goes back there (ADR-0034).
+            const shown = shownAt(view.getHomeDocument(), stack, plan.id);
+            if (shown !== null) {
+                await goTo(shown);
+                return true;
+            }
+            if (stack.length >= MAX_DEPTH) return false;
             drawOwnCard(null);
             if (!reduced()) await view.lookAt(zoneId, { seconds: TURN_SECONDS });
             if (!current()) return false;
@@ -167,15 +215,13 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
                 view.element.classList.remove('af-inner-fade');
                 return false;
             }
-            inside = { zone: unit.zone, levelId: unit.levelId };
-            view.showSpace(fit ? placeDocument(plan, fit) : plan, undefined, {
-                zoneId: unit.zone.id,
-                levelId: unit.levelId,
-                fitted: fit !== undefined,
-            });
+            const inside = goneInto(above, unit.zone, unit.levelId, plan);
+            stack = [...stack, inside];
+            const fitted = unit.ref.fit !== undefined;
+            view.showSpace(inside.doc, undefined, throughUnit());
             options.onEnter?.({ id: unit.zone.id, levelId: unit.levelId });
-            // Laid into the unit, the camera is already on it; on its own, the shop is framed whole.
-            if (!fit) view.fit();
+            // Laid into the Zone, the camera is already on it; on its own, it is framed whole.
+            if (!fitted) view.fit();
             view.holdMotion('innerSpace', true);
             drawBack();
             drawOutline();
@@ -183,26 +229,31 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
             return true;
         };
 
-        const leave = async () => {
-            if (!inside) return;
-            const unit = inside;
+        /** Back to the level `index` of the stack, -1 for the host's own plan, by **← back** or a crumb. */
+        const goTo = async (index: number) => {
+            if (index >= stack.length - 1) return;
+            // The Zone the visitor went in by, on the level gone back to, to show it there.
+            const wentInBy = stack[index + 1]!;
             const move = ++moves;
             await fade(true);
-            if (move !== moves || destroyed || inside !== unit) {
-                // A `reset` came first: already home, and the plan in sight again.
-                view.element.classList.remove('af-inner-fade');
-                return;
-            }
-            // `spaceChange` clears what was inside.
-            view.showSpace(null, unit.levelId);
-            await view.lookAt(unit.zone.id, { seconds: 0 });
+            // A later move owns the fade now; a `reset` has already cleared it.
+            if (move !== moves || destroyed || stack[index + 1] !== wentInBy) return;
+            stack = stack.slice(0, index + 1);
+            const to = stack.at(-1);
+            // Back home, `spaceChange` clears what was inside.
+            if (!to) view.showSpace(null, wentInBy.levelId);
+            else view.showSpace(to.doc, wentInBy.levelId, throughUnit());
+            await view.lookAt(wentInBy.zone.id, { seconds: 0 });
+            drawBack();
+            drawOutline();
             await fade(false);
         };
+        const leave = () => goTo(stack.length - 2);
 
         // --- The place card --------------------------------------------------------------------
 
         const button = (zone: PlaceZone) => {
-            if (view.getDocument() !== view.getHomeDocument()) return null;
+            if (view.getDocument() !== shownPlan()) return null;
             const unit = unitOf(view.getDocument(), zone.id);
             if (!unit) return null;
             // Asked for when the card first opens; the button comes once the plan is there.
@@ -215,7 +266,7 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
                 : null;
         };
 
-        /** Without a Plugin showing the place card, a unit with a shop's plan shows its own. */
+        /** Without a Plugin showing the place card, a Zone with an Inner Space shows its own. */
         const drawOwnCard = (zone: PlaceZone | null) => {
             ownFor = zone;
             const found = zone && button(zone);
@@ -268,7 +319,7 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
                 if (inner) return;
                 // Back on the host's own plan, by **← back** or the View's `reset`, which also ends
                 // a move in or out still on its way.
-                inside = null;
+                stack = [];
                 moves += 1;
                 view.element.classList.remove('af-inner-fade');
                 view.holdMotion('innerSpace', false);
@@ -284,9 +335,9 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
             for (const off of offs) off();
             view.holdMotion('innerSpace', false);
             view.element.classList.remove('af-inner-fade');
-            if (inside) view.showSpace(null, inside.levelId);
+            if (stack[0]) view.showSpace(null, stack[0].levelId);
             outline.remove();
-            back.remove();
+            bar.remove();
             ownCard.remove();
         };
     };

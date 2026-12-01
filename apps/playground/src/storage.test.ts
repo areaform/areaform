@@ -98,7 +98,7 @@ describe('the playground store', () => {
             autosave: false,
             mode: 'view',
             locale: 'en',
-            foldedSections: ['levels', 'viewpoints', 'page', 'languages', 'location'],
+            foldedSections: ['space', 'levels', 'viewpoints', 'page', 'languages', 'location'],
         });
     });
 
@@ -120,7 +120,18 @@ describe('the playground store', () => {
             'areaform:playground:prefs',
             JSON.stringify({ foldedSections: ['languages', 'problems', 'languages', 'levels'] }),
         );
-        expect(createStore(other).loadPrefs().foldedSections).toEqual(['levels', 'languages']);
+        // Saved before This Space: it starts folded, as by default, not open.
+        expect(createStore(other).loadPrefs().foldedSections).toEqual([
+            'space',
+            'levels',
+            'languages',
+        ]);
+    });
+
+    it('keeps This Space open once opened and saved', () => {
+        const store = createStore(memory());
+        store.savePrefs({ ...DEFAULT_PREFS, foldedSections: ['levels'] });
+        expect(store.loadPrefs().foldedSections).toEqual(['levels']);
     });
 });
 

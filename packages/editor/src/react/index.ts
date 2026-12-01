@@ -7,8 +7,13 @@ export {
     type PropertiesContext,
 } from './AreaformEditor.tsx';
 export type { HereLink } from './HereValue.tsx';
-export type { InnerSpaceSource } from '../document/innerSpaces.ts';
-export { DEFAULT_FOLDED_SECTIONS, type SidebarSection } from './SidebarSection.tsx';
+export type { InnerSpaceSource, MakeForZone, ZonePlanRequest } from '../document/innerSpaces.ts';
+export {
+    DEFAULT_FOLDED_SECTIONS,
+    restoreFolded,
+    SIDEBAR_SECTIONS,
+    type SidebarSection,
+} from './SidebarSection.tsx';
 export { useControllerState, useDocument, useEditorController } from './hooks.ts';
 export { Icon, iconNames, type IconName } from './Icon.tsx';
 export { LevelSwitcher } from './LevelSwitcher.tsx';

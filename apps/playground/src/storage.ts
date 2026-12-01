@@ -2,16 +2,15 @@
 // The engine itself never stores anything; this is the host's job.
 import { fromJSON, toJSON, type AreaformDocument, type LoadError } from '@areaform/core';
 import { LOCALES, type BuiltInLocale, type DisplayUnits } from '@areaform/editor';
-import { DEFAULT_FOLDED_SECTIONS, type SidebarSection } from '@areaform/editor/react';
+import {
+    DEFAULT_FOLDED_SECTIONS,
+    restoreFolded,
+    SIDEBAR_SECTIONS,
+    type SidebarSection,
+} from '@areaform/editor/react';
 
-const SECTIONS: readonly SidebarSection[] = [
-    'properties',
-    'levels',
-    'viewpoints',
-    'page',
-    'languages',
-    'location',
-];
+/** The sections there were before **This Space**, for preferences saved then (ADR-0034). */
+const BEFORE_SPACE = SIDEBAR_SECTIONS.filter((s) => s !== 'space');
 
 /** The part of `localStorage` the store uses, so tests can pass a stand-in. */
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -94,7 +93,10 @@ export function createStore(storage: KeyValueStorage) {
                 mode: p.mode === 'edit' || p.mode === 'view' ? p.mode : DEFAULT_PREFS.mode,
                 locale: LOCALES.find((l) => l === p.locale) ?? DEFAULT_PREFS.locale,
                 foldedSections: Array.isArray(p.foldedSections)
-                    ? SECTIONS.filter((s) => (p.foldedSections as unknown[]).includes(s))
+                    ? restoreFolded(
+                          p.foldedSections as unknown[],
+                          Array.isArray(p.knownSections) ? p.knownSections : BEFORE_SPACE,
+                      )
                     : DEFAULT_PREFS.foldedSections,
             };
         },
@@ -102,7 +104,11 @@ export function createStore(storage: KeyValueStorage) {
         /** Preferences are a convenience: a failed write is ignored. */
         savePrefs(prefs: Prefs): void {
             try {
-                storage.setItem(PREFS_KEY, JSON.stringify(prefs));
+                // With the sections there are now, so one added later starts folded.
+                storage.setItem(
+                    PREFS_KEY,
+                    JSON.stringify({ ...prefs, knownSections: SIDEBAR_SECTIONS }),
+                );
             } catch {
                 // Storage full or blocked: the preferences just are not remembered.
             }

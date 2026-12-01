@@ -57,6 +57,7 @@ export const en = {
     'innerSpace.seeInside': 'See inside',
     'innerSpace.back': '← {{name}}',
     'innerSpace.backLabel': 'Back to {{name}}',
+    'innerSpace.where': 'Where you are',
     'wayfinding.cancel': 'Cancel',
     'wayfinding.noRoute': 'No route found',
     'wayfinding.noStepFreeRoute': 'No step-free route found',

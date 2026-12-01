@@ -12,11 +12,16 @@ import type { UnreachableZone } from '@areaform/wayfinding';
 import { categoryLabel, type Translator } from '../i18n/index.ts';
 
 /**
- * A unit whose Inner Space visitors cannot see, as it is not published (or gone), or whose plan
- * changed and no longer fits the unit (Inner Space, CONTEXT.md).
+ * A Zone whose Inner Space visitors cannot see, as it is not published (or gone), whose plan
+ * changed and no longer fits the Zone, that visitors cannot get into, or that leads back to this
+ * Space through the Inner Spaces in it (Inner Space, CONTEXT.md; ADR-0034).
  */
 export interface InnerSpaceProblem {
-    code: 'inner-space-unpublished' | 'inner-space-misfit' | 'inner-space-closed';
+    code:
+        | 'inner-space-unpublished'
+        | 'inner-space-misfit'
+        | 'inner-space-closed'
+        | 'inner-space-loop';
     ref: { kind: 'zone'; id: Id; levelId: Id };
 }
 
@@ -89,6 +94,8 @@ export function problemText(doc: AreaformDocument, problem: Problem, i18n: Trans
             return i18n.t('problem.holesOverlap', { name });
         case 'stop-misaligned':
             return i18n.t('problem.stopMisaligned', { name });
+        case 'zone-id-slash':
+            return i18n.t('problem.zoneIdSlash', { name });
         case 'zone-unreachable':
             return i18n.t('problem.zoneUnreachable', { name });
         case 'inner-space-unpublished':
@@ -97,6 +104,11 @@ export function problemText(doc: AreaformDocument, problem: Problem, i18n: Trans
             return i18n.t('problem.innerSpaceMisfit', { name });
         case 'inner-space-closed':
             return i18n.t('problem.innerSpaceClosed', { name });
+        case 'inner-space-loop':
+            return i18n.t('problem.innerSpaceLoop', {
+                name,
+                space: textIn(doc.name, doc.names, doc.languages, undefined) ?? doc.name,
+            });
     }
 }
 

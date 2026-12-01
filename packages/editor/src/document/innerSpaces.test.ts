@@ -1,10 +1,18 @@
-import { createSpace, placeDocument, type AreaformDocument, type Vec2 } from '@areaform/core';
+import {
+    createSpace,
+    placeDocument,
+    presetFor,
+    type AreaformDocument,
+    type Vec2,
+    type Zone,
+} from '@areaform/core';
 import { describe, expect, it, vi } from 'vitest';
-import { createTranslator } from '../i18n/index.ts';
+import { categoryLabel, createTranslator } from '../i18n/index.ts';
 import { unreachableZonesOn } from '@areaform/wayfinding';
 import {
     cachedInnerSpaces,
     INNER_PLAN_SECONDS,
+    innerName,
     innerSpaceProblems,
     shopClosed,
 } from './innerSpaces.ts';
@@ -154,5 +162,73 @@ describe('whether visitors get into a shop laid into its unit', () => {
         // Turned half round, its entrance faces the hall's back wall, beyond the plan's edge.
         const back = placeDocument(shop(), { x: 16, y: 20, rotation: Math.PI });
         expect(shopClosed(doc, unit, back, unreached)).toBe(true);
+    });
+});
+
+describe('An Inner Space that leads back', () => {
+    /** Maple House → Flat 4 → (a Zone naming Maple House again). */
+    function house() {
+        const doc = createSpace({ name: 'Maple House', kind: 'flat', size: [20, 20] });
+        doc.levels[0]!.zones = [
+            {
+                id: 'flat-4',
+                label: 'Flat 4',
+                shape: { outer: unitShape },
+                innerSpace: { space: 'sp_flat' },
+            },
+        ];
+        const flat = createSpace({ name: 'Flat 4', kind: 'flat', size: [6, 15] });
+        flat.levels[0]!.zones = [
+            {
+                id: 'up',
+                label: 'Stairs up',
+                shape: { outer: unitShape },
+                innerSpace: { space: 'sp_house' },
+            },
+        ];
+        const spaces: Record<string, AreaformDocument> = { sp_house: doc, sp_flat: flat };
+        return { doc, load: async (space: string) => spaces[space] ?? null };
+    }
+
+    it('names the Zone whose Inner Space leads back to this Space', async () => {
+        const { doc, load } = house();
+        const found = await innerSpaceProblems(doc, load);
+        expect(found).toEqual([
+            {
+                code: 'inner-space-loop',
+                ref: { kind: 'zone', id: 'flat-4', levelId: doc.levels[0]!.id },
+            },
+        ]);
+        expect(problemText(doc, found[0]!, createTranslator('en'))).toBe(
+            'Flat 4 leads back to Maple House',
+        );
+    });
+
+    it('finds nothing in a tree that never comes back', async () => {
+        const { doc, load } = house();
+        const plain = await innerSpaceProblems(doc, async (space) =>
+            space === 'sp_flat'
+                ? createSpace({ name: 'Flat 4', kind: 'flat', size: [6, 15] })
+                : load(space),
+        );
+        expect(plain.filter((p) => p.code === 'inner-space-loop')).toEqual([]);
+    });
+});
+
+describe('The name of a Space made inside a Zone', () => {
+    const doc = createSpace({ name: 'Maple House', kind: 'flat', size: [20, 20] });
+    const preset = presetFor('flat');
+    const zone = (more: Partial<Zone>): Zone => ({ id: 'z', shape: { outer: unitShape }, ...more });
+    const en = createTranslator('en');
+
+    it('is the Zone’s label, else its Category’s name, else Inside and the outer Space', () => {
+        expect(innerName(doc, zone({ label: 'Kitchen', category: 'room' }), preset, en)).toBe(
+            'Kitchen',
+        );
+        const category = preset.categories[0]!;
+        expect(innerName(doc, zone({ category: category.id }), preset, en)).toBe(
+            categoryLabel(en, category.id, category.label),
+        );
+        expect(innerName(doc, zone({}), preset, en)).toBe('Inside Maple House');
     });
 });

@@ -61,6 +61,7 @@ export const ru: Messages = {
     'innerSpace.seeInside': 'Посмотреть внутри',
     'innerSpace.back': '← {{name}}',
     'innerSpace.backLabel': 'Назад к: {{name}}',
+    'innerSpace.where': 'Где вы',
     'wayfinding.cancel': 'Отмена',
     'wayfinding.noRoute': 'Маршрут не найден',
     'wayfinding.noStepFreeRoute': 'Маршрут без лестниц не найден',

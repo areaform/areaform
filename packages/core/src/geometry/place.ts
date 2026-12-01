@@ -6,6 +6,12 @@ import type { AreaformDocument, InnerSpaceFit, Level, Shape, Vec2 } from '../mod
 import { boundingBox, distance, locateInShape } from './geometry.ts';
 import { resolveOpening } from './queries.ts';
 
+/**
+ * The most Inner Spaces gone into one inside another (ADR-0034): the View goes no deeper, and the
+ * Editor looks no further for a way back, in case Spaces name each other in a way they miss.
+ */
+export const INNER_SPACE_DEPTH = 10;
+
 /** Where `fit` puts the point `p` of the Inner Space: turned by `rotation`, then moved. */
 export function placePoint(p: Vec2, fit: InnerSpaceFit): Vec2 {
     const cos = Math.cos(fit.rotation);

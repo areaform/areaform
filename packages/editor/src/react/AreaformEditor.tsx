@@ -55,6 +55,7 @@ import {
     type Platform,
 } from '../interaction/shortcuts.ts';
 import { parseLength, rulersFor, unitLabel, type DisplayUnits } from '../interaction/units.ts';
+import { onLadder, stepChoices, stepLabel } from '../interaction/gridSteps.ts';
 import { CategoryList } from './CategoryList.tsx';
 import { CommitInput } from './CommitInput.tsx';
 import { Icon, type IconName } from './Icon.tsx';
@@ -78,6 +79,7 @@ import { cachedInnerSpaces, type InnerSpaceSource } from '../document/innerSpace
 import { fillingInResolver, fillingLanguage } from '../document/contentLanguages.ts';
 import { PagePanel } from './PagePanel.tsx';
 import { DEFAULT_FOLDED_SECTIONS, Section, type SidebarSection } from './SidebarSection.tsx';
+import { SpacePanel } from './SpacePanel.tsx';
 import { ShortcutsDialog } from './ShortcutsDialog.tsx';
 import { useViewMode, type ViewModeProps } from './useViewMode.ts';
 import { I18nContext, useTranslator, type LocaleProps } from './i18n.ts';
@@ -153,6 +155,15 @@ export interface AreaformEditorProps extends ViewModeProps, LocaleProps {
      * is not an Element). The user can select something else afterwards.
      */
     selection?: ElementRef[];
+    /**
+     * Whether the person may rename the Space (default yes): an editor invited to one Space sees
+     * its name and cannot change it (ADR-0031).
+     */
+    canRename?: boolean;
+    /** Opens **This Space** with the name selected, e.g. for a Space just made inside a Zone. */
+    renaming?: boolean;
+    /** The host's own at the end of **This Space**, e.g. hosted **Make it a place** (ADR-0034). */
+    spaceExtra?: ReactNode;
     /**
      * The Problems list at the top of the sidebar while there are any (default on): overlaps,
      * things outside the Outline and Zones visitors cannot reach, in words; a click shows the Element.
@@ -266,15 +277,26 @@ export function AreaformEditor({
     renderProperties,
     foldedSections,
     onFoldedSectionsChange,
+    canRename = true,
+    renaming = false,
+    spaceExtra,
     locale,
     messages,
 }: AreaformEditorProps) {
     const i18n = useTranslator({ locale, messages });
-    const [folded, setFolded] = useState<SidebarSection[]>(
-        foldedSections ?? [...DEFAULT_FOLDED_SECTIONS],
-    );
+    // A Space just made opens with its name selected (ADR-0034); the host's folds are kept as given.
+    const [folded, setFolded] = useState<SidebarSection[]>(() => {
+        const start = foldedSections ?? [...DEFAULT_FOLDED_SECTIONS];
+        return renaming ? start.filter((s) => s !== 'space') : start;
+    });
+    // The host's folds as they change; a Space just made keeps This Space open on the first.
+    const renamingAtStart = useRef(renaming);
     useEffect(() => {
-        if (foldedSections) setFolded(foldedSections);
+        if (!foldedSections) return;
+        setFolded(
+            renamingAtStart.current ? foldedSections.filter((s) => s !== 'space') : foldedSections,
+        );
+        renamingAtStart.current = false;
     }, [foldedSections]);
     const fold = (section: SidebarSection) => () => {
         const next = folded.includes(section)
@@ -478,6 +500,7 @@ export function AreaformEditor({
                                 controller={controller}
                                 state={state}
                                 editor={editor}
+                                grid={doc.grid}
                                 onUnitsChange={onUnitsChange}
                                 onDimensionsChange={onDimensionsChange}
                                 preset={presetFor(doc.kind, presets)}
@@ -652,6 +675,21 @@ export function AreaformEditor({
                                 )}
                             </Section>
                             <Section
+                                title={i18n.t('sidebar.space')}
+                                open={!folded.includes('space')}
+                                onToggle={fold('space')}
+                            >
+                                <SpacePanel
+                                    editor={editor}
+                                    doc={doc}
+                                    presets={presets}
+                                    filling={filling}
+                                    canRename={canRename}
+                                    renaming={renaming}
+                                    extra={spaceExtra}
+                                />
+                            </Section>
+                            <Section
                                 title={i18n.t('sidebar.levels')}
                                 open={!folded.includes('levels')}
                                 onToggle={fold('levels')}
@@ -784,6 +822,7 @@ function Toolbar({
     controller,
     state,
     editor,
+    grid,
     onUnitsChange,
     onDimensionsChange,
     preset,
@@ -796,6 +835,8 @@ function Toolbar({
     controller: EditorController;
     state: ControllerState;
     editor: Editor;
+    /** The Space's grid, whose step is picked beside the units. */
+    grid: AreaformDocument['grid'];
     onUnitsChange: ((units: DisplayUnits) => void) | undefined;
     onDimensionsChange: ((on: boolean) => void) | undefined;
     preset: Preset;
@@ -907,6 +948,25 @@ function Toolbar({
                 >
                     <option value="metric">{i18n.t('unit.m')}</option>
                     <option value="imperial">{i18n.t('unit.ft')}</option>
+                </select>
+                {/* The grid step, from the ladder in the units shown (ADR-0034); one undo step. */}
+                <select
+                    className="af-input"
+                    aria-label={i18n.t('toolbar.gridStep')}
+                    title={i18n.t('toolbar.gridStep')}
+                    value={String(onLadder(state.units, grid.step))}
+                    onChange={(e) =>
+                        editor.exec({
+                            type: 'space.update',
+                            changes: { grid: { ...grid, step: Number(e.target.value) } },
+                        })
+                    }
+                >
+                    {stepChoices(state.units, grid.step).map((step) => (
+                        <option key={step} value={String(step)}>
+                            {stepLabel(step, state.units, i18n)}
+                        </option>
+                    ))}
                 </select>
                 <button
                     className="af-button af-icon-button"

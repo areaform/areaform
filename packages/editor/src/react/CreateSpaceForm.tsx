@@ -5,23 +5,27 @@ import {
     type AreaformDocument,
     type Preset,
 } from '@areaform/core';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { COMMON_LANGUAGES, languageName } from '../document/contentLanguages.ts';
-import { kindLabel, type Translator } from '../i18n/index.ts';
-import { formatDecimal, parseLength, unitLabel, type DisplayUnits } from '../interaction/units.ts';
+import { parseLength, unitLabel, type DisplayUnits } from '../interaction/units.ts';
 import { I18nContext, useTranslator, type LocaleProps } from './i18n.ts';
+import { KindPicker } from './KindPicker.tsx';
+import {
+    isOnLadder,
+    nearestStep,
+    onLadder,
+    stepChoices,
+    stepLabel,
+} from '../interaction/gridSteps.ts';
 
-/** A Preset's Grid Step as the form shows it: metres (`0,5` in Polish), or whole feet (at least 1). */
-const stepText = (preset: Preset, units: DisplayUnits, i18n: Translator) => {
-    const metres = preset.gridStep;
-    return units === 'metric'
-        ? formatDecimal(metres, i18n)
-        : String(Math.max(1, Math.round(metres / 0.3048)));
-};
+/** A Preset's Grid Step as the form starts on it: its own in metres, the nearest in feet (ADR-0034). */
+const presetStep = (preset: Preset, units: DisplayUnits) =>
+    units === 'metric' ? preset.gridStep : nearestStep(units, preset.gridStep);
 
 /**
  * First step of creating a Space (Q26): Space Kind, starting size and Grid Step, typed in
- * `units` (the Document stores metres either way). The Kinds offered are those of `presets`. The
+ * `units` (the Document stores metres either way). The Kinds offered are those of `presets`, and
+ * **Other…** for one typed in, which takes the plain Preset (ADR-0034). The
  * suggested Space and Level names are in the interface language, so it is also the Content
  * Language preselected for the names (ADR-0011).
  */
@@ -46,24 +50,28 @@ export function CreateSpaceForm({
     const [kind, setKind] = useState(kinds[0] ?? 'generic');
     const [width, setWidth] = useState(metric ? '40' : '130');
     const [depth, setDepth] = useState(metric ? '25' : '80');
-    const [gridStep, setGridStep] = useState(() => stepText(presetFor(kind, presets), units, i18n));
+    const [step, setStep] = useState(() => presetStep(presetFor(kind, presets), units));
+    // Units switched while the form is open: the step goes to the nearest on the new ladder.
+    useEffect(() => {
+        setStep((current) => (isOnLadder(units, current) ? current : nearestStep(units, current)));
+    }, [units]);
     const [language, setLanguage] = useState(() => i18n.locale.split('-')[0]!.toLowerCase());
     const languages = (COMMON_LANGUAGES as readonly string[]).includes(language)
         ? COMMON_LANGUAGES
         : [language, ...COMMON_LANGUAGES];
-    const [w, d, step] = [width, depth, gridStep].map((text) => parseLength(text, units));
+    const [w, d] = [width, depth].map((text) => parseLength(text, units));
 
     const positive = (v: number | undefined): v is number => v !== undefined && v > 0;
-    const valid = name.trim() !== '' && positive(w) && positive(d) && positive(step);
+    const valid = name.trim() !== '' && kind.trim() !== '' && positive(w) && positive(d);
     const submit = (e: FormEvent) => {
         e.preventDefault();
         if (!valid) return;
         onCreate(
             createSpace({
                 name: name.trim(),
-                kind,
+                kind: kind.trim(),
                 size: [w!, d!],
-                gridStep: step!,
+                gridStep: step,
                 levelName: i18n.t('level.defaultName', { number: 1 }),
                 language,
                 presets,
@@ -71,7 +79,7 @@ export function CreateSpaceForm({
         );
     };
 
-    const caption = (key: 'create.width' | 'create.depth' | 'create.gridStep') =>
+    const caption = (key: 'create.width' | 'create.depth') =>
         i18n.t('length.caption', { name: i18n.t(key), unit: unitLabel(units, i18n) });
 
     return (
@@ -87,20 +95,15 @@ export function CreateSpaceForm({
                 </label>
                 <label>
                     {i18n.t('create.kind')}
-                    <select
-                        className="af-input"
+                    <KindPicker
                         value={kind}
-                        onChange={(e) => {
-                            setKind(e.target.value);
-                            setGridStep(stepText(presetFor(e.target.value, presets), units, i18n));
+                        presets={presets}
+                        inForm
+                        onChange={(next) => {
+                            setKind(next);
+                            setStep(presetStep(presetFor(next.trim(), presets), units));
                         }}
-                    >
-                        {kinds.map((k) => (
-                            <option key={k} value={k}>
-                                {kindLabel(i18n, k, presets[k]!.label)}
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </label>
                 <label>
                     {caption('create.width')}
@@ -121,13 +124,18 @@ export function CreateSpaceForm({
                     />
                 </label>
                 <label>
-                    {caption('create.gridStep')}
-                    <input
+                    {i18n.t('create.gridStep')}
+                    <select
                         className="af-input"
-                        inputMode="decimal"
-                        value={gridStep}
-                        onChange={(e) => setGridStep(e.target.value)}
-                    />
+                        value={String(onLadder(units, step))}
+                        onChange={(e) => setStep(Number(e.target.value))}
+                    >
+                        {stepChoices(units, step).map((choice) => (
+                            <option key={choice} value={String(choice)}>
+                                {stepLabel(choice, units, i18n)}
+                            </option>
+                        ))}
+                    </select>
                 </label>
                 <label>
                     {i18n.t('create.language')}

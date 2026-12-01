@@ -27,18 +27,22 @@ export interface PlaceCard {
     buttons(zone: PlaceZone): PlaceButton[];
     /** Tells the host what a button says may have changed, e.g. once a plan has loaded. */
     changed(): void;
-    /** The Plugin that shows the card says so, to draw it again on `changed`; returns its end. */
-    host(redraw: () => void): () => void;
+    /**
+     * The Plugin that shows the card says so, to draw it again on `changed`; returns its end.
+     * `showing` says whether it shows one on the plan shown now, e.g. not in a Space without
+     * Directions.
+     */
+    host(redraw: () => void, showing?: () => boolean): () => void;
     /** Whether a Plugin shows the card: without one, a Plugin needing it shows one of its own. */
     hosted(): boolean;
 }
 
 export function createPlaceCard(): PlaceCard {
     const actions = new Set<PlaceAction>();
-    const hosts = new Set<() => void>();
+    const hosts = new Map<() => void, () => boolean>();
     /** Has each host draw its card again. */
     const notify = () => {
-        for (const redraw of hosts) redraw();
+        for (const redraw of hosts.keys()) redraw();
     };
     return {
         add(action) {
@@ -55,13 +59,13 @@ export function createPlaceCard(): PlaceCard {
                 return button ? [button] : [];
             }),
         changed: notify,
-        host(redraw) {
+        host(redraw, showing = () => true) {
             // Each call's own entry, so the same function given twice is two hosts.
             const entry = () => redraw();
-            hosts.add(entry);
+            hosts.set(entry, showing);
             return () => hosts.delete(entry);
         },
-        hosted: () => hosts.size > 0,
+        hosted: () => [...hosts.values()].some((showing) => showing()),
     };
 }
 

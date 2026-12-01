@@ -1,7 +1,7 @@
 // The Wayfinding Plugin (ADR-0017): a place card with **Directions**, Here, and the walking route
 // drawn over the plan, across Levels through Connections. The navmesh code (`@areaform/wayfinding`, with Clipper2) is imported only
 // when the first route is asked for, so the Plugin itself stays small.
-import type { ElementRef, Vec2 } from '@areaform/core';
+import type { AreaformDocument, ElementRef, Vec2 } from '@areaform/core';
 import type { FloorLine } from '@areaform/render-3d';
 import type { NavMesh, SpaceRoute } from '@areaform/wayfinding';
 import { isInside, placeOf } from '@areaform/wayfinding/place';
@@ -62,6 +62,12 @@ export interface WayfindingOptions {
      * (ADR-0017, slice 3). Visitors switch it in the route panel either way.
      */
     stepFree?: boolean;
+    /**
+     * Whether a Space shown has Directions, e.g. an Inner Space whose owner turned them off
+     * (ADR-0034); all have by default. In one without, the Plugin shows no card, Here or route,
+     * and a Through route does not go into it.
+     */
+    directionsIn?(doc: AreaformDocument): boolean;
 }
 
 /**
@@ -113,8 +119,11 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
     /** The running Plugin's `show`, while it runs. */
     let shown: ((zoneId: string) => boolean) | null = null;
     const plugin: ViewPlugin = ({ view, overlay }) => {
+        /** Whether the Space shown has Directions (ADR-0034): without, nothing of this Plugin shows. */
+        const directions = () => options.directionsIn?.(view.getDocument()) ?? true;
         /** Here as the options give it: visitors stand inside the building, so one outside is asked again. */
         const startHere = (): PlanPoint | null => {
+            if (!directions()) return null;
             const point = parseHere(options.here, view.getDocument());
             return point && isInside(view.getDocument(), point) ? point : null;
         };
@@ -493,14 +502,16 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                 } else item.textContent = say(leg.ride);
                 list.append(item);
             }
-            // Into the shop at the end: "Enter Volt", the step the visitor is on once inside.
+            // Into the shop at the end: "Enter Volt", and one for each level deeper (ADR-0034),
+            // the last the step the visitor is on once inside.
             const via = throughFor(target);
-            if (via) {
+            via?.names.forEach((name, i) => {
                 const item = document.createElement('li');
-                item.textContent = t().t('wayfinding.enter', { name: via.name });
-                if (inShop === via) item.setAttribute('aria-current', 'step');
+                item.textContent = t().t('wayfinding.enter', { name });
+                if (inShop === via && i === via.names.length - 1)
+                    item.setAttribute('aria-current', 'step');
                 list.append(item);
-            }
+            });
             return list;
         };
 
@@ -596,6 +607,11 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             draw();
             const to = target;
             const doc = via ? routePlan(via, view.getHomeDocument()) : view.getDocument();
+            // A Zone on the way is gone from the host's plan: no route goes in any more.
+            if (!doc) {
+                outcome = { kind: 'none' };
+                return draw();
+            }
             const [meshes, w] = await Promise.all([
                 via ? new Map<string, NavMesh>() : meshesFor(from.levelId, to.levelId),
                 library(),
@@ -634,6 +650,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             tooltipText(view.getDocument(), ref, t(), view.getContentLanguage())?.title ?? null;
 
         const tapped = (ref: ElementRef | null, point: Vec2) => {
+            if (!directions()) return;
             const levelId = view.getLevelId();
             const zone =
                 ref?.kind === 'zone'
@@ -716,6 +733,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
 
         /** Opens the place `zoneId` names, as a link with `to` does; false when there is none. */
         const show = (zoneId: string | undefined) => {
+            if (!directions()) return false;
             const opened = parseTo(zoneId, view.getDocument());
             if (!opened) return false;
             const { levelId, zone } = opened;
@@ -764,6 +782,12 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             const kept = spaces.get(spaceId);
             forget();
             asked += 1;
+            // A Space without Directions shows none, and no route goes into it: it ends at its Zone.
+            if (!directions()) {
+                inShop = null;
+                here = null;
+                return draw();
+            }
             // Inside a shop laid into its unit, a Through route can go in from the centre.
             inShop = unit
                 ? throughOf(
@@ -773,9 +797,10 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                       view.getLevelId(),
                       homeHere,
                       view.getContentLanguage(),
+                      (plan) => options.directionsIn?.(plan) ?? true,
                   )
                 : null;
-            if (inShop) throughs.set(unit!.zoneId, inShop);
+            if (inShop) throughs.set(inShop.unit.zoneId, inShop);
             here = kept?.here ?? null;
             target = (doc.id === view.getHomeDocument().id && carried) || (kept?.target ?? null);
             if (target && (here || target.through)) void findRoute();
@@ -792,7 +817,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             // The card is this Plugin's: others' buttons go on it, drawn again when they change.
             view.placeCard.host(() => {
                 if (card) draw();
-            }),
+            }, directions),
         );
         begin();
         shown = (zoneId) => !destroyed && show(zoneId);

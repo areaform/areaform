@@ -49,7 +49,7 @@ test('the editor speaks Polish, with nothing left in English', async ({ page }) 
         (t) => english.includes(t) && !levelNames.includes(t),
     );
     const allowed =
-        /^([A-Z0-9]|Esc|Ctrl|Shift|Alt|Enter|Delete|Backspace|0–9|2D|3D|m|ft|\?|[⌘⌥⇧×]+|[\d.,\s+−-]+|WC)$/;
+        /^([A-Z0-9]|Esc|Ctrl|Shift|Alt|Enter|Delete|Backspace|0–9|2D|3D|m|ft|\?|[⌘⌥⇧×]+|[\d.,\s+−-]+|[\d.,]+ m|[\d]+['"]|WC)$/;
     expect(same.filter((t) => !allowed.test(t))).toEqual([]);
 });
 
