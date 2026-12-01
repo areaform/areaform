@@ -1,5 +1,14 @@
 # @areaform/wayfinding
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies [a9d7557]
+- Updated dependencies [8289ac8]
+- Updated dependencies [e528884]
+    - @areaform/core@0.3.0
+
 ## 0.2.0
 
 ### Patch Changes
