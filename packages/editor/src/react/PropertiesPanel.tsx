@@ -10,10 +10,11 @@ import type {
     Zone,
     ZoneChanges,
 } from '@areaform/core';
-import { presetFor, type Preset } from '@areaform/core';
-import { defaultTheme } from '@areaform/render-2d';
+import { presetFor, WINDOW_SILL, WINDOW_TOP, type Preset } from '@areaform/core';
+import { defaultTheme, themeWithCategories } from '@areaform/render-2d';
 import { useEffect, useId, useRef } from 'react';
-import { categoryFromText, categoryFlags } from '../document/categories.ts';
+import { categoryFlags, categoryFromText, withOwnCategories } from '../document/categories.ts';
+import { capitalised } from '../document/problems.ts';
 import type { EditorController } from '../interaction/controller.ts';
 import { wallLengthCommand } from '../interaction/elements.ts';
 import {
@@ -92,7 +93,7 @@ export function PropertiesPanel({
         return zone ? (
             <ZoneProperties
                 editor={editor}
-                preset={presetFor(doc.kind, presets)}
+                preset={withOwnCategories(presetFor(doc.kind, presets), doc)}
                 presets={presets}
                 levelId={levelId}
                 zone={zone}
@@ -467,7 +468,7 @@ function ZoneProperties({
                         });
                     }}
                 />
-                <CategoryList id={suggestions} preset={preset} />
+                <CategoryList id={suggestions} preset={preset} doc={doc} />
             </dd>
             <dt>{i18n.t('props.restricted')}</dt>
             <dd>
@@ -508,7 +509,7 @@ function ZoneProperties({
                         zone.style?.fill ??
                         (zone.restricted ? defaultTheme.restricted.fill : undefined) ??
                         (zone.category !== undefined
-                            ? defaultTheme.categories[zone.category]?.fill
+                            ? themeWithCategories(defaultTheme, doc).categories[zone.category]?.fill
                             : undefined) ??
                         defaultTheme.zone.fill
                     }
@@ -604,9 +605,18 @@ function OpeningProperties({
                         })
                     }
                 >
-                    {(['door', 'entrance', 'passage', 'emergency-exit'] as const).map((k) => (
+                    {/* A window stands only on a Wall (ADR-0037). */}
+                    {(
+                        [
+                            'door',
+                            'entrance',
+                            'passage',
+                            'emergency-exit',
+                            ...(opening.host === 'wall' ? (['window'] as const) : []),
+                        ] as const
+                    ).map((k) => (
                         <option key={k} value={k}>
-                            {i18n.t(`openingKind.${k}`)}
+                            {capitalised(i18n.t(`openingKind.${k}`))}
                         </option>
                     ))}
                 </select>
@@ -626,6 +636,41 @@ function OpeningProperties({
                     }
                 />
             </dd>
+            {opening.kind === 'window' && (
+                <>
+                    <LengthCaption name={i18n.t('props.sill')} />
+                    <dd>
+                        <LengthInput
+                            label={i18n.t('props.sillField')}
+                            allowZeroOrLess
+                            metres={opening.sill ?? WINDOW_SILL}
+                            onCommit={(sill) =>
+                                editor.exec({
+                                    type: 'opening.update',
+                                    levelId,
+                                    openingId: opening.id,
+                                    changes: { sill },
+                                })
+                            }
+                        />
+                    </dd>
+                    <LengthCaption name={i18n.t('props.windowTop')} />
+                    <dd>
+                        <LengthInput
+                            label={i18n.t('props.windowTopField')}
+                            metres={opening.top ?? WINDOW_TOP}
+                            onCommit={(top) =>
+                                editor.exec({
+                                    type: 'opening.update',
+                                    levelId,
+                                    openingId: opening.id,
+                                    changes: { top },
+                                })
+                            }
+                        />
+                    </dd>
+                </>
+            )}
             {opening.kind === 'door' && (
                 <>
                     <dt>{i18n.t('props.hinge')}</dt>

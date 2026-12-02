@@ -244,6 +244,17 @@ export interface View {
     setLabelResolver(resolver: LabelResolver | undefined): void;
     setAssetResolver(resolver: AssetResolver | undefined): void;
     highlight(refs: ElementRef[]): void;
+    /**
+     * Brings these Zones forward, on every Level (ADR-0038): their look with a thick outline,
+     * every other Zone pale, in 2D and 3D, e.g. the shops of a category picked beside the plan.
+     * An empty list ends it; `reset()` does too. A Level switch keeps it.
+     */
+    focus(zoneIds: readonly Id[]): void;
+    /**
+     * A short note beside each Level's name in the Level switcher, by Level id, e.g. how many of a
+     * category's places are on each floor (ADR-0038); `{}` clears them, and so does `reset()`.
+     */
+    setLevelNotes(notes: Readonly<Record<Id, string>>): void;
     setLocale(locale: string | undefined, messages?: Partial<Messages>): void;
     setContentLanguage(language: string | undefined): void;
     setWheelMode(mode: WheelMode): void;
@@ -353,6 +364,8 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     let labelResolver = options.labelResolver;
     let assetResolver = options.resolveAsset;
     let highlighted = options.highlight ?? [];
+    let focused: readonly Id[] = [];
+    let levelNotes: Readonly<Record<Id, string>> = {};
     let wheel = options.wheel ?? 'auto';
     let gestures: Gestures = options.gestures ?? 'greedy';
     let inset = options.inset ?? 0;
@@ -450,6 +463,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         r.setAssetResolver(assetResolver);
         r.setInset(inset);
         r.highlight(highlighted);
+        r.focus(focused);
         r.update(doc);
         r.setLevel(levelId);
         r.fitLevel();
@@ -492,6 +506,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
                 r.update(doc);
                 r.setLevel(levelId);
                 r.highlight(highlighted);
+                r.focus(focused);
                 if (camera3d) r.setCamera(camera3d);
                 r.on('cameraChange', (c) => {
                     camera3d = c;
@@ -578,7 +593,13 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     // --- Level switcher ------------------------------------------------------------------------
 
     let levelSwitcher: LevelSwitcher | null = null;
-    const switcherState = () => ({ doc, levelId, language: shownLanguage(), i18n });
+    const switcherState = () => ({
+        doc,
+        levelId,
+        language: shownLanguage(),
+        i18n,
+        notes: levelNotes,
+    });
     if (options.levelSwitcher) {
         levelSwitcher = createLevelSwitcher((id) => {
             if (id === levelId) return;
@@ -834,6 +855,15 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             r2?.highlight(refs);
             r3?.highlight(refs);
         },
+        focus(zoneIds) {
+            focused = zoneIds;
+            r2?.focus(zoneIds);
+            r3?.focus(zoneIds);
+        },
+        setLevelNotes(notes) {
+            levelNotes = notes;
+            redrawSwitcher();
+        },
         setLocale(nextLocale, nextMessages) {
             if (nextLocale === locale && nextMessages === messages) return;
             locale = nextLocale;
@@ -891,6 +921,8 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             // A Kiosk always starts again on its own Space, not the shop a visitor went into.
             api.showSpace(null, startLevel);
             api.highlight(startHighlight);
+            api.focus([]);
+            api.setLevelNotes({});
             api.setView(startMode);
             if (levelId !== startLevel) api.setLevel(startLevel);
             r2?.fitLevel();

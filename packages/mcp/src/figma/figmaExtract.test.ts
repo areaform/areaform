@@ -52,6 +52,13 @@ describe('roleOf', () => {
         });
         expect(roleOf('EXIT', exhibition)).toEqual({ role: 'opening', kind: 'emergency-exit' });
         expect(roleOf('Door', exhibition)).toEqual({ role: 'opening', kind: 'door' });
+        expect(roleOf('Window', exhibition)).toEqual({ role: 'opening', kind: 'window' });
+        expect(roleOf('windows 0,8–2,5 m', exhibition)).toEqual({
+            role: 'opening',
+            kind: 'window',
+            sill: 0.8,
+            top: 2.5,
+        });
         expect(roleOf('Pillar', exhibition)).toEqual({ role: 'obstacle', kind: 'column' });
         expect(roleOf('Obstacle', exhibition)).toEqual({ role: 'obstacle', kind: 'other' });
         expect(roleOf('Dimension 12,5 m', exhibition)).toEqual({ role: 'dimension', metres: 12.5 });
@@ -183,6 +190,35 @@ describe('scanFrame and buildCommands', () => {
             angle: 0,
         });
         expect(extraction.notes).toContain('"Entrance" is on no Wall, so it is a free Opening');
+    });
+
+    it('hosts a window with its heights on its Wall, and skips one on no Wall (ADR-0037)', () => {
+        const scan = scanFrame(
+            frame([
+                node('1:1', 'Wall', 'RECTANGLE', [10, 89], [180, 2]),
+                node('1:2', 'Window 0.8-2.5', 'RECTANGLE', [50, 88], [16, 4]),
+                node('1:3', 'Window', 'RECTANGLE', [100, 40], [16, 4]),
+            ]),
+            exhibition,
+        );
+        const extraction = buildCommands(scan, CALIBRATION, 'L');
+        const openings = commandsOf(extraction.commands, 'opening.add').map((c) => c.opening);
+        expect(openings).toEqual([
+            {
+                id: 'fig-1-2',
+                kind: 'window',
+                width: 1.6,
+                sill: 0.8,
+                top: 2.5,
+                host: 'wall',
+                wallId: 'fig-1-1',
+                offset: 4.8,
+            },
+        ]);
+        expect(extraction.counts.openings).toBe(1);
+        expect(extraction.skipped.map((s) => s.reason)).toContain(
+            'a window on no Wall; windows stand only on Walls',
+        );
     });
 
     it('labels a Zone by its name, or else by the text inside it', () => {

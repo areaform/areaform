@@ -593,22 +593,23 @@ const view = createView(container, {
     controls: true,
     levelSwitcher: true,
     controlSize: 'large', // buttons for a finger at arm's length
-    idleAfter: 60, // seconds with nobody touching the page
+    idleAfter: 30, // seconds with nobody touching the page
     plugins: [directions],
 });
 
 view.on('idle', () => view.reset()); // or show "Still here?" first, then reset
 shopButton.onclick = () => directions.show('unit-g03'); // the way there from Here
-categoryButton.onclick = () => view.highlight(foodShops); // ElementRef[]
+categoryButton.onclick = () => view.focus(foodShopIds); // Zone ids: these forward, the rest pale
 ```
 
 - **`idleAfter`** counts touches, clicks, keys and wheels anywhere on the page, not only on the plan: on a Kiosk the page is the screen, and a visitor reading your list beside the plan is still there. It starts counting at the first touch and sends `idle` once until the next, so a screen nobody has touched sends nothing.
 - **`reset()`** puts the View back as it opened: its first Level and view, the `highlight` it was given, the plan fitted, the 3D camera where `camera3d` put it, and the camera's motion from the start, even after **Pause**. It then sends `reset`, on which Wayfinding clears the route and the card and goes back to its `here` and `to`. Your page's own state, such as a search box or a chosen category, is yours to clear.
 - **`wayfinding(…).show(zoneId)`** opens a place as `to` does: with Here, the way to it at once, shown from its start; without, its Level with its card. It returns false for an id the plan has no Zone for, or before the Plugin runs. Give each View its own `wayfinding(…)`.
+- **`focus(zoneIds)`** brings Zones forward on every Level, keeping their colours with a thick outline, and turns every other Zone pale with its name faded, in 2D and 3D: a picked category's shops, or a search's results, seen from across the room. `[]` ends it, and so do `reset()` and a new `focus`; a Level switch keeps it. `highlight` stays the thin outline of one selection. React: the `focus` prop.
 - **`controlSize: 'large'`** (`setControlSize`) sizes the View's own buttons and the Plugin's card, panel and pins; the plan itself zooms as always.
-- Run the page full screen and locked to it: `chrome --kiosk <url>` on a PC, Fully Kiosk on an Android panel, Guided Access on an iPad (the page added to its Home Screen), or a ChromeOS kiosk app ([`kiosk.md`](../notes/kiosk.md#how-a-screen-shows-one-app-and-nothing-else)). Use `gestures: 'greedy'` (the default) so one finger moves the plan. iPad Safari pinch-zooms the page despite `user-scalable=no`: stop its `gesturestart` and `gesturechange` outside the plan, as [Linden Square's kiosk](https://areaform.app/examples/linden-square/kiosk/) does.
+- Run the page full screen and locked to it: `chrome --kiosk <url>` on a PC, Fully Kiosk on an Android panel, Guided Access on an iPad (the page added to its Home Screen), or a ChromeOS kiosk app ([`kiosk.md`](../notes/kiosk.md#how-a-screen-shows-one-app-and-nothing-else)). Use `gestures: 'greedy'` (the default) so one finger moves the plan. iPad Safari pinch-zooms the page despite `user-scalable=no`: stop its `gesturestart` and `gesturechange` outside the plan, `document.addEventListener('gesturestart', (e) => { if (!e.target.closest('#plan')) e.preventDefault(); })`, and the same for `gesturechange`.
 
-On a client's site, the snippet does the same with attributes, and `element.areaform` has `reset()`, `showPlace(zoneId)` (a Promise of `show`'s answer; without **Directions** it highlights the Zone on its Level) and `highlight(zoneIds)`:
+On a client's site, the snippet does the same with attributes, and `element.areaform` has `reset()`, `showPlace(zoneId)` (a Promise of `show`'s answer; without **Directions** it highlights the Zone on its Level), `focus(zoneIds)` and `highlight(zoneIds)`:
 
 ```html
 <div
@@ -617,7 +618,7 @@ On a client's site, the snippet does the same with attributes, and `element.area
     data-gestures="greedy"
     data-control-size="large"
     data-here="entrance-north"
-    data-idle-reset="60"
+    data-idle-reset="30"
     style="height: 100%"
 ></div>
 <script>
@@ -630,7 +631,7 @@ On a client's site, the snippet does the same with attributes, and `element.area
 </script>
 ```
 
-`data-idle-reset` sends a cancellable `areaform:idle` on the element after that many seconds; unless the page calls `preventDefault()`, the plan resets, and `areaform:reset` follows. [Linden Square's kiosk](https://areaform.app/examples/linden-square/kiosk/) builds a whole screen this way: a Welcome Screen with slides, categories that highlight their shops, the way to a shop on a tap, and "Still here?" before it starts over.
+`data-idle-reset` sends a cancellable `areaform:idle` on the element after that many seconds; unless the page calls `preventDefault()`, the plan resets, and `areaform:reset` follows. With these a page builds a whole screen: a Welcome Screen with slides, categories that bring their shops forward with `focus`, the way to a shop on a tap, and "Still here?" before it starts over. On Business the hosted Kiosk is all of that, set up in the Editor ([Linden Square's](https://app.areaform.app/k/k_linden-square)).
 
 ## Interface language
 

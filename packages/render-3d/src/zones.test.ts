@@ -11,6 +11,7 @@ const PALETTE: Record<string, [number, number, number]> = {
     sold: [0.3, 0, 0],
     mine: [0.4, 0, 0],
     highlight: [0.5, 0, 0],
+    pale: [0.6, 0, 0],
 };
 const byValue = new Map(Object.entries(PALETTE).map(([name, rgb]) => [rgb.join(), name]));
 const name = (r: number, g: number, b: number) =>
@@ -98,6 +99,18 @@ describe('buildZoneLayer', () => {
         expect(looks(outlines)).toEqual([
             { stroke: 'booth', width: 1, opacity: 1, highlight: false, segments: 4 },
             { stroke: 'zone', width: 1, opacity: 0.5, highlight: false, segments: 4 },
+        ]);
+    });
+
+    it('focus keeps the picked Zones with a thick outline and paints the others pale (ADR-0038)', () => {
+        const l = level(square('B', 1, { category: 'booth' }), square('Z', 10));
+        const theme = { ...options.theme, unfocused: { fill: 'pale', stroke: 'pale' } };
+        const { opaque, outlines } = buildZoneLayer(l, { ...options, theme, focus: ['B'] });
+
+        expect(colorsOf(opaque).sort()).toEqual(['booth', 'pale']);
+        expect(looks(outlines)).toEqual([
+            { stroke: 'booth', width: 3, opacity: 1, highlight: false, segments: 4 },
+            { stroke: 'pale', width: 1, opacity: 1, highlight: false, segments: 4 },
         ]);
     });
 

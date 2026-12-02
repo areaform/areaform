@@ -21,12 +21,15 @@ export interface Theme3D {
     connections: Record<Connection['kind'], { color: string; height?: number; icon?: string }>;
     /** Zone names on the floor; the 2D Theme's label fill when absent. A Zone's `labelColor` wins. */
     label?: string;
+    /** Window glass (ADR-0037) and how much of what is behind it shows through, 0–1 opaque. */
+    glass: { color: string; opacity: number };
 }
 
 export const defaultTheme3D: Theme3D = {
     background: '#f1f1ed',
     slab: '#cfcfca',
     wall: '#e4e3dd',
+    glass: { color: '#bcd3e0', opacity: 0.4 },
     connections: {
         stairs: { color: '#b9a3dc', height: 0.4, icon: '#3f2a63' },
         escalator: { color: '#a58fcf', height: 0.4, icon: '#3f2a63' },

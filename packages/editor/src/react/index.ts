@@ -4,8 +4,11 @@ export { I18nContext, useI18n, type LocaleProps } from './i18n.ts';
 export {
     AreaformEditor,
     type AreaformEditorProps,
+    type EditorSection,
     type PropertiesContext,
 } from './AreaformEditor.tsx';
+export { usePlacePick } from './placePick.ts';
+export type { PickedPlace } from '../tools/place.ts';
 export type { HereLink } from './HereValue.tsx';
 export type { InnerSpaceSource, MakeForZone, ZonePlanRequest } from '../document/innerSpaces.ts';
 export {

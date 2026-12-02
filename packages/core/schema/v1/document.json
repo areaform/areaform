@@ -62,6 +62,11 @@
                 "bearing": { "type": "number" }
             }
         },
+        "categories": {
+            "description": "The owner's own Zone Categories, read before the built-in ones of the Space Kind: one with a built-in category's id renames or recolours it.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/category" }
+        },
         "levels": { "type": "array", "items": { "$ref": "#/$defs/level" } },
         "connections": { "type": "array", "items": { "$ref": "#/$defs/connection" } },
         "meta": {
@@ -73,6 +78,33 @@
         "id": {
             "description": "Unique within the Document.",
             "type": "string"
+        },
+        "category": {
+            "description": "A Zone Category the owner defined.",
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+                "id": {
+                    "description": "What a Zone's `category` stores; unique among the Space's categories.",
+                    "type": "string"
+                },
+                "label": {
+                    "description": "The name in the default Content Language.",
+                    "type": "string"
+                },
+                "labels": {
+                    "$ref": "#/$defs/translations",
+                    "description": "`label` in other Content Languages."
+                },
+                "color": {
+                    "description": "The Zones' fill, `#rrggbb`; the renderer's own colour when absent.",
+                    "type": "string"
+                },
+                "icon": {
+                    "description": "An icon from the collection in `@areaform/render-2d` by its id, such as `coffee`; an unknown id shows none.",
+                    "type": "string"
+                }
+            }
         },
         "languageTag": {
             "description": "A BCP 47 language tag, such as `pl` or `pt-BR`.",
@@ -203,7 +235,10 @@
             "required": ["id", "kind", "width"],
             "properties": {
                 "id": { "$ref": "#/$defs/id" },
-                "kind": { "enum": ["door", "entrance", "passage", "emergency-exit"] },
+                "kind": {
+                    "description": "Doors, entrances, passages and emergency exits are ways through a Wall; a `window` is for looks only, never on a route, and stands on a Wall. A reader skips an Opening of a kind it does not know.",
+                    "enum": ["door", "entrance", "passage", "emergency-exit", "window"]
+                },
                 "width": { "type": "number", "description": "Metres." },
                 "hinge": {
                     "description": "For doors, the jamb the leaf hangs from: `start` is the end nearer the Wall's `a` node (or, for a free Opening, the end behind its angle). Absent means `start`.",
@@ -212,6 +247,14 @@
                 "swing": {
                     "description": "For doors, the side the leaf opens to, looking from `start` to `end`. Absent means `left`.",
                     "enum": ["left", "right"]
+                },
+                "sill": {
+                    "type": "number",
+                    "description": "For windows, the sill's height above the floor, metres; 0.9 when absent."
+                },
+                "top": {
+                    "type": "number",
+                    "description": "For windows, the top's height above the floor, metres, at most the Wall's; 2.1 when absent."
                 }
             }
         },

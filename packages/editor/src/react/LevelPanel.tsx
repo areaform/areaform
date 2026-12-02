@@ -400,8 +400,8 @@ function AddUnderlay({ editor, level }: { editor: Editor; level: Level }) {
         </label>
     );
     return (
-        <>
-            <div className="af-buttons">
+        <div className="af-underlay-add">
+            <div className="af-row">
                 <input
                     className="af-input"
                     placeholder={i18n.t('underlay.url')}
@@ -425,7 +425,7 @@ function AddUnderlay({ editor, level }: { editor: Editor; level: Level }) {
                     {problem}
                 </p>
             )}
-        </>
+        </div>
     );
 }
 
@@ -445,7 +445,7 @@ function GenerateWalls({ editor, levelId }: { editor: Editor; levelId: string })
     };
     return (
         <div className="af-gap">
-            <div className="af-buttons">
+            <div className="af-buttons af-inline">
                 <button
                     className="af-button"
                     onClick={generate}

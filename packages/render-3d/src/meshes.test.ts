@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 import {
     buildLevelMeshes,
     SLAB_DEPTH,
+    wallPieces,
     wallRuns,
+    windowPanes,
     ZONE_LIFT,
     type MeshData,
     type MeshOptions,
@@ -383,6 +385,69 @@ describe('wallRuns', () => {
             { from: 2, to: 4, gap: 'full' },
             { from: 4, to: Infinity, gap: 'none' },
         ]);
+    });
+});
+
+describe('windows (ADR-0037)', () => {
+    const withWindow = (extra: Partial<Opening> = {}) =>
+        office(
+            (G) => ({
+                type: 'wall.add',
+                levelId: G,
+                id: 'W',
+                a: [0, 0],
+                b: [10, 0],
+                thickness: 0.2,
+            }),
+            (G) => ({
+                type: 'opening.add',
+                levelId: G,
+                opening: { ...door('WIN', 'W', 5, 2, 'window'), ...extra } as Opening,
+            }),
+        );
+
+    it('keep the Wall below the sill and above the top, glass between', () => {
+        expect(wallRuns([door('WIN', 'W', 5, 2, 'window')])).toEqual([
+            { from: -Infinity, to: 4, gap: 'none' },
+            { from: 4, to: 6, gap: 'window', sill: 0.9, top: 2.1 },
+            { from: 6, to: Infinity, gap: 'none' },
+        ]);
+        const level = withWindow().levels[0]!;
+        const heights = wallPieces(level, 2.1).map((p) => [p.bottom, p.top]);
+        expect(heights).toEqual([
+            [0, 3],
+            [0, 0.9],
+            [2.1, 3],
+            [0, 3],
+        ]);
+        const panes = windowPanes(level);
+        expect(panes.map((p) => [p.bottom, p.top])).toEqual([[0.9, 2.1]]);
+        expect(panes[0]!.shape.map(([x]) => x).sort((a, b) => a - b)).toEqual([4, 4, 6, 6]);
+    });
+
+    it('a shopfront from the floor leaves no Wall below; a top above the Wall stops at it', () => {
+        const level = withWindow({ sill: 0, top: 5 }).levels[0]!;
+        expect(wallPieces(level, 2.1).map((p) => [p.bottom, p.top])).toEqual([
+            [0, 3],
+            [0, 3],
+        ]);
+        expect(windowPanes(level).map((p) => [p.bottom, p.top])).toEqual([[0, 3]]);
+    });
+
+    it('has see-through glass and no threshold on the floor', () => {
+        const built = meshes(withWindow());
+        expect(built.glass.positions.length).toBeGreaterThan(0);
+        expect(built.glass.colors[3]).toBeCloseTo(defaultTheme3D.glass.opacity);
+        expect(built.marks.positions.length).toBe(0);
+        expect(meshes(office()).glass.positions.length).toBe(0);
+    });
+
+    it('a door over part of a window wins there', () => {
+        expect(
+            wallRuns([door('WIN', 'W', 5, 2, 'window'), door('D', 'W', 5.5, 1, 'door')]).map(
+                (r) => r.gap,
+            ),
+        ).toEqual(['none', 'window', 'door', 'none']);
     });
 });
 

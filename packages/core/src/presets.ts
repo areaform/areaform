@@ -37,6 +37,11 @@ export const genericPreset: Preset = {
     ],
 };
 
+/** A shopping centre's shops, each a unit by what it sells: not overlapping, walked round. */
+function shops(kinds: [id: string, label: string][]): PresetCategory[] {
+    return kinds.map(([id, label]) => ({ id, label, exclusive: true, walkAround: true }));
+}
+
 /** The built-in Presets, by Space Kind. Extend or replace them with a host's own. */
 export const defaultPresets: Record<string, Preset> = {
     exhibition: {
@@ -54,6 +59,11 @@ export const defaultPresets: Record<string, Preset> = {
             { id: 'cafe', label: 'Café' },
             { id: 'info', label: 'Info' },
             { id: 'first-aid', label: 'First aid' },
+            { id: 'entrance', label: 'Entrance' },
+            { id: 'cloakroom', label: 'Cloakroom' },
+            { id: 'meeting-room', label: 'Meeting room', exclusive: true },
+            { id: 'press', label: 'Press centre' },
+            { id: 'restaurant', label: 'Restaurant' },
         ],
         zoneCategory: 'booth',
     },
@@ -68,6 +78,11 @@ export const defaultPresets: Record<string, Preset> = {
             { id: 'kitchen', label: 'Kitchen' },
             { id: 'wc', label: 'WC' },
             { id: 'corridor', label: 'Corridor', restricted: true },
+            { id: 'reception', label: 'Reception' },
+            { id: 'phone-booth', label: 'Phone booth', exclusive: true },
+            { id: 'print', label: 'Print room' },
+            { id: 'storage', label: 'Storage' },
+            { id: 'server-room', label: 'Server room' },
         ],
     },
     store: {
@@ -80,6 +95,9 @@ export const defaultPresets: Record<string, Preset> = {
             { id: 'fitting-room', label: 'Fitting room', exclusive: true },
             { id: 'stockroom', label: 'Stockroom' },
             { id: 'aisle', label: 'Aisle', restricted: true },
+            { id: 'entrance', label: 'Entrance' },
+            { id: 'customer-service', label: 'Customer service' },
+            { id: 'wc', label: 'WC' },
         ],
     },
     warehouse: {
@@ -94,6 +112,9 @@ export const defaultPresets: Record<string, Preset> = {
             { id: 'loading-dock', label: 'Loading dock' },
             { id: 'staging', label: 'Staging' },
             { id: 'office', label: 'Office' },
+            { id: 'charging', label: 'Charging' },
+            { id: 'break-room', label: 'Break room' },
+            { id: 'wc', label: 'WC' },
         ],
         zoneCategory: 'bay',
     },
@@ -118,12 +139,39 @@ export const defaultPresets: Record<string, Preset> = {
         gridStep: 0.5,
         levelHeight: 4.5,
         categories: [
-            // A shop's unit: what the centre lets, so units must not overlap; shoppers walk round.
+            // A unit to let: what the centre leases, so units must not overlap; shoppers walk
+            // round. A let unit takes its shop's kind below instead, and keeps its unit number
+            // in `data.unit` (ADR-0028's update of 2026-12-02).
             { id: 'unit', label: 'Unit', exclusive: true, walkAround: true },
             { id: 'anchor', label: 'Anchor store', walkAround: true },
+            ...shops([
+                ['supermarket', 'Supermarket'],
+                ['fashion', 'Fashion'],
+                ['shoes', 'Shoes'],
+                ['kids', 'Kids and toys'],
+                ['electronics', 'Electronics'],
+                ['home', 'Home'],
+                ['sports', 'Sports'],
+                ['beauty', 'Beauty'],
+                ['jewellery', 'Jewellery'],
+                ['optics', 'Optician'],
+                ['pharmacy', 'Pharmacy'],
+                ['books', 'Books'],
+                ['services', 'Services'],
+                ['bank', 'Bank and ATM'],
+                ['entertainment', 'Entertainment'],
+                ['cinema', 'Cinema'],
+            ]),
+            // Places to sit down in: let like a shop, but the same Walk-around as in other Kinds.
+            { id: 'restaurant', label: 'Restaurant', exclusive: true },
+            { id: 'cafe', label: 'Café', exclusive: true },
             { id: 'food-court', label: 'Food court' },
-            { id: 'mall', label: 'Mall' },
+            { id: 'mall', label: 'Walkway' },
+            { id: 'info', label: 'Info' },
             { id: 'wc', label: 'WC' },
+            { id: 'first-aid', label: 'First aid' },
+            { id: 'parents-room', label: "Parents' room" },
+            { id: 'parcel-lockers', label: 'Parcel lockers' },
             { id: 'parking', label: 'Parking' },
             { id: 'car-ramp', label: 'Car ramp', restricted: true },
             { id: 'service', label: 'Service', restricted: true },
@@ -157,6 +205,10 @@ export const defaultPresets: Record<string, Preset> = {
             { id: 'kitchen', label: 'Kitchen', exclusive: true },
             { id: 'bathroom', label: 'Bathroom', exclusive: true },
             { id: 'hall', label: 'Hall', exclusive: true },
+            { id: 'wc', label: 'WC', exclusive: true },
+            { id: 'balcony', label: 'Balcony', exclusive: true },
+            { id: 'study', label: 'Study', exclusive: true },
+            { id: 'storage', label: 'Storage', exclusive: true },
         ],
     },
 };

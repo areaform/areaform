@@ -60,6 +60,8 @@ export interface AreaformViewProps extends LocaleProps {
     resolveAsset?: AssetResolver;
     /** Elements drawn in the Theme's `highlight`, e.g. search results; in 3D, Zones only. */
     highlight?: ElementRef[];
+    /** Zones brought forward by id, every other Zone pale, e.g. a category's shops (ADR-0038). */
+    focus?: readonly string[];
     /** What scrolling does: `auto` (default) pans on a trackpad and zooms on a pinch or mouse wheel. */
     wheel?: WheelMode;
     /**
@@ -145,6 +147,7 @@ export interface AreaformViewProps extends LocaleProps {
 }
 
 const NONE: ElementRef[] = [];
+const NO_ZONES: readonly string[] = [];
 
 /**
  * Read-only display of a Space for end users: pan, zoom, click, hover, highlight, and a 3D
@@ -159,6 +162,7 @@ export function AreaformView(props: AreaformViewProps) {
         labelResolver,
         resolveAsset,
         highlight,
+        focus,
         wheel,
         gestures,
         motion,
@@ -221,6 +225,7 @@ export function AreaformView(props: AreaformViewProps) {
     useEffect(() => view?.setLabelResolver(labelResolver), [view, labelResolver]);
     useEffect(() => view?.setAssetResolver(resolveAsset), [view, resolveAsset]);
     useEffect(() => view?.highlight(highlight ?? NONE), [view, highlight]);
+    useEffect(() => view?.focus(focus ?? NO_ZONES), [view, focus]);
     useEffect(() => view?.setLocale(locale, messages), [view, locale, messages]);
     useEffect(() => view?.setContentLanguage(contentLanguage), [view, contentLanguage]);
     useEffect(() => view?.setWheelMode(wheel ?? 'auto'), [view, wheel]);

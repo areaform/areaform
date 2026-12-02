@@ -6,6 +6,7 @@ import {
     contentLabelResolver,
     cooperativeTouch,
     defaultTheme,
+    themeWithCategories,
     wheelGoesToPage,
     type Gestures,
 } from '@areaform/render-2d';
@@ -87,6 +88,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     let builtLanguages: AreaformDocument['languages'];
     let styleResolver = options.styleResolver;
     let highlighted: ElementRef[] = [];
+    let focused: readonly string[] = [];
     let gestures: Gestures = options.gestures ?? 'greedy';
     let inset = options.inset ?? 0;
 
@@ -211,6 +213,13 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             .replace('#include <common>', CUT_DECLARATIONS)
             .replace('#include <begin_vertex>', CUT_VERTEX);
     };
+    // Window glass: see-through, cut away with its Wall (ADR-0037).
+    const glassMaterial = new MeshLambertMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+    });
+    glassMaterial.onBeforeCompile = wallMaterial.onBeforeCompile;
     const transparentMaterial = new MeshLambertMaterial({
         vertexColors: true,
         transparent: true,
@@ -241,12 +250,20 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             const walls = geometryOf(meshes.walls);
             walls.setAttribute('anchor', new BufferAttribute(meshes.walls.anchors, 2));
             group.add(new Mesh(walls, wallMaterial));
+            if (meshes.glass.positions.length > 0) {
+                const glass = geometryOf(meshes.glass);
+                glass.setAttribute('anchor', new BufferAttribute(meshes.glass.anchors, 2));
+                const panes = new Mesh(glass, glassMaterial);
+                // After the Walls and the floor, so they show through it.
+                panes.renderOrder = 1;
+                group.add(panes);
+            }
             builtLanguages = doc.languages;
             const resolver = contentLabelResolver(labelResolver, doc.languages, contentLanguage);
             const labels = labelLayer.build([
                 ...(showLabels
                     ? buildLevelLabels(level, {
-                          theme,
+                          theme: themeWithCategories(theme, doc),
                           theme3d,
                           ...(resolver && { labelResolver: resolver }),
                       })
@@ -283,10 +300,11 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         const level = doc?.levels.find((l) => l.id === levelId);
         if (!level) return;
         const layer = buildZoneLayer(level, {
-            theme,
+            theme: themeWithCategories(theme, doc!),
             color: parse,
             ...(styleResolver && { styleResolver }),
             highlight: highlighted,
+            focus: focused,
         });
         zones = new Group();
         zones.add(new Mesh(geometryOf(layer.opaque), zoneMaterial));
@@ -674,6 +692,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             highlighted = refs;
             restyle();
         },
+        focus(zoneIds) {
+            focused = zoneIds;
+            restyle();
+        },
         setLines(next) {
             lines = next;
             drawLines();
@@ -804,6 +826,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             zoneMaterial.dispose();
             markMaterial.dispose();
             wallMaterial.dispose();
+            glassMaterial.dispose();
             transparentMaterial.dispose();
             renderer.dispose();
             // Browsers allow only a few live WebGL contexts; switching views must not leak them.

@@ -44,6 +44,8 @@ export interface Areaform3DViewProps extends LocaleProps {
     styleResolver?: StyleResolver;
     /** Zones drawn with the Theme's `highlight` outline, e.g. search results. */
     highlight?: ElementRef[];
+    /** Zones brought forward by id, every other Zone pale, e.g. a category's shops (ADR-0038). */
+    focus?: readonly string[];
     /**
      * Zone names painted on the floor, laid out as in 2D (default on); Stop icons show either way.
      * Read when the view mounts.
@@ -104,6 +106,7 @@ export interface Areaform3DViewProps extends LocaleProps {
 }
 
 const NONE: ElementRef[] = [];
+const NO_ZONES: readonly string[] = [];
 const ONLY_3D = ['3d' as const];
 
 /**
@@ -119,6 +122,7 @@ export function Areaform3DView(props: Areaform3DViewProps) {
         contentLanguage,
         styleResolver,
         highlight,
+        focus,
         gestures,
         motion,
         motionResume,
@@ -174,6 +178,7 @@ export function Areaform3DView(props: Areaform3DViewProps) {
     useEffect(() => view?.setMotionResume(motionResume), [view, motionResume]);
     useEffect(() => view?.setLabelResolver(labelResolver), [view, labelResolver]);
     useEffect(() => view?.highlight(highlight ?? NONE), [view, highlight]);
+    useEffect(() => view?.focus(focus ?? NO_ZONES), [view, focus]);
     useEffect(() => view?.setLocale(locale, messages), [view, locale, messages]);
     useEffect(() => view?.setContentLanguage(contentLanguage), [view, contentLanguage]);
     return <div ref={holder} style={HOLDER_STYLE} />;

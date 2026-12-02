@@ -2,6 +2,7 @@
 // whose Inner Space cannot be shown or no longer fits (Inner Space, CONTEXT.md), each as a sentence about the
 // Element it concerns.
 import {
+    categoryName,
     textIn,
     type AreaformDocument,
     type Diagnostic,
@@ -28,7 +29,8 @@ export interface InnerSpaceProblem {
 /** Something in the plan to look at: a Diagnostic, a Zone no route reaches, or a unit's Inner Space. */
 export type Problem = Diagnostic | UnreachableZone | InnerSpaceProblem;
 
-const capitalised = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+/** The text with its first letter in upper case, for a name shown on its own. */
+export const capitalised = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** What to call an Element in a Problem: a Zone by its name, other Elements by their kind. */
 export function elementName(doc: AreaformDocument, ref: ElementRef, i18n: Translator): string {
@@ -51,7 +53,10 @@ export function elementName(doc: AreaformDocument, ref: ElementRef, i18n: Transl
             const name = zone && textIn(zone.label, zone.labels, doc.languages, undefined);
             if (name) return name;
             if (zone?.category !== undefined)
-                return capitalised(categoryLabel(i18n, zone.category, zone.category));
+                return (
+                    categoryName(doc, zone.category) ??
+                    capitalised(categoryLabel(i18n, zone.category, zone.category))
+                );
             return i18n.t('problem.zone');
         }
         case 'opening': {

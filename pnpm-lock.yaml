@@ -331,6 +331,9 @@ importers:
       '@areaform/core':
         specifier: workspace:*
         version: link:../core
+      '@areaform/render-2d':
+        specifier: workspace:*
+        version: link:../render-2d
       '@areaform/render-3d':
         specifier: workspace:*
         version: link:../render-3d

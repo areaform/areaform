@@ -1,6 +1,7 @@
 import type {
     Command,
     Connection,
+    OpeningKind,
     Editor,
     ElementRef,
     AreaformDocument,
@@ -27,6 +28,7 @@ import { latinKey, pressed, shortcutFor, type ShortcutAction } from './shortcuts
 import { snap, type SnapResult } from './snap.ts';
 import { createCalibrateTool } from '../tools/calibrate.ts';
 import { createHereTool } from '../tools/here.ts';
+import { createPlaceTool, type PickedPlace } from '../tools/place.ts';
 import { createDoorTool } from '../tools/door.ts';
 import { createOutlineTool, type OutlineMode } from '../tools/outline.ts';
 import { createRulerTool } from '../tools/ruler.ts';
@@ -47,14 +49,16 @@ export type ToolName =
     /** Entered with `startCalibration`, not `setTool`. */
     | 'calibrate'
     /** Entered with `startHerePick`, not `setTool`. */
-    | 'here';
+    | 'here'
+    /** Entered with `pickPlace`, not `setTool`. */
+    | 'place';
 
 /** A tool the user picks: every tool but `calibrate` and `here`. */
-export type PickableTool = Exclude<ToolName, 'calibrate' | 'here'>;
+export type PickableTool = Exclude<ToolName, 'calibrate' | 'here' | 'place'>;
 
 /** Whether a tool is entered for one job from a button, never from the toolbar. */
 export const isOneJobTool = (tool: ToolName): tool is Exclude<ToolName, PickableTool> =>
-    tool === 'calibrate' || tool === 'here';
+    tool === 'calibrate' || tool === 'here' || tool === 'place';
 
 /** A pointer event already converted to plan coordinates (metres, Y-up). */
 export interface PointerInput {
@@ -121,6 +125,8 @@ export interface ControllerState {
     shapeMode: ShapeMode;
     outlineMode: OutlineMode;
     connectionKind: Connection['kind'];
+    /** What the Door tool places: a door, an entrance, a passage, an emergency exit or a window. */
+    openingKind: OpeningKind;
     /** The category the Zone tool gives new Zones; null for none. */
     zoneCategory: string | null;
     levelId: Id;
@@ -183,6 +189,7 @@ export interface EditorController {
     /** In the Outline tool: edit handles, or draw a new hole. */
     setOutlineMode(mode: OutlineMode): void;
     setConnectionKind(kind: Connection['kind']): void;
+    setOpeningKind(kind: OpeningKind): void;
     setZoneCategory(category: string | null): void;
     select(refs: ElementRef[]): void;
     setLevel(levelId: Id): void;
@@ -239,6 +246,12 @@ export interface EditorController {
      */
     startHerePick(purpose?: HerePick['for']): void;
     /**
+     * Picks where something stands and the way it faces, such as a Kiosk Screen (ADR-0038), on
+     * the Level shown: press there and drag towards the facing. Resolves null when the person
+     * presses Esc or picks another tool; a new pick ends the one before with null.
+     */
+    pickPlace(): Promise<PickedPlace | null>;
+    /**
      * Completes calibration once two points are marked: `distance` is the real metres between
      * them. With `straighten`, the image also turns so the marked line is exactly horizontal or
      * vertical, whichever is nearer.
@@ -280,6 +293,7 @@ export function createEditorController(
         shapeMode: 'rectangle',
         outlineMode: 'edit',
         connectionKind: 'stairs',
+        openingKind: 'door',
         zoneCategory: presetFor(editor.getDocument().kind, options.presets).zoneCategory ?? null,
         levelId: options.levelId,
         selection: [],
@@ -443,6 +457,8 @@ export function createEditorController(
         return true;
     };
 
+    /** Whoever waits for `pickPlace`, until the place tool ends. */
+    let placeDone: ((place: PickedPlace | null) => void) | null = null;
     let calibrating: Id | null = null;
     const tools: Record<ToolName, () => Tool> = {
         select: () => createSelectTool(context),
@@ -454,7 +470,7 @@ export function createEditorController(
                 const preset = presetFor(editor.getDocument().kind, options.presets);
                 return { category, ...categoryFlags(preset, category) };
             }),
-        door: () => createDoorTool(context),
+        door: () => createDoorTool(context, () => state.openingKind),
         obstacle: () => obstacleTool(context, state.shapeMode),
         outline: () =>
             createOutlineTool(context, state.outlineMode, state.shapeMode, () => {
@@ -465,6 +481,12 @@ export function createEditorController(
         ruler: () => createRulerTool(context),
         calibrate: () => createCalibrateTool(context, calibrating!),
         here: () => createHereTool(context),
+        place: () =>
+            createPlaceTool(context, (place) => {
+                const resolve = placeDone;
+                placeDone = null;
+                resolve?.(place);
+            }),
     };
     let tool: Tool = tools.select();
 
@@ -552,6 +574,10 @@ export function createEditorController(
         },
         setConnectionKind(kind) {
             setState({ connectionKind: kind });
+        },
+        setOpeningKind(kind) {
+            setState({ openingKind: kind });
+            if (state.tool === 'door') switchTool('door');
         },
         setZoneCategory(category) {
             setState({ zoneCategory: category });
@@ -680,6 +706,14 @@ export function createEditorController(
         },
         requestLevelDelete(levelId) {
             confirmIfMore({ type: 'level.delete', levelId }, [{ kind: 'level', id: levelId }]);
+        },
+        pickPlace() {
+            return new Promise<PickedPlace | null>((resolve) => {
+                switchTool('select');
+                placeDone = resolve;
+                switchTool('place');
+                setState({ message: state.i18n.t('place.press') });
+            });
         },
         startHerePick(purpose = 'visitors') {
             switchTool('here');

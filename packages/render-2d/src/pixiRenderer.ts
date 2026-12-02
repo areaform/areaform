@@ -110,6 +110,7 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
     let contentLanguage: string | undefined;
     let assetResolver: AssetResolver | undefined;
     let highlighted: ElementRef[] = [];
+    let focused: readonly Id[] = [];
     let camera = createCamera({ viewport: viewportOf(container) });
     let drawnBand: number | null = null;
     const drawn = new Map<string, { signature: string; object: Container }>();
@@ -149,6 +150,7 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             ...(labels && { labelResolver: labels }),
             ...(assetResolver && { resolveAsset: assetResolver }),
             highlight: highlighted,
+            focus: focused,
         });
 
         const seen = new Set<string>();
@@ -509,6 +511,10 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             highlighted = refs;
             redraw();
         },
+        focus(zoneIds) {
+            focused = zoneIds;
+            redraw();
+        },
         setOverlay(items) {
             overlay = items;
             drawOverlay();
@@ -645,6 +651,7 @@ function drawIcon(item: Extract<SceneItem, { type: 'icon' }>): Container {
             // An SVG the browser cannot read leaves no icon; the plan itself still renders.
         },
     );
+    holder.alpha = item.style.opacity ?? 1;
     return holder;
 }
 
@@ -691,6 +698,15 @@ function drawOpening(item: Extract<SceneItem, { type: 'opening' }>, zoom: number
             const closed = item.hinge === 'start' ? 0 : side * Math.PI;
             const anticlockwise = (item.hinge === 'start') === (item.swing === 'left');
             g.arc(x, y, width, (side * Math.PI) / 2, closed, anticlockwise).stroke(stroke);
+        } else if (item.kind === 'window') {
+            // The architect's window: the wall's two faces drawn through, and the glass as a pair
+            // of thin lines along the middle (ADR-0037).
+            g.moveTo(-w, -h).lineTo(w, -h).stroke(stroke);
+            g.moveTo(-w, h).lineTo(w, h).stroke(stroke);
+            const pane = Math.max(h * 0.25, 0.5 / zoom);
+            const glass = { ...stroke, alpha: 0.7 };
+            g.moveTo(-w, -pane).lineTo(w, -pane).stroke(glass);
+            g.moveTo(-w, pane).lineTo(w, pane).stroke(glass);
         } else {
             // Doorless gaps: a threshold line on each face of the wall.
             const sill = { ...stroke, alpha: 0.6 };
@@ -754,6 +770,7 @@ function drawLogo(item: Extract<SceneItem, { type: 'logo' }>): Container {
             // A logo the browser cannot read leaves the Zone without one.
         },
     );
+    holder.alpha = item.opacity ?? 1;
     return holder;
 }
 

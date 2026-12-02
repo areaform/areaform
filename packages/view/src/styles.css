@@ -329,6 +329,30 @@
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--af-accent) 25%, transparent);
 }
 
+/* The way a screen at Here faces (`hereFacing`): an arrow from the dot, turned by its rotate. */
+.af-pin-facing {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+}
+
+.af-pin-facing::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: -30px;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 14px solid var(--af-accent);
+}
+
+.af-pin-facing[hidden] {
+    display: none;
+}
+
 .af-pin-here span {
     position: absolute;
     bottom: calc(100% + 10px);
@@ -744,4 +768,15 @@
     padding: 8px 16px;
     font-size: 18px;
     border-width: 3px;
+}
+
+/* A note beside a Level's name, e.g. how many places found are on it (`setLevelNotes`). */
+.af-level-note {
+    margin-left: 8px;
+    padding: 0 6px;
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+    color: var(--af-on-accent, #ffffff);
+    background: var(--af-accent);
+    border-radius: 999px;
 }

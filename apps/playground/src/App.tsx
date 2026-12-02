@@ -146,6 +146,8 @@ const logEvent = (event: string) => {
 // `?mode=edit`, `?sample=stress` and `?status=1` open a given state directly (handy for
 // screenshots and e2e tests); `?sample=` opens a demo without touching the saved plan.
 const params = new URLSearchParams(globalThis.location?.search);
+/** `?focus=A-1,A-2` brings those Zones forward in the View (ADR-0038), for checks and e2e. */
+const focusParam = params.get('focus')?.split(',').filter(Boolean);
 
 /**
  * A Kiosk's building blocks, to try them: `?idle=<seconds>` puts the View back as it opened after
@@ -890,6 +892,7 @@ function Viewer({
                     onGridChange={onGridChange}
                     locale={locale}
                     highlight={highlight}
+                    {...(focusParam && { focus: focusParam })}
                     onElementClick={(e) => {
                         setSelected(e.ref);
                         setClicked(`${e.ref.kind} ${e.ref.id}`);

@@ -51,6 +51,22 @@ describe('Door tool', () => {
         expect(h.controller.getState().overlay).toEqual([]);
     });
 
+    it('places the kind picked beside it: a window, with no swing and no leaf in the preview', () => {
+        const h = withWall();
+        h.controller.setOpeningKind('window');
+        expect(h.controller.getState().tool).toBe('door');
+
+        h.move([4, 4.95]);
+        expect(h.controller.getState().overlay).toEqual([
+            expect.objectContaining({ type: 'polygon' }),
+        ]);
+        h.click([4, 4.95]);
+
+        const [window] = h.level().openings;
+        expect(window).toMatchObject({ kind: 'window', width: 1.2 });
+        expect(window).not.toHaveProperty('swing');
+    });
+
     it('does nothing when clicking away from Walls', () => {
         const h = withWall();
 

@@ -1,6 +1,8 @@
 import { createEditor, createSpace, defaultPresets, presetFor } from '@areaform/core';
 import { describe, expect, it } from 'vitest';
-import { categoryFlags, categoryFromText } from './categories.ts';
+import { createTranslator } from '../i18n/index.ts';
+import { categoryId } from '../react/CategoriesPart.tsx';
+import { categoryFlags, categoryFromText, categoryText, withOwnCategories } from './categories.ts';
 import { createEditorController } from '../interaction/controller.ts';
 import { harness } from '../testing.ts';
 
@@ -68,7 +70,7 @@ describe('categoryFromText', () => {
     });
 
     it('keeps any other text as typed, and blank as no category', () => {
-        expect(categoryFromText(office, ' Server room ')).toBe('Server room');
+        expect(categoryFromText(office, ' Quiet room ')).toBe('Quiet room');
         expect(categoryFromText(office, '  ')).toBeNull();
     });
 });
@@ -108,5 +110,41 @@ describe('setTools', () => {
         h.controller.setTools(undefined);
 
         expect(h.controller.keyDown({ key: 'w', shift: false, meta: false })).toBe(true);
+    });
+});
+
+describe('the Space’s own categories in the Editor', () => {
+    const office = presetFor('office');
+    const doc = {
+        categories: [
+            { id: 'quiet', label: 'Quiet room' },
+            { id: 'wc', label: 'Toilets' },
+        ],
+    };
+
+    it('come first among the suggestions, keeping the flags of a category they rename', () => {
+        const merged = withOwnCategories(office, doc);
+        expect(merged.categories.slice(0, 2)).toEqual([
+            { id: 'quiet', label: 'Quiet room' },
+            { id: 'wc', label: 'Toilets' },
+        ]);
+        expect(merged.categories.filter((c) => c.id === 'wc')).toHaveLength(1);
+        expect(categoryFromText(merged, 'quiet room')).toBe('quiet');
+        expect(withOwnCategories(office, doc)).toBe(merged);
+        expect(withOwnCategories(office, {})).toBe(office);
+    });
+
+    it('are named by the Space before the built-in names', () => {
+        const en = createTranslator('en');
+        expect(categoryText(en, doc, 'wc', 'WC')).toBe('Toilets');
+        expect(categoryText(en, doc, 'kitchen', 'Kitchen')).toBe('Kitchen');
+    });
+
+    it('get an id from their name, unique in the Space', () => {
+        expect(categoryId('Bakery & Co', [])).toBe('bakery-co');
+        expect(categoryId('Café', [])).toBe('cafe');
+        expect(categoryId('Пекарня', [])).toBe('пекарня');
+        expect(categoryId('Bakery', ['bakery'])).toBe('bakery-2');
+        expect(categoryId('!!!', [])).toBe('category');
     });
 });

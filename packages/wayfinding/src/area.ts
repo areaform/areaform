@@ -18,6 +18,7 @@ import {
     type Level,
     type Shape,
     type Vec2,
+    walksThrough,
 } from '@areaform/core';
 
 /** Millimetres per metre: plans are drawn to the millimetre at best. */
@@ -72,7 +73,8 @@ export function walkableArea(
     const gaps: Paths64 = [];
     const passages: Paths64 = [];
     for (const opening of level.openings) {
-        if (opening.host !== 'wall') continue;
+        // A window leaves its Wall whole for visitors (ADR-0037).
+        if (opening.host !== 'wall' || !walksThrough(opening)) continue;
         const wall = level.walls.find((w) => w.id === opening.wallId);
         const placement = resolveOpening(level, opening);
         if (!wall || !placement) continue;

@@ -2,6 +2,7 @@
 // which the host says, and the Problems they make, a unit's plan that visitors cannot see or that
 // no longer fits the unit. Plain functions, so the Problems are tested without a browser.
 import {
+    categoryName,
     fitsUnit,
     textIn,
     type Preset,
@@ -82,7 +83,10 @@ export function innerName(
     if (label) return label;
     if (zone.category !== undefined) {
         const known = preset.categories.find((c) => c.id === zone.category);
-        return categoryLabel(i18n, zone.category, known?.label ?? zone.category);
+        return (
+            categoryName(doc, zone.category) ??
+            categoryLabel(i18n, zone.category, known?.label ?? zone.category)
+        );
     }
     const outer = textIn(doc.name, doc.names, doc.languages, undefined) ?? doc.name;
     return i18n.t('inside.defaultName', { outer });
