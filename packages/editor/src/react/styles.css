@@ -249,9 +249,11 @@
     }
 }
 
-/* Fields and buttons in the sidebar: 28px, like the toolbar's. */
+/* Fields and buttons in the sidebar: 28px, like the toolbar's, measured with their border, so a field
+   as wide as its column ends on the sidebar's right padding instead of past it. */
 .af-sidebar input.af-input,
 .af-sidebar select.af-input {
+    box-sizing: border-box;
     height: 28px;
     padding: 0 8px;
     color: var(--af-text);
@@ -383,7 +385,8 @@
     /* Two fixed columns, so one long label does not push every field aside: it wraps instead. */
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 8px 12px;
-    align-items: center;
+    /* A label sits on its value's first line, so it stays beside the first of several chips or fields. */
+    align-items: baseline;
     margin: 0;
 }
 
@@ -393,6 +396,12 @@
 
 .af-props dd {
     margin: 0;
+    min-width: 0;
+}
+
+/* A field alone in its cell fills it: text fields and selects share one right edge. */
+.af-props dd > .af-input {
+    width: 100%;
 }
 
 .af-muted {
@@ -644,10 +653,12 @@
     border-radius: var(--af-radius);
 }
 
+/* The Create space form: labels quieter than the values, every field 32px in every browser, pairs
+   that belong together side by side. */
 .af-form {
     display: grid;
-    gap: 10px;
-    max-width: 320px;
+    gap: 16px;
+    max-width: 400px;
     color: var(--af-text, #232321);
     font:
         14px/1.4 system-ui,
@@ -656,7 +667,74 @@
 
 .af-form label {
     display: grid;
-    gap: 4px;
+    gap: 6px;
+    min-width: 0;
+    color: var(--af-muted, #77776f);
+    font-size: 13px;
+}
+
+.af-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.af-form .af-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    color: var(--af-text, #232321);
+    font: inherit;
+    font-size: 14px;
+    border-radius: 8px;
+    transition: border-color 120ms ease-out;
+}
+
+.af-form .af-input:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--af-text) 24%, transparent);
+}
+
+.af-form .af-input:focus-visible {
+    outline: 2px solid var(--af-accent);
+    outline-offset: 1px;
+}
+
+.af-form select.af-input {
+    padding-right: 28px;
+    appearance: none;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--af-muted) 50%),
+        linear-gradient(135deg, var(--af-muted) 50%, transparent 50%);
+    background-position:
+        right 15px center,
+        right 11px center;
+    background-size: 4px 4px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+/* The Kind's own name under **Other…**: below its menu, in the same label. */
+.af-form label > .af-input + .af-input {
+    margin-top: 2px;
+}
+
+.af-form .af-buttons {
+    margin-top: 4px;
+}
+
+.af-form .af-buttons .af-button {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+}
+
+@media (max-width: 359px) {
+    .af-form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .af-primary {
@@ -667,6 +745,22 @@
 
 .af-narrow {
     width: 5em;
+}
+
+/* A button, a short field and its unit on one line, never the unit alone below. */
+.af-sidebar .af-inline {
+    flex-wrap: nowrap;
+}
+
+.af-sidebar .af-inline .af-narrow {
+    flex: 0 0 56px;
+    width: 56px;
+}
+
+/* Adding an Underlay: the address and Add on one line, the file buttons under them. */
+.af-underlay-add {
+    display: grid;
+    gap: 8px;
 }
 
 .af-levels {
@@ -915,4 +1009,53 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+}
+
+/* Create waits for a name, a Kind and a size: said in grey, readable, not a washed-out blue. */
+.af-form .af-primary:disabled {
+    color: var(--af-muted, #77776f);
+    background: color-mix(in srgb, var(--af-text) 6%, var(--af-bg));
+    border-color: color-mix(in srgb, var(--af-text) 10%, transparent);
+    opacity: 1;
+}
+
+/* This Space's own categories: a card each, the add row under them. */
+.af-categories {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.af-categories .af-heading {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--af-muted);
+}
+
+.af-categories .af-card {
+    margin: 0;
+}
+
+.af-category-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--af-text);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.af-category-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.af-category-foot code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
 }

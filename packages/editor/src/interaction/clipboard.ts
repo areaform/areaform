@@ -26,7 +26,10 @@ export interface Clip {
         b: Vec2;
         thickness: number;
         height?: number;
-        openings: Pick<HostedOpening, 'kind' | 'width' | 'offset' | 'hinge' | 'swing'>[];
+        openings: Pick<
+            HostedOpening,
+            'kind' | 'width' | 'offset' | 'hinge' | 'swing' | 'sill' | 'top'
+        >[];
     }[];
     /** Free-standing Openings (hosted ones travel with their Wall). */
     openings: Input<FreeOpening>[];
@@ -64,6 +67,8 @@ export function copyElements(doc: AreaformDocument, levelId: Id, refs: ElementRe
                               offset: o.offset,
                               ...(o.hinge && { hinge: o.hinge }),
                               ...(o.swing && { swing: o.swing }),
+                              ...(o.sill !== undefined && { sill: o.sill }),
+                              ...(o.top !== undefined && { top: o.top }),
                           },
                       ]
                     : [],

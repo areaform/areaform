@@ -23,7 +23,7 @@ In the hosted product, a Space that is embedded on its own: the top Space of a t
 _Avoid_: Location, Venue, Seat
 
 **Unit**:
-A Zone a tenant occupies in a shopping centre (Zone Category `unit`), to let or let: in a centre, the Zone an Inner Space is shown inside.
+A Zone a tenant occupies in a shopping centre, to let or let, with its number in `data.unit`: a unit to let has the Zone Category `unit`, a let one its shop's category (`books`, `fashion`…). In a centre, the Zone an Inner Space is shown inside.
 _Avoid_: Shop (the business, not its Zone), Lot, Store
 
 **Through route**:
@@ -81,7 +81,7 @@ A point shared by one or more Walls; moving it moves every Wall attached to it.
 _Avoid_: Vertex, Joint, Corner
 
 **Opening**:
-A gap people can pass through — door, entrance, passage or emergency exit. Either **hosted** (placed at an offset along a Wall, moving with it) or **free** (placed by position and angle, typically on the Outline where no Wall is modelled).
+A gap in a Wall or the Outline — a door, entrance, passage or emergency exit people pass through, or a window, for looks only, that they never do ([ADR-0037](docs/adr/0037-windows-for-looks-on-walls.md)). Either **hosted** (placed at an offset along a Wall, moving with it) or **free** (placed by position and angle, typically on the Outline where no Wall is modelled); a window is always hosted.
 _Avoid_: Door (as the general term), Gate, Portal
 
 **Hinge**:
@@ -269,6 +269,14 @@ _Avoid_: Guest, Collaborator, Member (a member belongs to the Organisation and m
 **Waiting to publish**:
 A version an Invited editor saved, newer than what visitors see: the owner publishes it to approve it.
 _Avoid_: Pending, Draft (a Draft is the MCP's), Review
+
+**Plan in force**:
+The plan an Organisation's limits follow: the higher of the plan it pays for and its Grants that have not ended.
+_Avoid_: Effective plan, Current plan
+
+**Grant**:
+A plan the owner gives an address free of charge, until a last day or with no end date: a friend, a demo, a pilot or a trial. Given to an address with no account yet, it waits and is claimed at that address's first sign-in.
+_Avoid_: Comp, Override, Trial (a trial is one reason for a Grant; Pro's card trial is Paddle's)
 
 **Publish**:
 Making the current Document the one visitors see, kept as a Revision unless one already has its content. Showing an earlier Revision again is also a Publish.

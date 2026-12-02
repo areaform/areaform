@@ -2,6 +2,8 @@ import { isValidShape, samePoint } from '../geometry/geometry.ts';
 import { validLanguages } from '../languages.ts';
 import {
     MAX_VIEWPOINT_TILT,
+    WINDOW_SILL,
+    WINDOW_TOP,
     type AreaformDocument,
     type Connection,
     type Id,
@@ -36,7 +38,11 @@ export type InvariantError =
     /** A text set in a language the Space does not offer, or with its default unknown. */
     | { code: 'unknown-language'; language: string }
     /** A text removed where one is required, such as a Level's name in the default language. */
-    | { code: 'required-text'; id: Id };
+    | { code: 'required-text'; id: Id }
+    /** An own Zone Category with an empty or repeated id, no name, or a colour not `#rrggbb`. */
+    | { code: 'invalid-category'; id: string }
+    /** A window not on a Wall, or with a sill below 0 or a top not above its sill. */
+    | { code: 'invalid-opening'; id: Id };
 
 /** Thrown by a Command that cannot even be applied; the Editor turns it into a rejection. */
 export class Rejection extends Error {
@@ -87,6 +93,17 @@ export function checkInvariants(doc: AreaformDocument): InvariantError[] {
     if (!(doc.grid.step > 0) || !Number.isFinite(doc.grid.step))
         errors.push({ code: 'invalid-grid' });
     if (doc.languages && !validLanguages(doc.languages)) errors.push({ code: 'invalid-languages' });
+    const categoryIds = new Set<string>();
+    for (const category of doc.categories ?? []) {
+        if (
+            category.id.trim() === '' ||
+            categoryIds.has(category.id) ||
+            category.label.trim() === '' ||
+            (category.color !== undefined && !/^#[0-9a-f]{6}$/i.test(category.color))
+        )
+            errors.push({ code: 'invalid-category', id: category.id });
+        categoryIds.add(category.id);
+    }
     for (const connection of doc.connections) {
         claim(connection.id);
         errors.push(...checkConnection(connection, doc));
@@ -113,11 +130,20 @@ function checkWalls(level: Level): InvariantError[] {
 
 function checkOpenings(level: Level): InvariantError[] {
     const walls = new Set(level.walls.map((wall) => wall.id));
-    return level.openings.flatMap((opening): InvariantError[] =>
-        opening.host === 'wall' && !walls.has(opening.wallId)
-            ? [{ code: 'dangling-reference', id: opening.id, ref: opening.wallId }]
-            : [],
-    );
+    return level.openings.flatMap((opening): InvariantError[] => {
+        if (opening.host === 'wall' && !walls.has(opening.wallId))
+            return [{ code: 'dangling-reference', id: opening.id, ref: opening.wallId }];
+        if (opening.kind !== 'window') return [];
+        const sill = opening.sill ?? WINDOW_SILL;
+        const top = opening.top ?? WINDOW_TOP;
+        const valid =
+            opening.host === 'wall' &&
+            Number.isFinite(sill) &&
+            Number.isFinite(top) &&
+            sill >= 0 &&
+            top > sill;
+        return valid ? [] : [{ code: 'invalid-opening', id: opening.id }];
+    });
 }
 
 function checkShapes(level: Level): InvariantError[] {

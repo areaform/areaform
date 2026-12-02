@@ -16,6 +16,8 @@ export interface LevelSwitcherState {
     /** The Content Language the names are shown in. */
     language: string | undefined;
     i18n: Translator;
+    /** A short note beside a Level's name, by its id, e.g. how many places found are on it. */
+    notes?: Readonly<Record<Id, string>>;
 }
 
 /**
@@ -68,7 +70,7 @@ export function createLevelSwitcher(
     };
     toggle.addEventListener('click', () => setOpen(!element.classList.contains('af-open')));
 
-    const update = ({ doc, levelId, language, i18n }: LevelSwitcherState) => {
+    const update = ({ doc, levelId, language, i18n, notes }: LevelSwitcherState) => {
         element.hidden = doc.levels.length < 2;
         element.setAttribute('aria-label', i18n.t('levelSwitcher.label'));
         toggle.setAttribute('aria-label', i18n.t('levelSwitcher.choose'));
@@ -92,6 +94,13 @@ export function createLevelSwitcher(
                     button.type = 'button';
                     button.className = 'af-button af-level-button';
                     button.textContent = name(level);
+                    const note = notes?.[level.id];
+                    if (note) {
+                        const badge = document.createElement('span');
+                        badge.className = 'af-level-note';
+                        badge.textContent = note;
+                        button.append(badge);
+                    }
                     button.setAttribute('aria-pressed', String(level.id === levelId));
                     button.addEventListener('click', () => {
                         setOpen(false);

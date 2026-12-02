@@ -105,52 +105,57 @@ export function CreateSpaceForm({
                         }}
                     />
                 </label>
-                <label>
-                    {caption('create.width')}
-                    <input
-                        className="af-input"
-                        inputMode="decimal"
-                        value={width}
-                        onChange={(e) => setWidth(e.target.value)}
-                    />
-                </label>
-                <label>
-                    {caption('create.depth')}
-                    <input
-                        className="af-input"
-                        inputMode="decimal"
-                        value={depth}
-                        onChange={(e) => setDepth(e.target.value)}
-                    />
-                </label>
-                <label>
-                    {i18n.t('create.gridStep')}
-                    <select
-                        className="af-input"
-                        value={String(onLadder(units, step))}
-                        onChange={(e) => setStep(Number(e.target.value))}
-                    >
-                        {stepChoices(units, step).map((choice) => (
-                            <option key={choice} value={String(choice)}>
-                                {stepLabel(choice, units, i18n)}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                <label>
-                    {i18n.t('create.language')}
-                    <select
-                        className="af-input"
-                        value={language}
-                        onChange={(e) => setLanguage(e.target.value)}
-                    >
-                        {languages.map((tag) => (
-                            <option key={tag} value={tag}>
-                                {languageName(tag, i18n.locale)}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                {/* Width and depth side by side, as are the grid step and the language. */}
+                <div className="af-form-row">
+                    <label>
+                        {caption('create.width')}
+                        <input
+                            className="af-input"
+                            inputMode="decimal"
+                            value={width}
+                            onChange={(e) => setWidth(e.target.value)}
+                        />
+                    </label>
+                    <label>
+                        {caption('create.depth')}
+                        <input
+                            className="af-input"
+                            inputMode="decimal"
+                            value={depth}
+                            onChange={(e) => setDepth(e.target.value)}
+                        />
+                    </label>
+                </div>
+                <div className="af-form-row">
+                    <label>
+                        {i18n.t('create.gridStep')}
+                        <select
+                            className="af-input"
+                            value={String(onLadder(units, step))}
+                            onChange={(e) => setStep(Number(e.target.value))}
+                        >
+                            {stepChoices(units, step).map((choice) => (
+                                <option key={choice} value={String(choice)}>
+                                    {stepLabel(choice, units, i18n)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label>
+                        {i18n.t('create.language')}
+                        <select
+                            className="af-input"
+                            value={language}
+                            onChange={(e) => setLanguage(e.target.value)}
+                        >
+                            {languages.map((tag) => (
+                                <option key={tag} value={tag}>
+                                    {languageName(tag, i18n.locale)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                </div>
                 <div className="af-buttons">
                     <button className="af-button af-primary" type="submit" disabled={!valid}>
                         {i18n.t('create.submit')}

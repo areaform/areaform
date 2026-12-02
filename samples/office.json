@@ -1,4 +1,5 @@
 {
+    "$schema": "https://areaform.app/schema/v1/document.json",
     "schemaVersion": 1,
     "id": "1617a243-95b6-4747-a55b-4bd015707913",
     "name": "Areaform Office",
@@ -1119,6 +1120,806 @@
                     "host": "wall",
                     "wallId": "wall-e5",
                     "offset": 10.5
+                },
+                {
+                    "id": "window-1",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e1",
+                    "offset": 2.5
+                },
+                {
+                    "id": "window-2",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e1",
+                    "offset": 5.5
+                },
+                {
+                    "id": "window-3",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6344d022-4e0f-45fc-8df5-878d497d8d2d",
+                    "offset": 4.5
+                },
+                {
+                    "id": "window-4",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6344d022-4e0f-45fc-8df5-878d497d8d2d",
+                    "offset": 7.5
+                },
+                {
+                    "id": "window-5",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6344d022-4e0f-45fc-8df5-878d497d8d2d",
+                    "offset": 10.5
+                },
+                {
+                    "id": "window-6",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 2.6
+                },
+                {
+                    "id": "window-7",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 5.6
+                },
+                {
+                    "id": "window-8",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 8.6
+                },
+                {
+                    "id": "window-9",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 11.6
+                },
+                {
+                    "id": "window-10",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 14.6
+                },
+                {
+                    "id": "window-11",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 17.6
+                },
+                {
+                    "id": "window-12",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e2",
+                    "offset": 20.6
+                },
+                {
+                    "id": "window-13",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e3",
+                    "offset": 2.9
+                },
+                {
+                    "id": "window-14",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e3",
+                    "offset": 5.9
+                },
+                {
+                    "id": "window-15",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e3",
+                    "offset": 8.9
+                },
+                {
+                    "id": "window-16",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "a0b741ec-a4a0-4e95-99e0-78240a85f121",
+                    "offset": 2.9
+                },
+                {
+                    "id": "window-17",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "a0b741ec-a4a0-4e95-99e0-78240a85f121",
+                    "offset": 5.9
+                },
+                {
+                    "id": "window-18",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "a0b741ec-a4a0-4e95-99e0-78240a85f121",
+                    "offset": 8.9
+                },
+                {
+                    "id": "window-19",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 2.62
+                },
+                {
+                    "id": "window-20",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 5.62
+                },
+                {
+                    "id": "window-21",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 8.62
+                },
+                {
+                    "id": "window-22",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 11.62
+                },
+                {
+                    "id": "window-23",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 14.62
+                },
+                {
+                    "id": "window-24",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 17.62
+                },
+                {
+                    "id": "window-25",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e4",
+                    "offset": 20.62
+                },
+                {
+                    "id": "window-26",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e5",
+                    "offset": 1.5
+                },
+                {
+                    "id": "window-27",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e5",
+                    "offset": 4.5
+                },
+                {
+                    "id": "window-28",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e5",
+                    "offset": 7.5
+                },
+                {
+                    "id": "window-29",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "0f15790a-f9a4-42af-91ae-f547180f2b30",
+                    "offset": 2.5
+                },
+                {
+                    "id": "window-30",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "0f15790a-f9a4-42af-91ae-f547180f2b30",
+                    "offset": 5.5
+                },
+                {
+                    "id": "window-31",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e6",
+                    "offset": 2.12
+                },
+                {
+                    "id": "window-32",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e6",
+                    "offset": 5.12
+                },
+                {
+                    "id": "window-33",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e6",
+                    "offset": 8.12
+                },
+                {
+                    "id": "window-34",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "c4bcd76a-2bb1-40e9-adfd-264b9459ef21",
+                    "offset": 2.12
+                },
+                {
+                    "id": "window-35",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "c4bcd76a-2bb1-40e9-adfd-264b9459ef21",
+                    "offset": 5.12
+                },
+                {
+                    "id": "window-36",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "c4bcd76a-2bb1-40e9-adfd-264b9459ef21",
+                    "offset": 8.12
+                },
+                {
+                    "id": "window-37",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "8117bfce-6784-498f-a178-e9cb56a219a8",
+                    "offset": 1.85
+                },
+                {
+                    "id": "window-38",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "8117bfce-6784-498f-a178-e9cb56a219a8",
+                    "offset": 4.85
+                },
+                {
+                    "id": "window-39",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "8117bfce-6784-498f-a178-e9cb56a219a8",
+                    "offset": 7.85
+                },
+                {
+                    "id": "window-40",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "cd9e8ecb-f5dc-4896-a66b-2131a4807cc6",
+                    "offset": 2.72
+                },
+                {
+                    "id": "window-41",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "cd9e8ecb-f5dc-4896-a66b-2131a4807cc6",
+                    "offset": 5.72
+                },
+                {
+                    "id": "window-42",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "cd9e8ecb-f5dc-4896-a66b-2131a4807cc6",
+                    "offset": 8.72
+                },
+                {
+                    "id": "window-43",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e7",
+                    "offset": 2.49
+                },
+                {
+                    "id": "window-44",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e7",
+                    "offset": 5.49
+                },
+                {
+                    "id": "window-45",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "7f778a2a-2cd6-4664-97e1-a75dea10a742",
+                    "offset": 2.28
+                },
+                {
+                    "id": "window-46",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "7f778a2a-2cd6-4664-97e1-a75dea10a742",
+                    "offset": 5.28
+                },
+                {
+                    "id": "window-47",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "31eb0c1b-5b1d-4123-9718-79ad436e8290",
+                    "offset": 2.12
+                },
+                {
+                    "id": "window-48",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "31eb0c1b-5b1d-4123-9718-79ad436e8290",
+                    "offset": 5.12
+                },
+                {
+                    "id": "window-49",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "31eb0c1b-5b1d-4123-9718-79ad436e8290",
+                    "offset": 8.12
+                },
+                {
+                    "id": "window-50",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "1890734c-f9d3-47e5-8556-97b46bcc81de",
+                    "offset": 2.11
+                },
+                {
+                    "id": "window-51",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "1890734c-f9d3-47e5-8556-97b46bcc81de",
+                    "offset": 5.11
+                },
+                {
+                    "id": "window-52",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "1890734c-f9d3-47e5-8556-97b46bcc81de",
+                    "offset": 8.11
+                },
+                {
+                    "id": "window-53",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e8",
+                    "offset": 2
+                },
+                {
+                    "id": "window-54",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e8",
+                    "offset": 5
+                },
+                {
+                    "id": "window-55",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "7b78e173-c4d2-418c-b878-dcbb12907e04",
+                    "offset": 1.76
+                },
+                {
+                    "id": "window-56",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e9",
+                    "offset": 1.76
+                },
+                {
+                    "id": "window-57",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6cafc9f8-c90e-4eb9-ba19-47d535754e01",
+                    "offset": 2
+                },
+                {
+                    "id": "window-58",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6cafc9f8-c90e-4eb9-ba19-47d535754e01",
+                    "offset": 5
+                },
+                {
+                    "id": "window-59",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e10",
+                    "offset": 1.84
+                },
+                {
+                    "id": "window-60",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e10",
+                    "offset": 4.84
+                },
+                {
+                    "id": "window-61",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e10",
+                    "offset": 7.84
+                },
+                {
+                    "id": "window-62",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "e5af3bad-73ac-4448-9350-ddb7d13a8f22",
+                    "offset": 2.81
+                },
+                {
+                    "id": "window-63",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "e5af3bad-73ac-4448-9350-ddb7d13a8f22",
+                    "offset": 5.81
+                },
+                {
+                    "id": "window-64",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6e922989-7e44-48f7-a696-075290b9d218",
+                    "offset": 2.81
+                },
+                {
+                    "id": "window-65",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "6e922989-7e44-48f7-a696-075290b9d218",
+                    "offset": 5.81
+                },
+                {
+                    "id": "window-66",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "ad5beaa4-bd9f-48bb-ba3d-b01362447722",
+                    "offset": 1.52
+                },
+                {
+                    "id": "window-67",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "ad5beaa4-bd9f-48bb-ba3d-b01362447722",
+                    "offset": 4.52
+                },
+                {
+                    "id": "window-68",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "ad5beaa4-bd9f-48bb-ba3d-b01362447722",
+                    "offset": 7.52
+                },
+                {
+                    "id": "window-69",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e11",
+                    "offset": 2.72
+                },
+                {
+                    "id": "window-70",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e11",
+                    "offset": 5.72
+                },
+                {
+                    "id": "window-71",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "wall-e11",
+                    "offset": 8.72
+                },
+                {
+                    "id": "window-72",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2dbdb4c5-e759-4acc-84c6-4fba3ec9219a",
+                    "offset": 1.85
+                },
+                {
+                    "id": "window-73",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2dbdb4c5-e759-4acc-84c6-4fba3ec9219a",
+                    "offset": 4.85
+                },
+                {
+                    "id": "window-74",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2dbdb4c5-e759-4acc-84c6-4fba3ec9219a",
+                    "offset": 7.85
+                },
+                {
+                    "id": "window-75",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2ee21ee3-292e-4a5e-8b74-fc4449810bd6",
+                    "offset": 2.12
+                },
+                {
+                    "id": "window-76",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2ee21ee3-292e-4a5e-8b74-fc4449810bd6",
+                    "offset": 5.12
+                },
+                {
+                    "id": "window-77",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "2ee21ee3-292e-4a5e-8b74-fc4449810bd6",
+                    "offset": 8.12
+                },
+                {
+                    "id": "window-78",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "3bea46bc-5560-47b1-8b0a-1f7bc65fb202",
+                    "offset": 2.12
+                },
+                {
+                    "id": "window-79",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "3bea46bc-5560-47b1-8b0a-1f7bc65fb202",
+                    "offset": 5.12
+                },
+                {
+                    "id": "window-80",
+                    "kind": "window",
+                    "width": 1.6,
+                    "sill": 0.8,
+                    "top": 2.5,
+                    "host": "wall",
+                    "wallId": "3bea46bc-5560-47b1-8b0a-1f7bc65fb202",
+                    "offset": 8.12
                 }
             ],
             "zones": [

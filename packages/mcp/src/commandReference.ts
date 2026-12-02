@@ -1,4 +1,5 @@
 import type { Command } from '@areaform/core';
+import { iconCollection } from '@areaform/render-2d';
 
 /** Stands for the Level id `create_draft` returns. */
 export const LEVEL = '<levelId>';
@@ -40,7 +41,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         command: { type: 'walls.fromOutline', levelId: LEVEL, thickness: 0.3 },
     },
     {
-        note: "An Opening in a Wall. kind: door | entrance | passage | emergency-exit. offset: metres along the Wall from its a to the Opening's centre. Doors may add hinge: start | end and swing: left | right.",
+        note: "An Opening in a Wall. kind: door | entrance | passage | emergency-exit | window. offset: metres along the Wall from its a to the Opening's centre. Doors may add hinge: start | end and swing: left | right. A window stands only on a Wall, is never walked through, and may add sill and top, metres above the floor (0.9 and 2.1 when absent).",
         command: {
             type: 'opening.add',
             levelId: LEVEL,
@@ -125,7 +126,16 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "One text in one Content Language: target is { kind: 'zone', levelId, zoneId }, { kind: 'level', levelId }, { kind: 'connection', connectionId } or { kind: 'space' }. In the default language it sets the label or name itself; an empty text removes a translation.",
+        note: `The Space's own Zone Categories, read before the built-in ones: id (what a Zone's category stores), label (its name in the default language; translate it with text.set and a category target), color (#rrggbb, the Zones' fill) and icon (an id from the collection: ${Object.keys(iconCollection).join(', ')}). One with a built-in id (wc, cafe, …) renames or recolours it. Use it when the source names kinds of place the Space Kind does not suggest. The whole list is set at once.`,
+        command: {
+            type: 'space.update',
+            changes: {
+                categories: [{ id: 'bakery', label: 'Bakery', color: '#f6e4d4', icon: 'coffee' }],
+            },
+        },
+    },
+    {
+        note: "One text in one Content Language: target is { kind: 'zone', levelId, zoneId }, { kind: 'level', levelId }, { kind: 'connection', connectionId }, { kind: 'category', categoryId } or { kind: 'space' }. In the default language it sets the label or name itself; an empty text removes a translation.",
         command: {
             type: 'text.set',
             target: { kind: 'zone', levelId: LEVEL, zoneId: 'booth-A1' },

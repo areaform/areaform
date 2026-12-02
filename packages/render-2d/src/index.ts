@@ -39,9 +39,17 @@ export {
     type LabelResolver,
     type NameLayout,
 } from './labels.ts';
-export { categoryIconBodies, categoryIcons } from './icons/categoryIcons.ts';
+export { categoryIconBodies, categoryIconIds, categoryIcons } from './icons/categoryIcons.ts';
+export { iconCollection, iconSvg } from './icons/collection.ts';
 export { containIn, loadSvgImage } from './icons/svgImage.ts';
-export { defaultTheme, mergeStyles, type Style, type Theme } from './theme.ts';
+export {
+    darker,
+    defaultTheme,
+    mergeStyles,
+    themeWithCategories,
+    type Style,
+    type Theme,
+} from './theme.ts';
 export { connectionIconBodies, connectionIcons } from './icons/connectionIcons.ts';
 export { gridLines, gridSpacing, MIN_GRID_PX, type GridLines } from './grid.ts';
 export {

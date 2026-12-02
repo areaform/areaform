@@ -8,6 +8,7 @@ import {
     type Level,
     type Shape,
     type Vec2,
+    walksThrough,
 } from '@areaform/core';
 import { DEFAULT_CLEARANCE, walkableArea, type AreaOptions } from './area.ts';
 import { triangulate, type NavMesh } from './mesh.ts';
@@ -68,7 +69,7 @@ function arrivals(
         if (placed) found.add(mesh.components[placed.triangle]!);
     };
     for (const opening of level.openings) {
-        if (opening.kind === 'emergency-exit') continue;
+        if (opening.kind === 'emergency-exit' || !walksThrough(opening)) continue;
         const placement = resolveOpening(level, opening);
         if (!placement) continue;
         const wall =

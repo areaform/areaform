@@ -43,6 +43,15 @@ const withEveryProperty = {
     units: 'm',
     grid: { step: 0.5, snap: true },
     geo: { origin: { lat: 52.23, lng: 21.01 }, bearing: 12 },
+    categories: [
+        {
+            id: 'bakery',
+            label: 'Bakery',
+            labels: { pl: 'Piekarnia' },
+            color: '#f6e4d4',
+            icon: 'coffee',
+        },
+    ],
     levels: [
         {
             id: 'L1',
@@ -65,6 +74,8 @@ const withEveryProperty = {
                     width: 0.9,
                     hinge: 'end',
                     swing: 'right',
+                    sill: 0,
+                    top: 2.1,
                     host: 'wall',
                     wallId: 'W1',
                     offset: 4,
@@ -75,6 +86,8 @@ const withEveryProperty = {
                     width: 4,
                     hinge: 'start',
                     swing: 'left',
+                    sill: 0,
+                    top: 3,
                     host: 'free',
                     position: [20, 10],
                     angle: 1.5,

@@ -48,9 +48,28 @@ export interface AreaformDocument {
     grid: { step: number; snap: boolean };
     /** Where the Space lies on Earth; absent when it has not been placed. */
     geo?: Georeference;
+    /**
+     * The owner's own Zone Categories (ADR-0018): read before the Preset's, so one with a Preset
+     * category's id renames or recolours it. Absent when the Space has none.
+     */
+    categories?: Category[];
     levels: Level[];
     connections: Connection[];
     meta?: Record<string, unknown>;
+}
+
+/** A Zone Category the owner defined: what `Zone.category` stores, its name, colour and icon. */
+export interface Category {
+    /** What a Zone's `category` stores; unique among the Space's categories. */
+    id: string;
+    /** The name in the default Content Language, e.g. "Bakery". */
+    label: string;
+    /** `label` in other Content Languages. */
+    labels?: Translations;
+    /** The Zones' fill, `#rrggbb`; the outline is drawn a shade darker. The Theme's when absent. */
+    color?: string;
+    /** An icon from the collection by its id (`coffee`, `shirt`…); an unknown id shows none. */
+    icon?: string;
 }
 
 export interface Level {
@@ -116,7 +135,15 @@ export interface Wall {
     height?: number;
 }
 
-export type OpeningKind = 'door' | 'entrance' | 'passage' | 'emergency-exit';
+/**
+ * What an Opening is. Doors, entrances, passages and emergency exits are ways through a Wall; a
+ * window is for looks only (ADR-0037): glass between its sill and top, never on a route.
+ */
+export type OpeningKind = 'door' | 'entrance' | 'passage' | 'emergency-exit' | 'window';
+
+/** A window's sill and top when the Opening gives none, metres above the floor (ADR-0037). */
+export const WINDOW_SILL = 0.9;
+export const WINDOW_TOP = 2.1;
 
 interface OpeningBase {
     id: Id;
@@ -131,7 +158,14 @@ interface OpeningBase {
      * For doors, the side the leaf opens to, looking from `start` to `end`. Absent means `left`.
      */
     swing?: 'left' | 'right';
+    /** For windows, the sill's height above the floor, metres; `WINDOW_SILL` when absent. */
+    sill?: number;
+    /** For windows, the top's height above the floor, metres, at most the Wall's; `WINDOW_TOP` when absent. */
+    top?: number;
 }
+
+/** Whether visitors pass through the Opening: every kind but a window (ADR-0037). */
+export const walksThrough = (opening: { kind: OpeningKind }): boolean => opening.kind !== 'window';
 
 export interface HostedOpening extends OpeningBase {
     host: 'wall';

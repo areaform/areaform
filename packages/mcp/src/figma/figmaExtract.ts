@@ -3,7 +3,8 @@ import type { FigmaNode } from './figma.ts';
 import { sourceToPlan, type Calibration } from '../source.ts';
 
 // Reads a Figma frame by the layer-naming convention in docs/guides/mcp.md. Names are matched at their
-// start, ignoring case: "Wall", "Door", "Emergency exit", "Column", "Booth A1", "Dimension 60 m".
+// start, ignoring case: "Wall", "Door", "Emergency exit", "Window 0.8-2.5", "Column", "Booth A1",
+// "Dimension 60 m".
 // Anything else is walked into (groups, frames) or reported as skipped for the agent to handle.
 
 /** A 2D affine transform, Figma's `relativeTransform`: the top two rows. */
@@ -18,7 +19,13 @@ const IDENTITY: Matrix = [
 export type Role =
     | { role: 'outline' }
     | { role: 'wall' }
-    | { role: 'opening'; kind: OpeningKind }
+    | {
+          role: 'opening';
+          kind: OpeningKind;
+          /** For a window, the sill and top named after it ("Window 0.8-2.5"), metres. */
+          sill?: number;
+          top?: number;
+      }
     | { role: 'obstacle'; kind: Obstacle['kind'] }
     | { role: 'dimension'; metres: number }
     | {
@@ -237,11 +244,17 @@ export function buildCommands(scan: Scan, calibration: Calibration, levelId: Id)
                     id,
                     kind: f.role.kind,
                     width: round(width),
+                    ...(f.role.sill !== undefined && { sill: f.role.sill }),
+                    ...(f.role.top !== undefined && { top: f.role.top }),
                     host: 'wall',
                     wallId: host.id,
                     offset: round(offset),
                 },
             });
+        } else if (f.role.kind === 'window') {
+            // A window stands only on a Wall (ADR-0037): one on none is left for the agent.
+            skipped.push(skip(f.node, 'a window on no Wall; windows stand only on Walls'));
+            continue;
         } else {
             const { ends } = axis(f.box);
             const [p, q] = ends.map(toPlan) as [Vec2, Vec2];
@@ -313,7 +326,7 @@ export function buildCommands(scan: Scan, calibration: Calibration, levelId: Id)
         counts: {
             outline: outlines.length > 0 ? 1 : 0,
             walls: walls.length,
-            openings: of('opening').length,
+            openings: commands.filter((c) => c.type === 'opening.add').length,
             zones: zones.length,
             obstacles: of('obstacle').length,
         },
@@ -337,6 +350,18 @@ export function roleOf(name: string, preset: Preset): Role | undefined {
     }
     if (/^(outline|floor)\b/i.test(n)) return { role: 'outline' };
     if (/^walls?\b/i.test(n)) return { role: 'wall' };
+    // A window, with its sill and top after it when given: "Window 0.8-2.5", "window 0,8–2,5 m".
+    if ((m = n.match(/^windows?\b(?:\s*(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)\s*m?\b)?/i))) {
+        const metres = (text: string | undefined) =>
+            text === undefined ? undefined : Number(text.replace(',', '.'));
+        const [sill, top] = [metres(m[1]), metres(m[2])];
+        return {
+            role: 'opening',
+            kind: 'window',
+            ...(sill !== undefined && { sill }),
+            ...(top !== undefined && { top }),
+        };
+    }
     if ((m = n.match(/^(emergency[\s_-]*exit|exit|door|entrance|passage)\b/i))) {
         const word = m[1]!.toLowerCase();
         const kind: OpeningKind = word.includes('exit') ? 'emergency-exit' : (word as OpeningKind);

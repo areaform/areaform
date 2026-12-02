@@ -2,7 +2,14 @@
 // Document turned and moved by the Zone's `fit`, so the shop's plan lies on its unit in the
 // centre's coordinates. Both are in metres, so nothing is scaled, and a turn and a move keep each
 // ring's winding (ADR-0002).
-import type { AreaformDocument, InnerSpaceFit, Level, Shape, Vec2 } from '../model.ts';
+import {
+    walksThrough,
+    type AreaformDocument,
+    type InnerSpaceFit,
+    type Level,
+    type Shape,
+    type Vec2,
+} from '../model.ts';
 import { boundingBox, distance, locateInShape } from './geometry.ts';
 import { resolveOpening } from './queries.ts';
 
@@ -148,6 +155,7 @@ const OUTLINE_WALL = 0.1;
  */
 function outlineWalls(level: Level, prefix: (id: string) => string) {
     const gaps = level.openings.flatMap((opening) => {
+        if (!walksThrough(opening)) return [];
         const at = resolveOpening(level, opening);
         return at ? [{ at: at.position, half: opening.width / 2 }] : [];
     });

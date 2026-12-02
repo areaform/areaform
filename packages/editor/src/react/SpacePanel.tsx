@@ -1,8 +1,9 @@
 // The sidebar's **This Space** section: the Space's name, in the language being filled in as a
-// Zone's label is, and its Space Kind (ADR-0034). The name is the owner's: an editor invited to
+// Zone's label is, its Space Kind (ADR-0034) and its own Zone Categories (ADR-0018). The name is the owner's: an editor invited to
 // this Space alone sees it and cannot change it, as the server keeps it (ADR-0031).
-import type { AreaformDocument, Editor, Preset } from '@areaform/core';
+import { presetFor, type AreaformDocument, type Editor, type Preset } from '@areaform/core';
 import type { ReactNode } from 'react';
+import { CategoriesPart } from './CategoriesPart.tsx';
 import { KindPicker } from './KindPicker.tsx';
 import { TranslatableField, translatableCaption } from './LanguagesPanel.tsx';
 import { useI18n } from './i18n.ts';
@@ -67,6 +68,12 @@ export function SpacePanel({
                     />
                 </dd>
             </dl>
+            <CategoriesPart
+                editor={editor}
+                doc={doc}
+                preset={presetFor(doc.kind, presets)}
+                filling={filling}
+            />
             {extra}
         </div>
     );

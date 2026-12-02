@@ -3,7 +3,7 @@ import { withChanges, type Changes } from './shared.ts';
 
 /**
  * Changes the Space's own properties: its name and its translations, Space Kind, grid, geo
- * anchor, Content Languages or host `meta`. Changing the default language only says which
+ * anchor, the owner's Zone Categories, Content Languages or host `meta`. Changing the default language only says which
  * language the existing texts are in; removing a language keeps its texts, hidden (ADR-0011).
  */
 export interface SpaceUpdate {
@@ -11,7 +11,7 @@ export interface SpaceUpdate {
     changes: Changes<
         Pick<
             AreaformDocument,
-            'id' | 'name' | 'names' | 'kind' | 'grid' | 'geo' | 'languages' | 'meta'
+            'id' | 'name' | 'names' | 'kind' | 'grid' | 'geo' | 'categories' | 'languages' | 'meta'
         >
     >;
 }

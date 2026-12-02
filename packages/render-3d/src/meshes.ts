@@ -2,7 +2,10 @@
 // WebGL, so it is tested like render-2d's scene. The Three.js adapter only uploads the arrays.
 import {
     resolveOpening,
+    walksThrough,
     wallOutlines,
+    WINDOW_SILL,
+    WINDOW_TOP,
     type AreaformDocument,
     type Level,
     type Opening,
@@ -53,6 +56,8 @@ export interface LevelMeshes {
     walls: Required<MeshData>;
     /** The Walls' solid parts the `walls` mesh was built from, e.g. for picking. */
     wallPieces: WallPiece[];
+    /** Window glass, see-through, anchored as `walls` so it goes down with its Wall (ADR-0037). */
+    glass: Required<MeshData>;
     /** World-space bounds of everything drawn, Zones included; empty (min > max) for an empty Level. */
     bounds: { min: [number, number, number]; max: [number, number, number] };
 }
@@ -125,11 +130,19 @@ export function buildLevelMeshes(
         const under = piece.bottom > 0 ? side : undefined;
         walls.prism({ outer: piece.shape }, piece.bottom, piece.top, side, top, under);
     }
+    const glass = new MeshBuilder();
+    const pane = rgba(theme3d.glass.color, '#bcd3e0', theme3d.glass.opacity);
+    for (const piece of windowPanes(level)) {
+        glass.anchor = piece.anchor;
+        glass.prism({ outer: piece.shape }, piece.bottom, piece.top, pane, pane, pane);
+    }
 
     // A strip across the floor of every Opening: thresholds in Walls, and free Openings that have
     // no Wall to cut.
     const thickness = new Map(level.walls.map((w) => [w.id, w.thickness]));
     for (const opening of level.openings) {
+        // A window has no threshold: nobody walks through it.
+        if (!walksThrough(opening)) continue;
         const placement = resolveOpening(level, opening);
         if (!placement) continue;
         const style = mergeStyles(
@@ -153,11 +166,13 @@ export function buildLevelMeshes(
         bounds.max[i] = Math.max(bounds.max[i]!, wallBounds.max[i]!, markBounds.max[i]!);
     }
     const built = walls.build();
+    const panes = glass.build();
     return {
         opaque: opaque.build(),
         marks: marks.build(),
         walls: { ...built, anchors: built.anchors ?? new Float32Array() },
         wallPieces: pieces,
+        glass: { ...panes, anchors: panes.anchors ?? new Float32Array() },
         bounds,
     };
 }
@@ -172,8 +187,54 @@ export interface WallPiece {
     top: number;
 }
 
-/** Every solid part of the Level's Walls, as drawn: doors leave a lintel, entrances nothing. */
+/** Every solid part of the Level's Walls, as drawn: doors leave a lintel, entrances nothing,
+ * windows the Wall below their sill and above their top. */
 export function wallPieces(level: Level, doorHeight: number): WallPiece[] {
+    return wallStretches(level).flatMap(({ wall, run, shape, anchor, height }) => {
+        const piece = (bottom: number, top: number): WallPiece[] =>
+            bottom < top ? [{ wallId: wall, anchor, shape, bottom, top }] : [];
+        switch (run.gap) {
+            case 'none':
+                return piece(0, height);
+            case 'door':
+                return piece(Math.min(doorHeight, height), height);
+            case 'full':
+                return [];
+            case 'window': {
+                const sill = Math.min(run.sill, height);
+                return [...piece(0, sill), ...piece(Math.min(run.top, height), height)];
+            }
+        }
+    });
+}
+
+/** How thick window glass is drawn, metres. */
+const GLASS_THICKNESS = 0.02;
+
+/** The glass of every window: a thin pane on its Wall's centre line, from sill to top. */
+export function windowPanes(level: Level): WallPiece[] {
+    const positions = new Map(level.wallNodes.map((n) => [n.id, n.position]));
+    return wallStretches(level).flatMap(({ wall, run, anchor, height }) => {
+        if (run.gap !== 'window') return [];
+        const w = level.walls.find((x) => x.id === wall)!;
+        const a = positions.get(w.a)!;
+        const b = positions.get(w.b)!;
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const along: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+        const across: Vec2 = [-along[1] * (GLASS_THICKNESS / 2), along[0] * (GLASS_THICKNESS / 2)];
+        const at = (d: number, side: number): Vec2 => [
+            a[0] + along[0] * d + across[0] * side,
+            a[1] + along[1] * d + across[1] * side,
+        ];
+        const shape: Ring = [at(run.from, -1), at(run.to, -1), at(run.to, 1), at(run.from, 1)];
+        const bottom = Math.min(run.sill, height);
+        const top = Math.min(run.top, height);
+        return bottom < top ? [{ wallId: wall, anchor, shape, bottom, top }] : [];
+    });
+}
+
+/** Each Wall cut at its Openings: every stretch with its gap, outline piece and height. */
+function wallStretches(level: Level) {
     const outlines = wallOutlines(level);
     const positions = new Map(level.wallNodes.map((n) => [n.id, n.position]));
     const openingsOn = new Map<string, Opening[]>();
@@ -183,7 +244,8 @@ export function wallPieces(level: Level, doorHeight: number): WallPiece[] {
         if (list) list.push(opening);
         else openingsOn.set(opening.wallId, [opening]);
     }
-    const pieces: WallPiece[] = [];
+    const stretches: { wall: string; run: WallRun; shape: Ring; anchor: Vec2; height: number }[] =
+        [];
     for (const wall of level.walls) {
         const outline = outlines.get(wall.id);
         const a = positions.get(wall.a);
@@ -192,45 +254,57 @@ export function wallPieces(level: Level, doorHeight: number): WallPiece[] {
         const height = wall.height ?? level.height;
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const along: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-        const lintel = Math.min(doorHeight, height);
         const anchor: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         for (const run of wallRuns(openingsOn.get(wall.id) ?? [])) {
             const shape = clipBetween(outline.outer, a, along, run.from, run.to);
             if (shape.length < 3) continue;
-            const bottom = run.gap === 'none' ? 0 : run.gap === 'door' ? lintel : height;
-            if (bottom < height)
-                pieces.push({ wallId: wall.id, anchor, shape, bottom, top: height });
+            // The glass stops at the Wall's ends, where the run is endless.
+            const ends = {
+                from: Math.max(run.from, 0),
+                to: Math.min(run.to, length),
+            };
+            stretches.push({ wall: wall.id, run: { ...run, ...ends }, shape, anchor, height });
         }
     }
-    return pieces;
+    return stretches;
 }
 
 /** A stretch along a Wall, metres from its `a` node, and what kind of gap is cut there. */
-export interface WallRun {
-    from: number;
-    to: number;
-    /** `none`: solid Wall. `door`: open below the door height. `full`: open all the way up. */
-    gap: 'none' | 'door' | 'full';
-}
+export type WallRun = { from: number; to: number } & (
+    | {
+          /** `none`: solid Wall. `door`: open below the door height. `full`: open all the way up. */
+          gap: 'none' | 'door' | 'full';
+      }
+    | {
+          /** A window: Wall below `sill` and above `top`, glass between. */
+          gap: 'window';
+          sill: number;
+          top: number;
+      }
+);
 
-const GAP_RANK = { none: 0, door: 1, full: 2 } as const;
+const GAP_RANK = { none: 0, window: 1, door: 2, full: 3 } as const;
+
+type Span =
+    | { from: number; to: number; gap: 'door' | 'full' }
+    | { from: number; to: number; gap: 'window'; sill: number; top: number };
 
 /**
  * A Wall split at the edges of its Openings, from −∞ to +∞. Doors and passages leave a lintel,
- * entrances and emergency exits are open to the top; where Openings overlap the more open one wins.
+ * entrances and emergency exits are open to the top, windows keep Wall below and above their
+ * glass; where Openings overlap the more open one wins.
  */
 export function wallRuns(openings: Opening[]): WallRun[] {
-    const spans = openings.flatMap((o) =>
-        o.host === 'wall'
-            ? [
-                  {
-                      from: o.offset - o.width / 2,
-                      to: o.offset + o.width / 2,
-                      gap: o.kind === 'door' || o.kind === 'passage' ? 'door' : 'full',
-                  } as const,
-              ]
-            : [],
-    );
+    const spans = openings.flatMap((o): Span[] => {
+        if (o.host !== 'wall') return [];
+        const from = o.offset - o.width / 2;
+        const to = o.offset + o.width / 2;
+        if (o.kind === 'window')
+            return [
+                { from, to, gap: 'window', sill: o.sill ?? WINDOW_SILL, top: o.top ?? WINDOW_TOP },
+            ];
+        return [{ from, to, gap: o.kind === 'door' || o.kind === 'passage' ? 'door' : 'full' }];
+    });
     const cuts = [...new Set(spans.flatMap((s) => [s.from, s.to]))].sort((x, y) => x - y);
     const edges = [-Infinity, ...cuts, Infinity];
     const runs: WallRun[] = [];
@@ -238,17 +312,26 @@ export function wallRuns(openings: Opening[]): WallRun[] {
         const from = edges[i]!;
         const to = edges[i + 1]!;
         const middle = Number.isFinite(from) && Number.isFinite(to) ? (from + to) / 2 : from;
-        let gap: WallRun['gap'] = 'none';
+        let open: Span | undefined;
         for (const span of spans) {
             const inside = Number.isFinite(middle) ? span.from < middle && middle < span.to : false;
-            if (inside && GAP_RANK[span.gap] > GAP_RANK[gap]) gap = span.gap;
+            if (inside && GAP_RANK[span.gap] > GAP_RANK[open?.gap ?? 'none']) open = span;
         }
+        const run: WallRun = !open
+            ? { from, to, gap: 'none' }
+            : open.gap === 'window'
+              ? { from, to, gap: 'window', sill: open.sill, top: open.top }
+              : { from, to, gap: open.gap };
         const last = runs.at(-1);
-        if (last?.gap === gap) last.to = to;
-        else runs.push({ from, to, gap });
+        if (last && sameGap(last, run)) last.to = to;
+        else runs.push(run);
     }
     return runs;
 }
+
+const sameGap = (a: WallRun, b: WallRun) =>
+    a.gap === b.gap &&
+    (a.gap !== 'window' || (b.gap === 'window' && a.sill === b.sill && a.top === b.top));
 
 /** The part of a ring between two distances along a line through `origin` in direction `along`. */
 function clipBetween(ring: Ring, origin: Vec2, along: Vec2, from: number, to: number): Ring {
