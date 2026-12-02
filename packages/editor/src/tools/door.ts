@@ -1,9 +1,16 @@
-import type { Id, Level, Vec2, Wall } from '@areaform/core';
+import type { Id, Level, OpeningKind, Vec2, Wall } from '@areaform/core';
 import type { OverlayItem } from '@areaform/render-2d';
 import { previewFill, previewLine } from './overlayStyles.ts';
 import type { Tool, ToolContext } from './tool.ts';
 
-const DOOR_WIDTH = 0.9;
+/** How wide each kind of Opening is placed, metres; it can be changed in Properties. */
+const WIDTHS: Record<OpeningKind, number> = {
+    door: 0.9,
+    entrance: 1.8,
+    passage: 1.2,
+    'emergency-exit': 1.2,
+    window: 1.2,
+};
 /** Segments in the previewed swing arc. */
 const SWING_STEPS = 12;
 
@@ -17,8 +24,13 @@ interface Placement {
     swing: 'left' | 'right';
 }
 
-/** Places hosted doors on Walls: hover previews, click adds and selects. */
-export function createDoorTool(ctx: ToolContext): Tool {
+/**
+ * Places hosted Openings on Walls, of the kind picked beside the tool (a door when none is given):
+ * hover previews, click adds and selects.
+ */
+export function createDoorTool(ctx: ToolContext, kindOf: () => OpeningKind = () => 'door'): Tool {
+    const kind = kindOf();
+    const width = WIDTHS[kind];
     const placementAt = (point: Vec2): Placement | null => {
         const level = ctx.level();
         const tolerance = ctx.tolerance();
@@ -28,7 +40,7 @@ export function createDoorTool(ctx: ToolContext): Tool {
             if (!ends) continue;
             const [a, b] = ends;
             const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-            if (length < DOOR_WIDTH) continue;
+            if (length < width) continue;
             const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
             const along = (point[0] - a[0]) * Math.cos(angle) + (point[1] - a[1]) * Math.sin(angle);
             const signed =
@@ -37,7 +49,7 @@ export function createDoorTool(ctx: ToolContext): Tool {
             if (along < 0 || along > length || across > wall.thickness / 2 + tolerance) continue;
             if (best && across >= best.distance) continue;
             const swing = signed >= 0 ? 'left' : 'right';
-            const offset = Math.min(length - DOOR_WIDTH / 2, Math.max(DOOR_WIDTH / 2, along));
+            const offset = Math.min(length - width / 2, Math.max(width / 2, along));
             const center: Vec2 = [a[0] + Math.cos(angle) * offset, a[1] + Math.sin(angle) * offset];
             best = { placement: { wall, offset, center, angle, swing }, distance: across };
         }
@@ -48,7 +60,7 @@ export function createDoorTool(ctx: ToolContext): Tool {
     const ghost = (p: Placement): OverlayItem[] => {
         const cos = Math.cos(p.angle);
         const sin = Math.sin(p.angle);
-        const hw = DOOR_WIDTH / 2;
+        const hw = width / 2;
         const hd = p.wall.thickness / 2 + 0.05;
         const corner = (u: number, v: number): Vec2 => [
             p.center[0] + u * cos - v * sin,
@@ -58,18 +70,19 @@ export function createDoorTool(ctx: ToolContext): Tool {
         const face = (side * p.wall.thickness) / 2;
         const arc = Array.from({ length: SWING_STEPS + 1 }, (_, i) => {
             const t = ((i / SWING_STEPS) * Math.PI) / 2;
-            return corner(-hw + DOOR_WIDTH * Math.sin(t), face + side * DOOR_WIDTH * Math.cos(t));
+            return corner(-hw + width * Math.sin(t), face + side * width * Math.cos(t));
         });
-        return [
-            {
-                type: 'polygon',
-                shape: {
-                    outer: [corner(-hw, -hd), corner(hw, -hd), corner(hw, hd), corner(-hw, hd)],
-                },
-                style: previewFill,
+        const gap: OverlayItem = {
+            type: 'polygon',
+            shape: {
+                outer: [corner(-hw, -hd), corner(hw, -hd), corner(hw, hd), corner(-hw, hd)],
             },
-            { type: 'line', points: [corner(-hw, face), ...arc], style: previewLine },
-        ];
+            style: previewFill,
+        };
+        // Only a door has a leaf that swings.
+        return kind === 'door'
+            ? [gap, { type: 'line', points: [corner(-hw, face), ...arc], style: previewLine }]
+            : [gap];
     };
 
     return {
@@ -88,12 +101,12 @@ export function createDoorTool(ctx: ToolContext): Tool {
                 levelId,
                 opening: {
                     id,
-                    kind: 'door',
-                    width: DOOR_WIDTH,
+                    kind,
+                    width,
                     host: 'wall',
                     wallId: placement.wall.id,
                     offset: placement.offset,
-                    ...(placement.swing === 'right' && { swing: 'right' }),
+                    ...(kind === 'door' && placement.swing === 'right' && { swing: 'right' }),
                 },
             });
             if (result.ok) ctx.select([{ kind: 'opening', id, levelId }]);

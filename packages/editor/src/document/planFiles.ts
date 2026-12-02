@@ -104,6 +104,10 @@ export function describeLoadError(error: LoadError): string {
             return `A text is given in “${error.language}”, a language the plan does not list.`;
         case 'required-text':
             return `“${error.id}” has no name in the plan's default language.`;
+        case 'invalid-opening':
+            return `The window “${error.id}” is not on a wall, or its top is not above its sill.`;
+        case 'invalid-category':
+            return `The category “${error.id}” has no id or no name, is listed twice, or has a colour that is not #rrggbb.`;
     }
 }
 

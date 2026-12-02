@@ -164,6 +164,13 @@ export function renderPreview(
         const depth = Math.max((wall?.thickness ?? 0.3) * ppm + 2, 3);
         const [a, b] = [px(start), px(end)];
         const colour = opening.kind === 'emergency-exit' ? COLOURS.emergencyExit : COLOURS.wall;
+        // A window is no gap to walk through: a thin glass line across the Wall, solid.
+        if (opening.kind === 'window') {
+            parts.push(
+                `<line x1="${fmt(px(start)[0])}" y1="${fmt(px(start)[1])}" x2="${fmt(px(end)[0])}" y2="${fmt(px(end)[1])}" stroke="${COLOURS.opening}" stroke-width="${fmt(Math.max(depth - 4, 1))}"/>`,
+            );
+            continue;
+        }
         parts.push(
             `<line x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" y2="${fmt(b[1])}" stroke="${COLOURS.opening}" stroke-width="${fmt(depth)}"/>`,
             `<line x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" y2="${fmt(b[1])}" stroke="${colour}" stroke-width="1.5" stroke-dasharray="4 2"/>`,

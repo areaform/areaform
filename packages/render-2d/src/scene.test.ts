@@ -161,6 +161,38 @@ describe('styles', () => {
         });
     });
 
+    it('focus keeps the picked Zones and their names, and fades every other Zone (ADR-0038)', () => {
+        const { doc, G } = expo(
+            booth('PICKED', 1, 1, { category: 'cafe' }),
+            booth('OTHER', 5, 1, { category: 'wc', style: { fill: '#00ff00' } }),
+        );
+        const scene = buildScene(doc, G, {
+            zoom: 40,
+            focus: ['PICKED'],
+            // The host's status colours give way to the focus.
+            styleResolver: () => ({ fill: '#888888' }),
+        });
+        const polygon = (id: string) => byRef(scene, id).find((i) => i.type === 'polygon')!.style;
+        const label = (id: string) => byRef(scene, id).find((i) => i.type === 'label')!;
+
+        expect(polygon('PICKED')).toMatchObject({ fill: '#888888', strokeWidth: 3 });
+        expect(polygon('OTHER')).toMatchObject(defaultTheme.unfocused);
+        expect(label('PICKED').type === 'label' && label('PICKED').style.opacity).toBeUndefined();
+        expect(label('OTHER').type === 'label' && label('OTHER').style.opacity).toBe(
+            defaultTheme.unfocusedLabelOpacity,
+        );
+        const icon = byRef(scene, 'OTHER').find((i) => i.type === 'icon');
+        expect(icon?.type === 'icon' && icon.style.opacity).toBe(
+            defaultTheme.unfocusedLabelOpacity,
+        );
+
+        // An empty focus is none.
+        const plain = buildScene(doc, G, { zoom: 40, focus: [] });
+        expect(byRef(plain, 'OTHER').find((i) => i.type === 'polygon')!.style).toMatchObject({
+            fill: '#00ff00',
+        });
+    });
+
     it('draws Restricted Zones with the restricted style', () => {
         const { doc, G } = expo(booth('AISLE', 1, 1, { category: 'aisle', restricted: true }));
 

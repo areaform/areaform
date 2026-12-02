@@ -100,6 +100,9 @@ function describe(check: Check): string {
     return check(Symbol('missing'), '')?.expected ?? 'value';
 }
 
+/** The Opening kinds this version knows; `fromJSON` drops an Opening of any other (ADR-0037). */
+export const OPENING_KINDS = ['door', 'entrance', 'passage', 'emergency-exit', 'window'];
+
 const vec2 = tuple(number, number);
 const ring = array(vec2);
 const shape = object({ outer: ring, 'holes?': array(ring) });
@@ -109,10 +112,12 @@ const wall = object({ id: string, a: string, b: string, thickness: number, 'heig
 
 const openingBase = {
     id: string,
-    kind: oneOf('door', 'entrance', 'passage', 'emergency-exit'),
+    kind: oneOf(...OPENING_KINDS),
     width: number,
     'hinge?': oneOf('start', 'end'),
     'swing?': oneOf('left', 'right'),
+    'sill?': number,
+    'top?': number,
 };
 const translations = recordOf(string);
 
@@ -201,6 +206,15 @@ const documentV1 = object({
     units: oneOf('m'),
     grid: object({ step: number, snap: boolean }),
     'geo?': object({ origin: object({ lat: number, lng: number }), bearing: number }),
+    'categories?': array(
+        object({
+            id: string,
+            label: string,
+            'labels?': translations,
+            'color?': string,
+            'icon?': string,
+        }),
+    ),
     levels: array(level),
     connections: array(connection),
     'meta?': record,

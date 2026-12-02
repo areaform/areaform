@@ -3,9 +3,13 @@ import { offersLanguage, sameLanguage, translationIn } from '../languages.ts';
 import type { AreaformDocument, ContentLanguages, Id, Translations } from '../model.ts';
 import { requireElement, updateElement, updateLevel } from './shared.ts';
 
-/** Whose text a `text.set` changes: a Zone's label, or a Level's, Connection's or the Space's name. */
+/**
+ * Whose text a `text.set` changes: a Zone's label, an own Zone Category's name, or a Level's,
+ * Connection's or the Space's name.
+ */
 export type TextTarget =
     | { kind: 'space' }
+    | { kind: 'category'; categoryId: string }
     | { kind: 'level'; levelId: Id }
     | { kind: 'connection'; connectionId: Id }
     | { kind: 'zone'; levelId: Id; zoneId: Id };
@@ -38,6 +42,15 @@ export function applyTextCommand(doc: AreaformDocument, command: TextSet): Areaf
     switch (target.kind) {
         case 'space':
             return withText(doc, 'name', 'names', doc.id, languages, language, text, true);
+        case 'category':
+            return {
+                ...doc,
+                categories: doc.categories!.map((c) =>
+                    c.id === target.categoryId
+                        ? withText(c, 'label', 'labels', c.id, languages, language, text, true)
+                        : c,
+                ),
+            };
         case 'level':
             return updateLevel(doc, target.levelId, (level) =>
                 withText(level, 'name', 'names', level.id, languages, language, text, true),
@@ -71,6 +84,10 @@ function currentText(
     let translations: Translations | undefined;
     if (target.kind === 'space') {
         ({ name: text, names: translations } = doc);
+    } else if (target.kind === 'category') {
+        const category = doc.categories?.find((c) => c.id === target.categoryId);
+        if (!category) throw new Rejection([{ code: 'invalid-category', id: target.categoryId }]);
+        ({ label: text, labels: translations } = category);
     } else if (target.kind === 'connection') {
         requireElement(doc.connections, target.connectionId);
         ({ name: text, names: translations } = doc.connections.find(

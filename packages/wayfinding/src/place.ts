@@ -7,6 +7,7 @@ import {
     type Level,
     type Shape,
     type Vec2,
+    walksThrough,
 } from '@areaform/core';
 
 /** A point on one Level. */
@@ -80,13 +81,13 @@ const isBelow = (level: Level, than: Level) =>
         : level.ordinal < than.ordinal;
 
 /**
- * The ways out of a Level: each Opening, but an emergency exit, with the Outline on one side and
+ * The ways out of a Level: each Opening, but an emergency exit or a window, with the Outline on one side and
  * the outside on the other. Visitors are not sent out by an emergency exit.
  */
 export function exitsOf(level: Level): Exit[] {
     const exits: Exit[] = [];
     for (const opening of level.openings) {
-        if (opening.kind === 'emergency-exit') continue;
+        if (opening.kind === 'emergency-exit' || !walksThrough(opening)) continue;
         const placement = resolveOpening(level, opening);
         if (!placement) continue;
         const wall =

@@ -1,6 +1,6 @@
 // The tooltip card (ADR-0012), the first Plugin: the hovered Element's name, in the visitor's
 // Content Language, and what kind of place it is, beside the pointer.
-import { textIn, type AreaformDocument, type ElementRef } from '@areaform/core';
+import { categoryName, textIn, type AreaformDocument, type ElementRef } from '@areaform/core';
 import { categoryLabel, type Translator } from '../i18n/translator.ts';
 import type { ViewPlugin } from '../plugins.ts';
 import type { View } from '../view.ts';
@@ -120,7 +120,8 @@ export function tooltipText(
         const name = textIn(zone.label, zone.labels, doc.languages, language);
         const category =
             zone.category !== undefined
-                ? capitalised(categoryLabel(i18n, zone.category, zone.category))
+                ? (categoryName(doc, zone.category, language) ??
+                  capitalised(categoryLabel(i18n, zone.category, zone.category)))
                 : undefined;
         if (!name) return category ? { title: category } : null;
         // A café named "Café" needs no second line saying so.

@@ -19,7 +19,7 @@ import {
     type LabelResolver,
 } from './labels.ts';
 import type { Box } from './camera.ts';
-import { defaultTheme, mergeStyles, type Style, type Theme } from './theme.ts';
+import { defaultTheme, mergeStyles, themeWithCategories, type Style, type Theme } from './theme.ts';
 
 /** One thing to draw, in plan coordinates (metres, Y-up), listed in paint order. */
 export type SceneItem =
@@ -78,6 +78,8 @@ export type SceneItem =
           /** Metres. */
           width: number;
           height: number;
+          /** 0–1; 1 when absent. */
+          opacity?: number;
       }
     | {
           type: 'image';
@@ -105,6 +107,11 @@ export interface SceneOptions {
     styleResolver?: StyleResolver;
     resolveAsset?: AssetResolver;
     highlight?: ElementRef[];
+    /**
+     * Zones to bring forward, by id (ADR-0038): they keep their look with a thick outline and
+     * every other Zone goes pale. None, or an empty list, focuses nothing.
+     */
+    focus?: readonly Id[];
     /** Measures label text; the browser's canvas by default. */
     measure?: LabelMeasure;
     /** A host's runtime names and logos for Zones. */
@@ -116,13 +123,20 @@ const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? 
 export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOptions): SceneItem[] {
     const level = doc.levels.find((l) => l.id === levelId);
     if (!level) return [];
-    const theme = options.theme ?? defaultTheme;
+    // The Space's own categories over the Theme's (ADR-0018).
+    const theme = themeWithCategories(options.theme ?? defaultTheme, doc);
     const highlighted = new Set((options.highlight ?? []).map(refKey));
+    const focused = new Set(options.focus ?? []);
+    /** The focus look of a Zone: forward, faded, or none when nothing is focused. */
+    const focusOf = (zone: Zone) =>
+        focused.size === 0 ? undefined : focused.has(zone.id) ? theme.focus : theme.unfocused;
     const { zoom } = options;
-    const style = (ref: ElementRef, element: unknown, ...base: (Style | undefined)[]) =>
+    const style = (ref: ElementRef, element: unknown, ...base: (Style | undefined)[]): Style =>
         mergeStyles(
             ...base,
             options.styleResolver?.(ref, element),
+            // A focus outranks the host's look, so a picked category shows whatever the status colours.
+            ref.kind === 'zone' ? focusOf(element as Zone) : undefined,
             highlighted.has(refKey(ref)) ? theme.highlight : undefined,
         );
     const visible = (metres: number) => metres * zoom >= theme.minFeaturePx;
@@ -238,10 +252,26 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
         }
     }
 
-    for (const zone of level.zones)
-        items.push(
-            ...zoneLabel(zone, levelId, theme, zoom, options.measure, options.labelResolver),
+    for (const zone of level.zones) {
+        const labels = zoneLabel(
+            zone,
+            levelId,
+            theme,
+            zoom,
+            options.measure,
+            options.labelResolver,
         );
+        // The names and pictures of Zones out of focus fade with them.
+        if (focusOf(zone) === theme.unfocused) {
+            const opacity = theme.unfocusedLabelOpacity;
+            for (const item of labels) {
+                if (item.type === 'logo') item.opacity = opacity;
+                else if (item.type === 'label' || item.type === 'icon')
+                    item.style = { ...item.style, opacity: (item.style.opacity ?? 1) * opacity };
+            }
+        }
+        items.push(...labels);
+    }
 
     return items;
 }

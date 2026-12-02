@@ -35,6 +35,8 @@ export interface ZoneLayerOptions {
     color: ColorParser;
     styleResolver?: StyleResolver;
     highlight?: ElementRef[];
+    /** Zones brought forward by id, the others pale, as in 2D (ADR-0038); none when empty. */
+    focus?: readonly string[];
 }
 
 const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? ref.levelId : ''}`;
@@ -48,6 +50,7 @@ const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? 
 export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLayer {
     const { theme, color } = options;
     const highlighted = new Set((options.highlight ?? []).map(refKey));
+    const focused = new Set(options.focus ?? []);
     const opaque = new MeshBuilder();
     const transparent = new MeshBuilder();
     const lines = new Map<
@@ -60,6 +63,7 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
         const highlight = highlighted.has(refKey(ref));
         const runtime = mergeStyles(
             options.styleResolver?.(ref, zone),
+            focused.size === 0 ? undefined : focused.has(zone.id) ? theme.focus : theme.unfocused,
             highlight ? theme.highlight : undefined,
         );
         const style = mergeStyles(

@@ -31,7 +31,11 @@ const wall =
         thickness: 0.15,
     });
 const opening =
-    (wallId: string, offset: number, kind: 'door' | 'entrance' | 'emergency-exit' = 'door') =>
+    (
+        wallId: string,
+        offset: number,
+        kind: 'door' | 'entrance' | 'emergency-exit' | 'window' = 'door',
+    ) =>
     (levelId: string): Command => ({
         type: 'opening.add',
         levelId,
@@ -78,6 +82,11 @@ describe('unreachableZones', () => {
         expect(unreachable(...building, ...room, opening('N', 17, 'emergency-exit'))).toEqual([
             'room',
         ]);
+    });
+
+    it('never takes a window as a way in, whether inside or to the outside (ADR-0037)', () => {
+        expect(unreachable(...building, ...room, opening('RS', 3, 'window'))).toEqual(['room']);
+        expect(unreachable(...building, ...room, opening('N', 17, 'window'))).toEqual(['room']);
     });
 
     it('finds a booth boxed in by others, not the booths around it', () => {

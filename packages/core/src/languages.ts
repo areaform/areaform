@@ -81,7 +81,7 @@ export function translationIn(
 
 /**
  * The texts with something to translate (a non-empty label or name in the default language)
- * but no translation in `language`: the Space's name, then each Level's, then each Connection's,
+ * but no translation in `language`: the Space's name, its own categories' names, then each Level's, then each Connection's,
  * then each Level's Zones. None for the default language or one the Space does not offer.
  */
 export function missingTexts(doc: AreaformDocument, language: string): TextTarget[] {
@@ -96,6 +96,9 @@ export function missingTexts(doc: AreaformDocument, language: string): TextTarge
         !!text && !translationIn(translations, language);
     const targets: TextTarget[] = [];
     if (missing(doc.name, doc.names)) targets.push({ kind: 'space' });
+    for (const category of doc.categories ?? [])
+        if (missing(category.label, category.labels))
+            targets.push({ kind: 'category', categoryId: category.id });
     for (const level of doc.levels)
         if (missing(level.name, level.names)) targets.push({ kind: 'level', levelId: level.id });
     for (const connection of doc.connections)
@@ -106,4 +109,17 @@ export function missingTexts(doc: AreaformDocument, language: string): TextTarge
             if (missing(zone.label, zone.labels))
                 targets.push({ kind: 'zone', levelId: level.id, zoneId: zone.id });
     return targets;
+}
+
+/**
+ * The name of the Space's own Zone Category `id` in `wanted` (ADR-0018), as `textIn` picks it;
+ * undefined when the Space defines no such category, so the Preset's name applies.
+ */
+export function categoryName(
+    doc: Pick<AreaformDocument, 'categories' | 'languages'>,
+    id: string,
+    wanted?: string,
+): string | undefined {
+    const own = doc.categories?.find((c) => c.id === id);
+    return own && textIn(own.label, own.labels, doc.languages, wanted);
 }

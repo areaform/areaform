@@ -8,7 +8,7 @@ import {
     type DocumentData,
     type MigrationError,
 } from './migrations.ts';
-import { checkSchemaV1 } from './schema.ts';
+import { checkSchemaV1, OPENING_KINDS } from './schema.ts';
 
 export type LoadError =
     | { code: 'invalid-json' }
@@ -81,6 +81,9 @@ export function fromJSON(input: unknown, options: LoadOptions = {}): LoadResult 
     }
     const migrated = migrate(data as DocumentData);
     if (!migrated.ok) return { ok: false, errors: [migrated.error] };
+    // An Opening of a kind added after this version is skipped, not a reason to refuse the plan
+    // (ADR-0037): the rest of the building still shows.
+    migrated.data = withKnownOpenings(migrated.data);
     const upgraded = migrated.data.schemaVersion !== migrated.from;
 
     const schemaError = checkSchemaV1(migrated.data);
@@ -111,6 +114,7 @@ function repairOne(doc: AreaformDocument, error: InvariantError): AreaformDocume
         case 'degenerate-wall':
         case 'invalid-underlay':
         case 'invalid-viewpoint':
+        case 'invalid-opening':
             return removeLast(doc, error.id);
         case 'too-few-stops':
             return removeLast(doc, error.id);
@@ -132,6 +136,16 @@ function repairOne(doc: AreaformDocument, error: InvariantError): AreaformDocume
             );
         case 'invalid-languages':
             return withValidLanguages(doc);
+        case 'invalid-category': {
+            // The last category that breaks it goes: a repeat keeps the first with its id.
+            const categories = doc.categories ?? [];
+            const index = categories.findLastIndex((c) => c.id === error.id);
+            if (index < 0) return null;
+            const rest = categories.filter((_, i) => i !== index);
+            const others: AreaformDocument = { ...doc };
+            delete others.categories;
+            return rest.length > 0 ? { ...others, categories: rest } : others;
+        }
         case 'invalid-level':
         case 'invalid-grid':
         case 'unknown-language':
@@ -208,4 +222,22 @@ function withConnectionStops(
 function withoutLast<T>(list: T[], predicate: (item: T) => boolean): T[] {
     const index = list.findLastIndex(predicate);
     return index === -1 ? list : list.filter((_, i) => i !== index);
+}
+
+/** The data with every Opening of a kind this version does not know left out. */
+function withKnownOpenings(data: DocumentData): DocumentData {
+    if (!Array.isArray(data.levels)) return data;
+    const unknownKind = (opening: unknown) => {
+        const kind = (opening as { kind?: unknown } | null)?.kind;
+        return typeof kind === 'string' && !OPENING_KINDS.includes(kind);
+    };
+    const openingsOf = (level: unknown) => (level as { openings?: unknown } | null)?.openings;
+    let changed = false;
+    const levels = data.levels.map((level: unknown) => {
+        const openings = openingsOf(level);
+        if (!Array.isArray(openings) || !openings.some(unknownKind)) return level;
+        changed = true;
+        return { ...(level as object), openings: openings.filter((o) => !unknownKind(o)) };
+    });
+    return changed ? { ...data, levels } : data;
 }

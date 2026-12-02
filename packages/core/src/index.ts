@@ -73,6 +73,7 @@ export {
     type Migrations,
 } from './io/migrations.ts';
 export {
+    categoryName,
     isLanguageTag,
     matchLanguage,
     missingTexts,

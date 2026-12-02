@@ -8,7 +8,12 @@ export function createLevelSync<T>(
     build: (doc: AreaformDocument, level: Level) => T,
     dispose: (built: T) => void,
 ) {
-    let current: { level: Level; connections: Connection[]; built: T } | null = null;
+    let current: {
+        level: Level;
+        connections: Connection[];
+        categories: AreaformDocument['categories'];
+        built: T;
+    } | null = null;
     return {
         /** The built thing for the Level; `rebuilt` is false when the last one still holds. */
         show(doc: AreaformDocument, levelId: Id): { built: T | null; rebuilt: boolean } {
@@ -17,10 +22,20 @@ export function createLevelSync<T>(
                 this.clear();
                 return { built: null, rebuilt: true };
             }
-            if (current?.level === level && current.connections === doc.connections)
+            // The Space's own categories colour Zones and pick icons, so a change to them rebuilds too.
+            if (
+                current?.level === level &&
+                current.connections === doc.connections &&
+                current.categories === doc.categories
+            )
                 return { built: current.built, rebuilt: false };
             if (current) dispose(current.built);
-            current = { level, connections: doc.connections, built: build(doc, level) };
+            current = {
+                level,
+                connections: doc.connections,
+                categories: doc.categories,
+                built: build(doc, level),
+            };
             return { built: current.built, rebuilt: true };
         },
         clear() {

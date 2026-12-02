@@ -1,17 +1,17 @@
 {
     "view": {
-        "initial": 17408,
-        "plan2d": 224256,
-        "with3d": 406528
+        "initial": 21504,
+        "plan2d": 234496,
+        "with3d": 418816
     },
     "editor": {
-        "initial": 94208,
-        "plan2d": 283648,
-        "with3d": 464896
+        "initial": 105472,
+        "plan2d": 305152,
+        "with3d": 486400
     },
     "core": {
-        "initial": 6144,
-        "plan2d": 6144,
-        "with3d": 6144
+        "initial": 7168,
+        "plan2d": 7168,
+        "with3d": 7168
     }
 }

@@ -24,3 +24,13 @@ A Zone Category is a bare id today. The Preset of the Space Kind suggests some (
 - `render-2d`, `render-3d`: icons and colours from the Document's categories, then the Preset's; image logos in the colour path of both views.
 - The Editor: a categories section in the Space's settings, with the collection to pick from.
 - The server and the web app: uploads for icons and logos on Pro, and the text / logo / both choice per Zone.
+
+## Built 2026-12-02: built-in categories complete, and the Space's own (slices 1 and 2)
+
+Slice 3, the Pro uploads (the owner's own icons, shop logos, text / logo / both per Zone), waits until Pro is sold.
+
+- **The collection:** 58 icons from Lucide (ISC) in `@areaform/render-2d` (`iconCollection`, by Lucide's ids, so more are added the same way), generated from `lucide-static` 1.86.0. `categoryIconIds` names each built-in category's icon; `categoryIcons` is built from them as before.
+- **Built-in categories:** 70, each with a colour and its name in `en`, `pl`, `uk` and `ru` (`@areaform/view`), and an icon except named Zones and ways through. New in the Presets, from [`categories.md`](../notes/categories.md): the shopping centre's shop kinds plus `optics`, `parcel-lockers` and `parents-room` (the owner, 2026-12-02); `entrance`, `cloakroom`, `press`, `restaurant` and meeting rooms at exhibitions; `reception`, `phone-booth`, `print`, `storage` and `server-room` in offices; `entrance`, `customer-service` and `wc` in stores; `charging`, `break-room` and `wc` in warehouses; `wc`, `balcony`, `study` and `storage` in flats. The `pl`, `uk` and `ru` names wait for a native speaker's check, which the owner arranges.
+- **The Space's own categories:** `categories` on the Document (id, `label` and `labels`, `color` as `#rrggbb`, `icon` from the collection), set with `space.update` and translated with `text.set` like a Zone's label. An Invariant rejects an empty or repeated id, a missing name or a malformed colour; a repaired load drops the offending category. One with a built-in id renames or recolours it. `themeWithCategories` layers them over the Theme in both views; `categoryName` gives their names to the tooltip, Problems and the Editor.
+- **The Editor:** a Categories part in This Space: a card per category with its name, colour and icon (with a preview), the Zones that use it and Remove; typing a built-in name ("WC") takes that category's id. The Space's own come first among the suggestions in the toolbar and Properties.
+- **Shopping centres:** a let unit takes its shop's category ([ADR-0028's update](0028-shopping-centre-leasing-and-links-to-one-place.md#update-2026-12-02-a-let-unit-takes-its-shops-category)).

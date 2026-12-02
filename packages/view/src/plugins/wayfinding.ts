@@ -50,6 +50,12 @@ export interface WayfindingOptions {
      */
     here?: string;
     /**
+     * The way a screen standing at `here` faces, degrees clockwise from the plan's +Y (north), as
+     * a Kiosk Screen is set up (ADR-0038): in 2D an arrow on the Here pin points that way, while
+     * Here is still where it started. 3D shows it by where the camera looks instead.
+     */
+    hereFacing?: number;
+    /**
      * A place to show at the start, e.g. from `?to=` on a link to one shop: a Zone's id. The View
      * opens on its Level with its card open; with Here as well, the route is drawn at once and shown
      * from its start, on Here's Level. An id that names no Zone is ignored (ADR-0028).
@@ -219,6 +225,14 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
         const herePin = pin('af-pin-here');
         const hereLabel = document.createElement('span');
         herePin.append(hereLabel);
+        const facing = document.createElement('i');
+        facing.className = 'af-pin-facing';
+        facing.setAttribute('aria-hidden', 'true');
+        if (options.hereFacing !== undefined) {
+            facing.style.rotate = `${options.hereFacing}deg`;
+            herePin.append(facing);
+        }
+        const start = startHere();
         const toPin = pin('af-pin-to');
         /** Where the route changes Level: a button to the Level it goes on to, or came from. */
         const changes = document.createElement('div');
@@ -257,6 +271,14 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
         const position = () => {
             const route = outcome?.kind === 'route' ? outcome.route : null;
             place(herePin, here);
+            // The facing belongs to the screen's own spot, on the plan seen from above.
+            facing.hidden =
+                view.getView() === '3d' ||
+                !here ||
+                !start ||
+                here.levelId !== start.levelId ||
+                here.point[0] !== start.point[0] ||
+                here.point[1] !== start.point[1];
             // The destination pin stands where the route ends: at a booth's edge, not inside it;
             // outside the building, at the place itself, past the door.
             place(

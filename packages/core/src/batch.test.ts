@@ -130,7 +130,7 @@ describe('wall.update', () => {
 
 describe('presetFor', () => {
     it('exposes the Preset of a Space Kind', () => {
-        expect(exclusiveCategories(presetFor('exhibition'))).toEqual(['booth']);
+        expect(exclusiveCategories(presetFor('exhibition'))).toEqual(['booth', 'meeting-room']);
         expect(presetFor('warehouse').zoneCategory).toBe('bay');
     });
 

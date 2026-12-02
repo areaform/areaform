@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { clickAt, open, pageAt, routeOnPage, test } from './helpers.ts';
+import { clickAt, colourAt, open, pageAt, routeOnPage, test } from './helpers.ts';
 
 test('clicking a booth selects it and shows its data', async ({ page }) => {
     await open(page);
@@ -9,6 +9,15 @@ test('clicking a booth selects it and shows its data', async ({ page }) => {
     const selected = page.locator('section', { hasText: 'Selected' }).locator('pre');
     await expect(selected).toContainText('"id": "A-1"');
     await expect(selected).toContainText('"status"');
+});
+
+test('focus keeps the focused booths in colour and turns the others pale (ADR-0038)', async ({
+    page,
+}) => {
+    await open(page, '&focus=A-1');
+    // Near a corner of each booth, clear of its name: A-1 and the booth behind it, B-1.
+    await expect.poll(() => colourAt(page, [6.4, 6.4])).toEqual([255, 232, 168]);
+    await expect.poll(() => colourAt(page, [6.4, 9.4])).toEqual([239, 238, 234]);
 });
 
 test('clicks and hovers report where on the canvas they happened', async ({ page }) => {

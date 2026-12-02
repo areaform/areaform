@@ -110,6 +110,11 @@ export interface Renderer {
     /** How Underlay images are found; each `src` is used as is without one. */
     setAssetResolver(resolver: AssetResolver | undefined): void;
     highlight(refs: ElementRef[]): void;
+    /**
+     * Brings these Zones forward (ADR-0038): their look with a thick outline, every other Zone
+     * pale with its name faded. An empty list ends the focus.
+     */
+    focus(zoneIds: readonly Id[]): void;
     /** Editor previews drawn above the plan; replaced on every call. */
     setOverlay(items: OverlayItem[]): void;
     setInteraction(interaction: Interaction): void;

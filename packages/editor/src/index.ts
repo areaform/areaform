@@ -15,7 +15,12 @@ export {
     type PointerInput,
     type ToolName,
 } from './interaction/controller.ts';
-export { categoryFromText, categoryFlags } from './document/categories.ts';
+export {
+    categoryFlags,
+    categoryFromText,
+    categoryText,
+    withOwnCategories,
+} from './document/categories.ts';
 export { hereValue } from './document/here.ts';
 export {
     describeLoadError,

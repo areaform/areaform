@@ -126,6 +126,8 @@ export interface Renderer3D {
     setStyleResolver(resolver: StyleResolver | undefined): void;
     /** Draws these Zones in the Theme's `highlight` (its stroke, as an outline); others are ignored. */
     highlight(refs: ElementRef[]): void;
+    /** Brings these Zones forward and fades the others, as the 2D renderer's `focus`. */
+    focus(zoneIds: readonly string[]): void;
     /** Draws these lines on the floor, in place of those drawn before; `[]` clears them. */
     setLines(lines: FloorLine[]): void;
     /**

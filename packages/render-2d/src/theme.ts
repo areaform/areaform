@@ -1,5 +1,6 @@
-import type { Connection } from '@areaform/core';
+import type { AreaformDocument, Connection } from '@areaform/core';
 import { categoryIcons } from './icons/categoryIcons.ts';
+import { iconCollection, iconSvg } from './icons/collection.ts';
 import { connectionIcons } from './icons/connectionIcons.ts';
 
 /** A look for an item. Colours are CSS strings; `strokeWidth` is in screen pixels. */
@@ -45,6 +46,12 @@ export interface Theme {
     /** The mark at the origin, 0/0 (`stroke`, `strokeWidth`). */
     origin: Style;
     highlight: Style;
+    /** Merged over a focused Zone's look (`focus`): its outline drawn thick, its colours kept. */
+    focus: Style;
+    /** Every other Zone while some are focused: pale and grey, whatever its category. */
+    unfocused: Style;
+    /** Names and icons of the Zones `unfocused` covers, 0–1. */
+    unfocusedLabelOpacity: number;
     /** Default label height, metres. */
     labelSize: number;
     /** Labels smaller than this on screen are not drawn. */
@@ -108,6 +115,39 @@ export const defaultTheme: Theme = {
         staging: { fill: '#f1eadf', stroke: '#b5a58c' },
         'loading-dock': { fill: '#e5d9c6', stroke: '#9a8669' },
         service: { fill: '#ece3d5', stroke: '#a8957a' },
+        print: { fill: '#ece3d5', stroke: '#a8957a' },
+        // A shopping centre's shops, by what they sell: food warm, shopping lilac, home and
+        // books tan, health green, technology blue, services teal, fun orange.
+        restaurant: { fill: '#f6e4d4', stroke: '#c08b5e' },
+        supermarket: { fill: '#e2f1ec', stroke: '#86b3a3' },
+        fashion: { fill: '#ece4f4', stroke: '#9c86b8' },
+        shoes: { fill: '#ece4f4', stroke: '#9c86b8' },
+        beauty: { fill: '#f4dfe4', stroke: '#b67f8d' },
+        jewellery: { fill: '#f4dfe4', stroke: '#b67f8d' },
+        optics: { fill: '#ece4f4', stroke: '#9c86b8' },
+        kids: { fill: '#fde9d9', stroke: '#d0946a' },
+        'parents-room': { fill: '#fde9d9', stroke: '#d0946a' },
+        home: { fill: '#efe6d8', stroke: '#ad9776' },
+        books: { fill: '#efe6d8', stroke: '#ad9776' },
+        cloakroom: { fill: '#efe6d8', stroke: '#ad9776' },
+        sports: { fill: '#dcefe0', stroke: '#4f9a66' },
+        pharmacy: { fill: '#dcefe0', stroke: '#4f9a66' },
+        electronics: { fill: '#dde8f5', stroke: '#6f8fbf' },
+        charging: { fill: '#dde8f5', stroke: '#6f8fbf' },
+        press: { fill: '#e8eef7', stroke: '#7d93b8' },
+        services: { fill: '#d4eee8', stroke: '#5ea596' },
+        bank: { fill: '#d4eee8', stroke: '#5ea596' },
+        'parcel-lockers': { fill: '#d4eee8', stroke: '#5ea596' },
+        entrance: { fill: '#d4eee8', stroke: '#5ea596' },
+        'customer-service': { fill: '#d4eee8', stroke: '#5ea596' },
+        entertainment: { fill: '#fbdcbc', stroke: '#d08a45' },
+        cinema: { fill: '#fbdcbc', stroke: '#d08a45' },
+        // Offices and homes.
+        'phone-booth': { fill: '#d6ead3', stroke: '#6f9a6a' },
+        'server-room': { fill: '#e2e2dd', stroke: '#a3a39c' },
+        'break-room': { fill: '#f6e4d4', stroke: '#c08b5e' },
+        study: { fill: '#e3f0e1', stroke: '#86a982' },
+        balcony: { fill: '#edf5ea', stroke: '#a1bf97' },
     },
     restricted: { fill: '#f6dcdc', stroke: '#c46a6a' },
     obstacle: { fill: '#8f8f8a', stroke: '#6b6b67', strokeWidth: 1 },
@@ -126,6 +166,9 @@ export const defaultTheme: Theme = {
     ruler: { fill: '#ffffff', stroke: '#5f5f5a', opacity: 0.92 },
     origin: { stroke: '#d0453a', strokeWidth: 1.5 },
     highlight: { stroke: '#ff6a00', strokeWidth: 3 },
+    focus: { strokeWidth: 3, opacity: 1 },
+    unfocused: { fill: '#efeeea', stroke: '#dddcd6', strokeWidth: 1, opacity: 1 },
+    unfocusedLabelOpacity: 0.35,
     labelSize: 0.6,
     minLabelPx: 8,
     minFeaturePx: 2,
@@ -142,4 +185,54 @@ export function mergeStyles(...styles: (Style | undefined)[]): Style {
         }
     }
     return merged;
+}
+
+/** `#rrggbb` mixed towards black by `amount` (0 to 1): an outline a shade darker than its fill. */
+export function darker(color: string, amount = 0.35): string {
+    const channel = (i: number) =>
+        Math.round(parseInt(color.slice(i, i + 2), 16) * (1 - amount))
+            .toString(16)
+            .padStart(2, '0');
+    return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+const withCategories = new WeakMap<Theme, WeakMap<object, Theme>>();
+
+/**
+ * `theme` with the Space's own Zone Categories over it (ADR-0018): a category's colour fills its
+ * Zones, outlined a shade darker, and its icon comes from the collection. One the Document leaves
+ * without a colour or icon keeps the Theme's; an icon id the collection lacks shows none. The
+ * same object for the same Theme and categories, so layouts cached by Theme stay valid.
+ */
+export function themeWithCategories(
+    theme: Theme,
+    doc: Pick<AreaformDocument, 'categories'>,
+): Theme {
+    const categories = doc.categories;
+    if (!categories?.length) return theme;
+    let byCategories = withCategories.get(theme);
+    if (!byCategories) withCategories.set(theme, (byCategories = new WeakMap()));
+    let themed = byCategories.get(categories);
+    if (!themed) {
+        themed = {
+            ...theme,
+            categories: { ...theme.categories },
+            categoryIcons: { ...theme.categoryIcons },
+        };
+        for (const category of categories) {
+            if (category.color)
+                themed.categories[category.id] = {
+                    fill: category.color,
+                    stroke: darker(category.color),
+                };
+            if (category.icon !== undefined) {
+                const body = Object.hasOwn(iconCollection, category.icon)
+                    ? iconCollection[category.icon]
+                    : undefined;
+                themed.categoryIcons[category.id] = body ? iconSvg(body) : '';
+            }
+        }
+        byCategories.set(categories, themed);
+    }
+    return themed;
 }
