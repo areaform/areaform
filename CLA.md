@@ -1,6 +1,6 @@
 # Contributor License Agreement
 
-Version 1.0, 2026-11-22.
+Version 1.1, 2026-12-03.
 
 This agreement is between you and Semenov Ruslan Oleksiiovych, a private entrepreneur (фізична особа-підприємець) registered in Ukraine, the owner of the Areaform project ("we", "us"). It is based on the Apache Software Foundation's Individual Contributor License Agreement, with one change: it says plainly that we may license your Contribution under licences other than the one this repository uses, including a commercial licence, because the Areaform Editor is offered that way.
 
@@ -8,7 +8,7 @@ You sign it once, by commenting on your first pull request as the CLA bot asks. 
 
 ## 1. Definitions
 
-**"You"** means the person who signs this agreement. If you contribute as part of your work for an employer or a client, see section 5.
+**"You"** means the person who signs this agreement. If you contribute as part of your work for an employer or a client, see section 5; your employer can also sign our [Corporate CLA](CCLA.md), sent to [licensing@areaform.app](mailto:licensing@areaform.app).
 
 **"Contribution"** means any original work of authorship, including any changes or additions to existing work, that you submit to us for inclusion in Areaform: code, documentation, tests, images, plans or anything else, sent through a pull request, an issue, a comment or any other channel we use to discuss and improve the project. Something you mark plainly as "Not a Contribution" when you submit it is not one.
 
@@ -33,6 +33,7 @@ You keep the copyright and every other right in your Contributions. You may use 
 ## 5. What you confirm
 
 - You are legally entitled to grant these licences.
+- You are at least 18, or your parent or guardian has agreed to this agreement for you.
 - If your employer or a client has rights to intellectual property you create, including your Contributions, you have their permission to make Contributions on their behalf, or they have waived those rights for your Contributions to Areaform.
 - Each Contribution is your original creation. If it includes someone else's work, you say so when you submit it, with its licence, the author and any restrictions you know of (see section 6).
 - To your knowledge, your Contributions do not infringe anyone's rights.
