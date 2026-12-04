@@ -35,4 +35,4 @@ pnpm e2e         # Playwright in Chrome
 
 ## The Contributor License Agreement
 
-The Editor is offered under the Business Source License and, to those who need it, under a commercial licence. To keep that possible, we need the right to license your contribution in both ways. The CLA gives us that right; you keep the copyright of your work, and it stays under the package's public licence here. Read it in [`CLA.md`](CLA.md) before you sign.
+The Editor is offered under the Business Source License and, to those who need it, under a commercial licence. To keep that possible, we need the right to license your contribution in both ways. The CLA gives us that right; you keep the copyright of your work, and it stays under the package's public licence here. Read it in [`CLA.md`](CLA.md) before you sign. If you contribute as part of your job, your employer can also sign the [Corporate CLA](CCLA.md).
