@@ -8,7 +8,7 @@ It lets the Organisation's employees and contractors contribute to Areaform as p
 
 ## 1. Definitions
 
-**"Contribution"** has the meaning given in our individual CLA, version 1.1 or later, and means a Contribution made by a Designated Contributor.
+**"Contribution"** has the meaning given in our individual CLA, version 1.1, and means a Contribution made by a Designated Contributor.
 
 **"Designated Contributor"** means a person listed in Schedule A, as the Organisation updates it under section 6.
 
@@ -52,7 +52,7 @@ We may transfer this agreement, and the licences granted in it, to a successor o
 
 ## 9. Law and signing
 
-This agreement is governed by the law of Ukraine. The Organisation signs it by sending a signed copy (a scanned or electronically signed PDF) to [licensing@areaform.app](mailto:licensing@areaform.app); we confirm by reply.
+This agreement is governed by the law of Ukraine. The Organisation signs it by sending a signed copy (a scanned or electronically signed PDF) to [licensing@areaform.app](mailto:licensing@areaform.app); we confirm by reply. Both parties agree that a signature made this way, and our confirmation by email, bind them as handwritten signatures on the original would.
 
 ## Signed for the Organisation
 

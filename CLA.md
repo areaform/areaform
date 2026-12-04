@@ -8,7 +8,7 @@ You sign it once, by commenting on your first pull request as the CLA bot asks. 
 
 ## 1. Definitions
 
-**"You"** means the person who signs this agreement. If you contribute as part of your work for an employer or a client, see section 5; your employer can also sign our [Corporate CLA](CCLA.md), sent to [licensing@areaform.app](mailto:licensing@areaform.app).
+**"You"** means the person who signs this agreement. If you contribute as part of your work for an employer or a client, see section 5. Your employer can also sign our [Corporate CLA](CCLA.md); you still sign this agreement.
 
 **"Contribution"** means any original work of authorship, including any changes or additions to existing work, that you submit to us for inclusion in Areaform: code, documentation, tests, images, plans or anything else, sent through a pull request, an issue, a comment or any other channel we use to discuss and improve the project. Something you mark plainly as "Not a Contribution" when you submit it is not one.
 
