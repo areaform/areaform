@@ -61,6 +61,7 @@ export const en = {
     'innerSpace.where': 'Where you are',
     'wayfinding.cancel': 'Cancel',
     'wayfinding.noRoute': 'No route found',
+    'wayfinding.failed': 'Could not find the way. Try again.',
     'wayfinding.noStepFreeRoute': 'No step-free route found',
     'wayfinding.stepFree': 'Step-free',
     'wayfinding.enter': 'Enter {{name}}',

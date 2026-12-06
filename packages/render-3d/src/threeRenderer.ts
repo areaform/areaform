@@ -11,21 +11,26 @@ import {
     type Gestures,
 } from '@areaform/render-2d';
 import {
+    AddEquation,
     BufferAttribute,
     BufferGeometry,
     Color,
+    CustomBlending,
     DirectionalLight,
     Group,
     HemisphereLight,
     Mesh,
+    MeshBasicMaterial,
     MeshLambertMaterial,
     PerspectiveCamera,
     Raycaster,
     Scene,
+    SrcColorFactor,
     TOUCH,
     Vector2,
     Vector3,
     WebGLRenderer,
+    ZeroFactor,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -82,6 +87,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     const doorHeight = options.doorHeight ?? DOOR_HEIGHT;
     const showLabels = options.labels ?? true;
     const cutaway = options.cutaway ?? true;
+    const shadows = options.shadows ?? true;
     let labelResolver = options.labelResolver;
     let contentLanguage = options.contentLanguage;
     /** The Content Languages the shown labels were built with, to rebuild them when they change. */
@@ -226,6 +232,19 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         depthWrite: false,
         ...onFloor(FLOOR_BIAS.zone),
     });
+    // Contact shadows (ADR-0039): unlit, their colour multiplies the floor and Zones under them.
+    const shadowMaterial = new MeshBasicMaterial({ vertexColors: true, ...multiplyBlending() });
+    // A Wall's band fades out as the Wall goes down in the cutaway.
+    const wallShadowMaterial = new MeshBasicMaterial({
+        vertexColors: true,
+        ...multiplyBlending(),
+    });
+    wallShadowMaterial.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, cut);
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', CUT_DECLARATIONS)
+            .replace('#include <color_vertex>', CUT_FADE);
+    };
 
     const parse = (css: string): Rgb => {
         const c = new Color(css);
@@ -243,6 +262,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                 theme3d,
                 doorHeight,
                 color: parse,
+                shadows,
             });
             const group = new Group();
             group.add(new Mesh(geometryOf(meshes.opaque), opaqueMaterial));
@@ -254,9 +274,21 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                 const glass = geometryOf(meshes.glass);
                 glass.setAttribute('anchor', new BufferAttribute(meshes.glass.anchors, 2));
                 const panes = new Mesh(glass, glassMaterial);
-                // After the Walls and the floor, so they show through it.
-                panes.renderOrder = 1;
+                // After the Walls, the floor and the shadows on it, so they all show through it.
+                panes.renderOrder = PANE_ORDER;
                 group.add(panes);
+            }
+            if (meshes.shadows.walls.positions.length > 0) {
+                const bands = geometryOf(meshes.shadows.walls);
+                bands.setAttribute('anchor', new BufferAttribute(meshes.shadows.walls.anchors, 2));
+                const band = new Mesh(bands, wallShadowMaterial);
+                band.renderOrder = SHADOW_ORDER;
+                group.add(band);
+            }
+            if (meshes.shadows.solids.positions.length > 0) {
+                const band = new Mesh(geometryOf(meshes.shadows.solids), shadowMaterial);
+                band.renderOrder = SHADOW_ORDER;
+                group.add(band);
             }
             builtLanguages = doc.languages;
             const resolver = contentLabelResolver(labelResolver, doc.languages, contentLanguage);
@@ -828,6 +860,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             wallMaterial.dispose();
             glassMaterial.dispose();
             transparentMaterial.dispose();
+            shadowMaterial.dispose();
+            wallShadowMaterial.dispose();
             renderer.dispose();
             // Browsers allow only a few live WebGL contexts; switching views must not leak them.
             renderer.forceContextLoss();
@@ -847,15 +881,50 @@ const CUT_DECLARATIONS = /* glsl */ `
 /** How near in front of a point something may stand without hiding it, metres. */
 const HIDDEN_SLACK = 0.3;
 
-// As wallCut in cutaway.ts: the whole Wall goes down by how much nearer its middle is than the target.
+// As wallCut in cutaway.ts: how far down a whole Wall goes, 0–1, by how much nearer its middle is
+// than the target. Declares `cut` for what follows it.
+const CUT_AMOUNT = /* glsl */ `
+    float depth = dot(anchor - cutTarget, cutDirection);
+    float cut = cutAmount * (1.0 - smoothstep(-${CUT_SOFTNESS.toFixed(1)}, ${CUT_SOFTNESS.toFixed(1)}, depth));
+`;
+
+// The Wall goes down to its kerb.
 const CUT_VERTEX = /* glsl */ `
     #include <begin_vertex>
     {
-        float depth = dot(anchor - cutTarget, cutDirection);
-        float cut = cutAmount * (1.0 - smoothstep(-${CUT_SOFTNESS.toFixed(1)}, ${CUT_SOFTNESS.toFixed(1)}, depth));
+        ${CUT_AMOUNT}
         transformed.y = mix(transformed.y, min(transformed.y, ${KERB_HEIGHT.toFixed(2)}), cut);
     }
 `;
+
+// Its contact shadow fades to nothing as it goes.
+const CUT_FADE = /* glsl */ `
+    #include <color_vertex>
+    {
+        ${CUT_AMOUNT}
+        vColor.rgb = mix(vColor.rgb, vec3(1.0), cut);
+    }
+`;
+
+/**
+ * Material settings that multiply what is already drawn by the vertex colour: white leaves it as
+ * it is. For contact shadows, after see-through Zones (1) and before window glass (PANE_ORDER),
+ * outlines (1.5) and names (2).
+ */
+function multiplyBlending() {
+    return {
+        transparent: true,
+        depthWrite: false,
+        blending: CustomBlending,
+        blendEquation: AddEquation,
+        blendSrc: ZeroFactor,
+        blendDst: SrcColorFactor,
+        ...onFloor(FLOOR_BIAS.shadow),
+    };
+}
+const SHADOW_ORDER = 1.2;
+/** Window glass, after the shadows it is seen over. */
+const PANE_ORDER = 1.3;
 
 function geometryOf(data: MeshData): BufferGeometry {
     const geometry = new BufferGeometry();
@@ -892,7 +961,7 @@ function outlineOf(data: OutlineData, pixelRatio: number): LineSegments2 {
  * The depth bias, in the depth buffer's own steps, of each layer that lies on the floor: each
  * a step in front of the one under it, so none of them fights the floor or each other.
  */
-const FLOOR_BIAS = { zone: 2, mark: 3, outline: 4, line: 5 };
+const FLOOR_BIAS = { zone: 2, shadow: 3, mark: 4, outline: 5, line: 6 };
 
 /** A material's settings for a layer drawn `steps` depth steps in front of what it lies on. */
 function onFloor(steps: number) {

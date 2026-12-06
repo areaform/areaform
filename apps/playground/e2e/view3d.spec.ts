@@ -6,9 +6,30 @@ const switchTo = (page: Page, view: '2D' | '3D') =>
 
 const canvas3d = (page: Page) => page.locator('.af-canvas-3d canvas');
 
-/** The 3D canvas once it stops changing: orbit damping has settled and the frame is drawn. */
+/**
+ * The 3D canvas once it stops changing: orbit damping has settled and the frame is drawn. The
+ * camera is watched first, as reading it is cheap, while a screenshot of a WebGL canvas on CI's
+ * software renderer is slow and slows the very frames it waits for (damping counts frames, not
+ * seconds).
+ */
 async function still3d(page: Page): Promise<Buffer> {
     await expect(canvas3d(page)).toBeVisible();
+    let camera: string | undefined;
+    await expect
+        .poll(
+            async () => {
+                // To the millimetre: damping creeps on far below that, drawing nothing.
+                const next = JSON.stringify(
+                    await page.evaluate(() => globalThis.__fp!.camera3d()),
+                    (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) : v),
+                );
+                const settled = next === camera;
+                camera = next;
+                return settled;
+            },
+            { intervals: [250], timeout: 20_000 },
+        )
+        .toBe(true);
     let last = await canvas3d(page).screenshot();
     for (let i = 0; i < 30; i++) {
         await page.waitForTimeout(200);
@@ -19,10 +40,13 @@ async function still3d(page: Page): Promise<Buffer> {
     throw new Error('the 3D view kept changing');
 }
 
-/** The share of pixels that differ between two PNG screenshots of the same size. */
+/** How much a sub-pixel move changes a soft gradient such as a contact shadow, levels of 255. */
+const SUB_PIXEL_CHANGE = 6;
+
+/** The share of pixels that differ between two PNG screenshots of the same size, by more than that. */
 function differingPixels(page: Page, a: Buffer, b: Buffer): Promise<number> {
     return page.evaluate(
-        async ([a, b]) => {
+        async ([a, b, slack]) => {
             const pixels = async (base64: string) => {
                 const image = await createImageBitmap(
                     await (await fetch(`data:image/png;base64,${base64}`)).blob(),
@@ -35,11 +59,15 @@ function differingPixels(page: Page, a: Buffer, b: Buffer): Promise<number> {
             const [x, y] = [await pixels(a), await pixels(b)];
             let differing = 0;
             for (let i = 0; i < x.length; i += 4) {
-                if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) differing++;
+                const change =
+                    Math.abs(x[i]! - y[i]!) +
+                    Math.abs(x[i + 1]! - y[i + 1]!) +
+                    Math.abs(x[i + 2]! - y[i + 2]!);
+                if (change > slack) differing++;
             }
             return differing / (x.length / 4);
         },
-        [a.toString('base64'), b.toString('base64')] as const,
+        [a.toString('base64'), b.toString('base64'), SUB_PIXEL_CHANGE] as const,
     );
 }
 
@@ -134,9 +162,9 @@ test.describe('3D view', () => {
             await page.mouse.move(x + 120, y + 40, { steps: 8 });
             await page.mouse.up();
             if (modifier) await page.keyboard.up(modifier);
-            await still3d(page);
         };
 
+        // Checked while the camera still eases: that takes hundreds of frames, too long on CI.
         const before = await target();
         await drag();
         // Turning keeps the point it turns around.

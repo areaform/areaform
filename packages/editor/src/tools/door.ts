@@ -1,3 +1,4 @@
+import { newId } from '@areaform/core';
 import type { Id, Level, OpeningKind, Vec2, Wall } from '@areaform/core';
 import type { OverlayItem } from '@areaform/render-2d';
 import { previewFill, previewLine } from './overlayStyles.ts';
@@ -94,7 +95,7 @@ export function createDoorTool(ctx: ToolContext, kindOf: () => OpeningKind = () 
         pointerUp(input) {
             const placement = placementAt(input.point);
             if (!placement) return;
-            const id: Id = crypto.randomUUID();
+            const id: Id = newId();
             const levelId = ctx.levelId();
             const result = ctx.editor.exec({
                 type: 'opening.add',

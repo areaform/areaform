@@ -66,6 +66,7 @@ export const pl: Messages = {
     'innerSpace.where': 'Gdzie jesteś',
     'wayfinding.cancel': 'Anuluj',
     'wayfinding.noRoute': 'Nie znaleziono trasy',
+    'wayfinding.failed': 'Nie udało się wyznaczyć trasy. Spróbuj ponownie.',
     'wayfinding.noStepFreeRoute': 'Nie znaleziono trasy bez schodów',
     'wayfinding.stepFree': 'Bez schodów',
     'wayfinding.enter': 'Wejdź do: {{name}}',

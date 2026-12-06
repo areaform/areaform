@@ -65,6 +65,7 @@ export const uk: Messages = {
     'innerSpace.where': 'Де ви',
     'wayfinding.cancel': 'Скасувати',
     'wayfinding.noRoute': 'Маршрут не знайдено',
+    'wayfinding.failed': 'Не вдалося прокласти маршрут. Спробуйте ще раз.',
     'wayfinding.noStepFreeRoute': 'Маршрут без сходів не знайдено',
     'wayfinding.stepFree': 'Без сходів',
     'wayfinding.enter': 'Увійдіть до: {{name}}',

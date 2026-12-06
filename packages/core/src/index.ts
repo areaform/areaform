@@ -31,7 +31,8 @@ export {
     zoneAt,
     type Placement,
 } from './geometry/queries.ts';
-export { wallOutlines } from './geometry/wallOutlines.ts';
+export { MITRE_LIMIT, wallOutlines } from './geometry/wallOutlines.ts';
+export { newId } from './ids.ts';
 export {
     FIT_TOLERANCE,
     fitsUnit,

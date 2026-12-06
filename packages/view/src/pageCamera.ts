@@ -11,12 +11,21 @@ import {
     type Viewpoint,
 } from '@areaform/core';
 import type { Camera, Viewport } from '@areaform/render-2d';
-import { ease, FOV, type Camera3D, type Vec3 } from '@areaform/render-3d';
+import {
+    ease,
+    FOV,
+    frame,
+    type Camera3D,
+    type Orbit,
+    type Vec3,
+    type ViewPreset,
+} from '@areaform/render-3d';
 
 export {
     type CameraTarget,
     type FlightResult,
     type FlyToOptions,
+    type FrameOptions,
     type LookAtOptions,
 } from './pageCameraCore.ts';
 // The 3D view's own pose helpers, loaded with the rest of the page's camera.
@@ -150,3 +159,77 @@ export function positionAtDistance(position: Vec3, target: Vec3, distance: numbe
     const k = Math.max(distance, 0.01) / length;
     return [target[0] + back[0] * k, target[1] + back[1] * k, target[2] + back[2] * k];
 }
+
+/** The named 3D angles, as render-3d's `VIEWS`: the Angled view's ¾ from the south, and Top. */
+const ANGLES: Record<ViewPreset, Orbit> = {
+    perspective: { azimuth: Math.PI / 8, polar: Math.PI / 4 },
+    top: { azimuth: 0, polar: 1e-4 },
+};
+
+/** The direction a camera at `position` looks at `target` from. */
+export function orbitOf(position: Vec3, target: Vec3): Orbit {
+    const [dx, dy, dz] = [
+        position[0] - target[0],
+        position[1] - target[1],
+        position[2] - target[2],
+    ];
+    const r = Math.hypot(dx, dy, dz);
+    if (r === 0) return ANGLES.perspective;
+    return { azimuth: Math.atan2(dx, dz), polar: Math.acos(Math.min(1, Math.max(-1, dy / r))) };
+}
+
+/** Where a camera `distance` from `target` is, looking from `angle`. */
+export function positionFrom(target: Vec3, angle: ViewPreset, distance: number): Vec3 {
+    const { azimuth, polar } = ANGLES[angle];
+    return [
+        target[0] + distance * Math.sin(polar) * Math.sin(azimuth),
+        target[1] + distance * Math.cos(polar),
+        target[2] + distance * Math.sin(polar) * Math.cos(azimuth),
+    ];
+}
+
+/**
+ * The 3D camera that shows all of `points` (plan metres) on a view `aspect` wide for its height,
+ * from `angle`, or from the direction `current` looks from.
+ */
+export function camera3dToFrame(
+    points: Vec2[],
+    aspect: number,
+    current: Pick<Camera3D, 'position' | 'target'>,
+    angle?: ViewPreset,
+): { position: Vec3; target: Vec3 } {
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    // World z is the plan's −y.
+    const bounds = {
+        min: [Math.min(...xs), 0, -Math.max(...ys)] as Vec3,
+        max: [Math.max(...xs), 0, -Math.min(...ys)] as Vec3,
+    };
+    const orbit = angle ? ANGLES[angle] : orbitOf(current.position, current.target);
+    return frame(bounds, orbit, FOV, aspect);
+}
+
+/** The 2D pan and zoom that show all of `points` (plan metres), with a margin round them. */
+export function camera2dToFrame(
+    points: Vec2[],
+    viewport: Viewport,
+): { center: Vec2; zoom: number } {
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const [minX, maxX, minY, maxY] = [
+        Math.min(...xs),
+        Math.max(...xs),
+        Math.min(...ys),
+        Math.max(...ys),
+    ];
+    // A point alone, or a line, still gets a few metres round it.
+    const width = Math.max(maxX - minX, 4);
+    const height = Math.max(maxY - minY, 4);
+    return {
+        center: [(minX + maxX) / 2, (minY + maxY) / 2],
+        zoom: FRAME_SHARE * Math.min(viewport.width / width, viewport.height / height),
+    };
+}
+
+/** How much of the view `camera2dToFrame` fills, so what it shows keeps a margin. */
+const FRAME_SHARE = 0.85;

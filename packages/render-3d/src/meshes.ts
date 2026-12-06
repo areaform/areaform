@@ -15,6 +15,8 @@ import {
 } from '@areaform/core';
 import { mergeStyles, type Theme } from '@areaform/render-2d';
 import earcut from 'earcut';
+import { oriented, area, turn } from './rings.ts';
+import { buildShadows, shadowShades, SHADOW_STRENGTH, wallFoot } from './shadows.ts';
 import type { Theme3D } from './theme3d.ts';
 
 /** A colour's red, green and blue, 0–1, in the space the vertex colours are drawn in. */
@@ -58,6 +60,11 @@ export interface LevelMeshes {
     wallPieces: WallPiece[];
     /** Window glass, see-through, anchored as `walls` so it goes down with its Wall (ADR-0037). */
     glass: Required<MeshData>;
+    /**
+     * Contact shadows (ADR-0039): bands on the floor whose colours multiply what is under them.
+     * `walls` is anchored as the Walls, to fade as they go down; `solids` never moves.
+     */
+    shadows: { walls: Required<MeshData>; solids: MeshData };
     /** World-space bounds of everything drawn, Zones included; empty (min > max) for an empty Level. */
     bounds: { min: [number, number, number]; max: [number, number, number] };
 }
@@ -68,6 +75,8 @@ export interface MeshOptions {
     /** Height of the top of a door or passage, metres; the Wall above it is drawn as a lintel. */
     doorHeight: number;
     color: ColorParser;
+    /** Contact shadows at the foot of Walls, Obstacles and Stops (default on). */
+    shadows?: boolean;
 }
 
 /** How far the floor slab reaches below the floor, metres. */
@@ -93,14 +102,17 @@ export function buildLevelMeshes(
 
     // The floor: a slab under the Outline, open where the Outline has holes or a void goes down.
     const voids = level.obstacles.filter((o) => o.kind === 'void').map((o) => o.shape.outer);
+    const floor: Shape = {
+        outer: level.outline.outer,
+        holes: [...(level.outline.holes ?? []), ...voids],
+    };
+    const floorColor = rgba(theme3d.floor, theme.outline.fill ?? '#f7f6f2');
     if (level.outline.outer.length >= 3) {
-        const floor: Shape = {
-            outer: level.outline.outer,
-            holes: [...(level.outline.holes ?? []), ...voids],
-        };
-        const top = rgba(theme3d.floor, theme.outline.fill ?? '#f7f6f2');
-        opaque.prism(floor, -SLAB_DEPTH, 0, rgba(theme3d.slab, '#cfcfca'), top);
+        opaque.prism(floor, -SLAB_DEPTH, 0, rgba(theme3d.slab, '#cfcfca'), floorColor);
     }
+    const shadowed = options.shadows !== false && level.outline.outer.length >= 3;
+    const strength = theme3d.shadow?.strength ?? SHADOW_STRENGTH;
+    const solids: Shape[] = [];
 
     // Zones are drawn by buildZoneLayer; they count towards the bounds, so framing never depends
     // on their look.
@@ -110,6 +122,7 @@ export function buildLevelMeshes(
         if (obstacle.kind === 'void') continue;
         const fill = rgba(theme.obstacle.fill, '#8f8f8a');
         opaque.prism(obstacle.shape, 0, level.height, fill, fill);
+        solids.push(obstacle.shape);
     }
 
     for (const connection of doc.connections) {
@@ -118,17 +131,36 @@ export function buildLevelMeshes(
         for (const stop of connection.stops) {
             if (stop.levelId !== level.id) continue;
             opaque.prism(stop.shape, 0, look.height ?? level.height, fill, fill);
+            solids.push(stop.shape);
         }
     }
 
     const side = rgba(theme3d.wall, '#d9d8d2');
     const top = rgba(theme3d.wallTop, theme.wall.fill ?? '#3b3b38');
     const pieces = wallPieces(level, options.doorHeight);
+    const foot = shadowed ? wallFoot(side, strength) : undefined;
     for (const piece of pieces) {
         walls.anchor = piece.anchor;
         // A lintel's underside shows; a piece standing on the floor has none.
         const under = piece.bottom > 0 ? side : undefined;
-        walls.prism({ outer: piece.shape }, piece.bottom, piece.top, side, top, under);
+        // A Wall is a shade darker at its foot, as the band beside it.
+        walls.prism({ outer: piece.shape }, piece.bottom, piece.top, side, top, under, foot);
+    }
+    const wallBands = new MeshBuilder();
+    const solidBands = new MeshBuilder();
+    if (shadowed) {
+        const tint = theme3d.shadow?.color ? color(theme3d.shadow.color) : floorColor;
+        buildShadows(
+            {
+                level,
+                floor,
+                pieces,
+                solids,
+                shades: shadowShades([tint[0], tint[1], tint[2]], strength),
+            },
+            wallBands,
+            solidBands,
+        );
     }
     const glass = new MeshBuilder();
     const pane = rgba(theme3d.glass.color, '#bcd3e0', theme3d.glass.opacity);
@@ -167,12 +199,17 @@ export function buildLevelMeshes(
     }
     const built = walls.build();
     const panes = glass.build();
+    const bands = wallBands.build();
     return {
         opaque: opaque.build(),
         marks: marks.build(),
         walls: { ...built, anchors: built.anchors ?? new Float32Array() },
         wallPieces: pieces,
         glass: { ...panes, anchors: panes.anchors ?? new Float32Array() },
+        shadows: {
+            walls: { ...bands, anchors: bands.anchors ?? new Float32Array() },
+            solids: solidBands.build(),
+        },
         bounds,
     };
 }
@@ -185,6 +222,9 @@ export interface WallPiece {
     shape: Ring;
     bottom: number;
     top: number;
+    /** Where along the Wall the piece runs, metres from its `a` node, within the Wall's length. */
+    from: number;
+    to: number;
 }
 
 /** Every solid part of the Level's Walls, as drawn: doors leave a lintel, entrances nothing,
@@ -192,7 +232,9 @@ export interface WallPiece {
 export function wallPieces(level: Level, doorHeight: number): WallPiece[] {
     return wallStretches(level).flatMap(({ wall, run, shape, anchor, height }) => {
         const piece = (bottom: number, top: number): WallPiece[] =>
-            bottom < top ? [{ wallId: wall, anchor, shape, bottom, top }] : [];
+            bottom < top
+                ? [{ wallId: wall, anchor, shape, bottom, top, from: run.from, to: run.to }]
+                : [];
         switch (run.gap) {
             case 'none':
                 return piece(0, height);
@@ -229,7 +271,9 @@ export function windowPanes(level: Level): WallPiece[] {
         const shape: Ring = [at(run.from, -1), at(run.to, -1), at(run.to, 1), at(run.from, 1)];
         const bottom = Math.min(run.sill, height);
         const top = Math.min(run.top, height);
-        return bottom < top ? [{ wallId: wall, anchor, shape, bottom, top }] : [];
+        return bottom < top
+            ? [{ wallId: wall, anchor, shape, bottom, top, from: run.from, to: run.to }]
+            : [];
     });
 }
 
@@ -375,21 +419,13 @@ function rectangle([x, y]: Vec2, angle: number, width: number, depth: number): R
     ];
 }
 
-/** Twice the signed area: positive for a counter-clockwise ring. */
-function area(ring: Ring): number {
-    let sum = 0;
-    for (let i = 0; i < ring.length; i++) {
-        const [x1, y1] = ring[i]!;
-        const [x2, y2] = ring[(i + 1) % ring.length]!;
-        sum += x1 * y2 - x2 * y1;
-    }
-    return sum;
-}
-
-const oriented = (ring: Ring, ccw: boolean): Ring =>
-    area(ring) > 0 === ccw ? ring : [...ring].reverse();
-
 export type Rgba = [number, number, number, number];
+
+/** A Wall's sides darker at the floor, `color` there, fading into their own colour by `height` metres. */
+export interface WallFoot {
+    color: Rgba;
+    height: number;
+}
 type Normal = [number, number, number];
 
 const UP: Normal = [0, 1, 0];
@@ -422,8 +458,20 @@ export class MeshBuilder {
     private min: [number, number, number] = [Infinity, Infinity, Infinity];
     private max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
 
-    /** A shape stood up from `bottom` to `top`: its sides, a top cap and optionally a bottom one. */
-    prism(shape: Shape, bottom: number, top: number, side: Rgba, topColor: Rgba, under?: Rgba) {
+    /**
+     * A shape stood up from `bottom` to `top`: its sides, a top cap and optionally a bottom one.
+     * `foot` darkens the sides at the floor, fading into `side` by `foot.height` metres up: by
+     * height above the floor, so a piece below a window sill matches the Wall beside it.
+     */
+    prism(
+        shape: Shape,
+        bottom: number,
+        top: number,
+        side: Rgba,
+        topColor: Rgba,
+        under?: Rgba,
+        foot?: WallFoot,
+    ) {
         if (top <= bottom) return;
         // Outer ring counter-clockwise, holes clockwise: the solid is then always on the left.
         const rings = [
@@ -440,8 +488,16 @@ export class MeshBuilder {
                 // Outward is to the right of p → q; plan [nx, ny] is world [nx, 0, −ny].
                 normal[0] = (q[1] - p[1]) / length;
                 normal[2] = (q[0] - p[0]) / length;
-                this.triangle(p, bottom, q, bottom, q, top, normal, side);
-                this.triangle(p, bottom, q, top, p, top, normal, side);
+                // Split where the foot's fade ends, so it ends at the same height on every piece.
+                const rows = [bottom];
+                if (foot && bottom < foot.height && foot.height < top) rows.push(foot.height);
+                rows.push(top);
+                for (let r = 0; r < rows.length - 1; r++) {
+                    const [low, high] = [rows[r]!, rows[r + 1]!];
+                    const [a, b] = [shade(side, foot, low), shade(side, foot, high)];
+                    this.push(p, low, q, low, q, high, normal, a, a, b);
+                    this.push(p, low, q, high, p, high, normal, a, b, b);
+                }
             }
         }
         this.cap(shape, top, topColor, 'up');
@@ -474,10 +530,18 @@ export class MeshBuilder {
             let b = points[indices[i + 1]!]!;
             let c = points[indices[i + 2]!]!;
             // Counter-clockwise in the plan faces up in the world.
-            const ccw = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+            const ccw = turn(a, b, c) > 0;
             if (ccw !== up) [b, c] = [c, b];
             this.triangle(a, y, b, y, c, y, normal, color);
         }
+    }
+
+    /** A triangle lying flat at height `y`, facing up, a colour at each corner. */
+    floorTriangle(a: Vec2, b: Vec2, c: Vec2, y: number, ca: Rgba, cb: Rgba, cc: Rgba) {
+        const winding = turn(a, b, c);
+        if (winding === 0) return;
+        if (winding > 0) this.push(a, y, b, y, c, y, UP, ca, cb, cc);
+        else this.push(a, y, c, y, b, y, UP, ca, cc, cb);
     }
 
     /** One triangle from three plan points, each at its own height. */
@@ -490,6 +554,21 @@ export class MeshBuilder {
         hc: number,
         normal: Normal,
         color: Rgba,
+    ) {
+        this.push(a, ha, b, hb, c, hc, normal, color, color, color);
+    }
+
+    private push(
+        a: Vec2,
+        ha: number,
+        b: Vec2,
+        hb: number,
+        c: Vec2,
+        hc: number,
+        normal: Normal,
+        ca: Rgba,
+        cb: Rgba,
+        cc: Rgba,
     ) {
         const { positions, normals, colors } = this;
         positions.reserve(9);
@@ -517,7 +596,7 @@ export class MeshBuilder {
         normals.length = j;
         const col = colors.data;
         let m = colors.length;
-        for (let k = 0; k < 3; k++) {
+        for (const color of [ca, cb, cc]) {
             col[m++] = color[0];
             col[m++] = color[1];
             col[m++] = color[2];
@@ -566,6 +645,13 @@ export class MeshBuilder {
             ...(this.anchors.length > 0 && { anchors: this.anchors.toArray() }),
         };
     }
+}
+
+/** A side's colour at height `y`: `foot.color` on the floor, `side` from `foot.height` up. */
+function shade(side: Rgba, foot: WallFoot | undefined, y: number): Rgba {
+    if (!foot || y >= foot.height) return side;
+    const t = Math.max(0, y) / foot.height;
+    return [0, 1, 2, 3].map((i) => foot.color[i]! + (side[i]! - foot.color[i]!) * t) as Rgba;
 }
 
 /** Whether a ring turns the same way at every corner (straight runs allowed). */
