@@ -38,6 +38,11 @@ export interface Renderer3DOptions {
      */
     cutaway?: boolean;
     /**
+     * A soft shadow on the floor at the foot of Walls, Obstacles and Stops, so they read as
+     * standing on it (default `true`). Built with the meshes: it costs nothing per frame.
+     */
+    shadows?: boolean;
+    /**
      * The sharpest the canvas is drawn, in device pixels per CSS pixel (default 2). Phones with
      * screens of 3 draw less than half the pixels; lower it (e.g. to 1) for weak devices.
      */

@@ -428,6 +428,7 @@ Both components have a **2D / 3D** switch in the plan's corner (in the View, wit
 - the floor as a slab under the Outline, open at its holes and at voids;
 - Walls at their own height or the Level's ceiling height, with mitred corners. Doors and passages are cut up to `doorHeight` (2.1 m) with a lintel above; entrances and emergency exits are open to the top. Walls nearer the camera than the point it orbits around go down to a 0.3 m kerb as you come near enough to read the names, so they never hide them; the whole Wall goes down together, eased as you orbit and zoom. From straight above, and while a name of the Theme's `labelSize` at that point would still be under ¾ of `minLabelPx`, every Wall stands as it is, so a big hall seen from afar shows the building; they are down by the time names fade in at `minLabelPx`, so a small plan may open with them down. Pins hide only behind Walls that would stand up close, so in a far view they still show over the Walls in front (`cutaway={false}` keeps every Wall standing);
 - Zones as coloured patches on the floor, outlined in their stroke as wide on screen as in 2D, so a row of booths reads as separate booths. The host's Style Overrides (`fill`, `stroke`, `strokeWidth`, `opacity`) and the `highlight` apply as in 2D; Obstacles to the ceiling, Stops as blocks in their Connection's colour with the Connection's icon on top (sized as in 2D, coloured by `theme3d.connections[kind].icon`), and a strip across the floor of every Opening (green for emergency exits);
+- A soft shadow on the floor at the foot of every Wall, Obstacle and Stop, so they read as standing on it ([ADR-0039](../adr/0039-contact-shadows-in-3d.md)): a band 0.4 m wide, 25 % darker right at the foot and fading out, over Zones and under names, pins and routes. It is left out under doorways and wherever it would fall off the floor (past the Outline, into a hole or a void), and goes with its Wall when the cutaway lowers it. Built once with the Level's meshes, it costs nothing per frame. `theme3d.shadow` sets its `strength` (0–1) and `color` (its hue; the floor's by default); `shadows={false}` leaves it out;
 - Zone names painted on the floor, laid out as in 2D ([ADR-0010](../adr/0010-3d-labels-floor-text-through-an-sdf-atlas.md)). They turn round when you look from the north, so they always read upright, and are hidden while smaller than the Theme's `minLabelPx` on screen, so zoom in to read them. Underlays and the grid are left out.
 
 In both views a Zone's name is centred on its `labelAnchor` (its visual centre by default) and kept inside the Zone: a name too wide for it wraps onto two lines, then shrinks. `labelSize` (or the Theme's) is the largest it may be. A name that cannot shrink to a fifth of that and still fit is left out.
@@ -477,10 +478,11 @@ export function Preview() {
 | `doc`               | `AreaformDocument`               | Required.                                                                                                                           |
 | `levelId`           | `string`                         | The Level to show; the first by default.                                                                                            |
 | `theme`             | `Theme`                          | The 2D Theme, for the colours of Zones, Obstacles and Openings.                                                                     |
-| `theme3d`           | `Partial<Theme3D>`               | Background, floor, slab, Wall faces and tops, label colour, and each Connection kind's colour and height.                           |
+| `theme3d`           | `Partial<Theme3D>`               | Background, floor, slab, Wall faces and tops, label colour, shadow, and each Connection kind's colour and height.                   |
 | `doorHeight`        | `number`                         | The top of doors and passages, metres (default 2.1).                                                                                |
 | `labels`            | `boolean`                        | Zone names on the floor (default on); Stop icons show either way. A name's colour is the Zone's `labelColor`, else `theme3d.label`. |
 | `cutaway`           | `boolean`                        | Once names are readable, Walls nearer the camera than the orbit point go down to a kerb (default on). Read when the view mounts.    |
+| `shadows`           | `boolean`                        | A soft shadow on the floor at the foot of Walls, Obstacles and Stops (default on). Read when the view mounts.                       |
 | `maxPixelRatio`     | `number`                         | The sharpest the canvas is drawn, device pixels per CSS pixel (default 2); lower it for weak devices. Read when the view mounts.    |
 | `labelResolver`     | `LabelResolver`                  | Runtime names and logos, as in the View.                                                                                            |
 | `contentLanguage`   | `string`                         | As in the View.                                                                                                                     |
@@ -514,7 +516,8 @@ const camera = view.getCamera(); // { position, target, levelId }, for flyTo lat
 ```
 
 - **`flyTo(viewpointId | camera, { seconds }?)`** flies to a Viewpoint, in its own flight time (3 s unless it has one), or to a camera as `getCamera` gives it, in the 3D view's coordinates (metres; x east, y up, z south). It returns a Promise that resolves `{ interrupted: false }` on arrival, then the `viewpoint` event follows, or `{ interrupted: true }` when the visitor took the plan on the way or the page moved the camera again. An id the plan has no Viewpoint for rejects.
-- **`lookAt(zoneId | [x, y], { seconds, distance }?)`** turns the camera to a Zone's middle or a plan point (metres), in 1.5 s, resolving as `flyTo` does. A Zone ends up between 40 % and 80 % of the view's shorter side (`ZONE_SHARE`): a small one, such as a locker or an office seen from across the building, brings the camera closer along its line of sight, and one too big to fit sends it back. A Zone already in between, and a point, keep the distance the camera has. `distance` says where to end up instead, in metres from the camera to what it looks at.
+- **`lookAt(zoneId | [x, y], { seconds, distance }?)`** turns the camera to a Zone's middle or a plan point (metres), in 1.5 s, resolving as `flyTo` does. A Zone ends up between 40 % and 80 % of the view's shorter side (`ZONE_SHARE`): a small one, such as a locker or an office seen from across the building, brings the camera closer along its line of sight, and one too big to fit sends it back. A Zone already in between, and a point, keep the distance the camera has. `distance` says where to end up instead, in metres from the camera to what it looks at. `angle: 'perspective'` (the Angled view) or `'top'` ends the turn looking from that angle in 3D, as the Kiosk does for a shop tapped in its list; by default the camera keeps its own.
+- **`frame(points, { levelId, angle, seconds }?)`** (npm only) flies to show all of the plan points (metres) on a Level, its Level shown first: a whole floor, a few Zones, a route. Resolves as `flyTo` does.
 - **`setProgress(t)`** puts the camera `t` of the way along the shown Level's Viewpoints in tour order, from 0 at the first to 1 at the last. There is no flight and no event, so a scroll library can call it on every frame; a touch does not stop it, and the next call puts the camera back on the path. Each leg between two Viewpoints is an equal share, eased, so the camera settles on each Viewpoint. It covers one Level: a story that goes to another floor calls `setLevel` in its next part. Called before the view is ready, it waits for it.
 - **`setLevel(levelId)`**, **`getLevelId()`** (`getLevel()` on `element.areaform`) and **`getCamera()`**.
 - **Ids only, never names.** Names can repeat, change, and differ between Content Languages. The Editor's **Viewpoints** section has **Copy** on each Viewpoint, a ready line `el.areaform.flyTo('vp_…'); // its name`. Its **For your page** section (folded at first) gives the rest as ready lines: `setLevel` for the Level shown, `lookAt` for the Zone selected, **Pick a point to look at…** in 2D for `lookAt([x, y])` (any point, outside the building too, to a tenth of a metre), and **Copy camera** in 3D, the view as it is now with its Level, for a view you do not want as a Viewpoint. `foldedSections` names it `page`.
@@ -630,6 +633,8 @@ On a client's site, the snippet does the same with attributes, and `element.area
     });
 </script>
 ```
+
+`data-shadows="off"` leaves out the soft shadows at the foot of Walls in 3D (`shadows: false` in the View), e.g. for a slow kiosk machine; they are built once with the plan and cost nothing per frame, so a screen rarely needs it.
 
 `data-idle-reset` sends a cancellable `areaform:idle` on the element after that many seconds; unless the page calls `preventDefault()`, the plan resets, and `areaform:reset` follows. With these a page builds a whole screen: a Welcome Screen with slides, categories that bring their shops forward with `focus`, the way to a shop on a tap, and "Still here?" before it starts over. On Business the hosted Kiosk is all of that, set up in the Editor ([Linden Square's](https://app.areaform.app/k/k_linden-square)).
 
@@ -831,8 +836,21 @@ The **tooltip** shows the hovered Element's name, in the visitor's Content Langu
 - `to`: a place to show at the start, e.g. from `?to=` on a link to one shop: a Zone's id. The View opens on its Level with its card; with `here` as well, the route is drawn at once and shown from its start. An id naming no Zone is ignored; `parseTo(text, doc)` reads it.
 - `clearance`: how far routes keep from what is in the way, metres (default 0.3).
 - `stepFree`: start with step-free routes on, e.g. on an accessible kiosk (default off).
+- `panels`: `false` for a page that shows the place card and the route in its own words, as Areaform's hosted Kiosk does (default `true`). The Plugin then draws only Here, the pins and the route, framing the route on each Level as it is shown; a tap on a Zone calls `onPlace({ id, levelId })` instead of opening a card.
+- `onRoute(route)`: with `panels: false`, called each time the route changes, `null` when there is none. `route.status` is `finding`, `route`, `none` (no way there) or `failed` (the route code did not load: say so and offer to try again); `title` is where it goes, `walk` the distance and time (`120 m · 2 min`), and `steps` each change of Level: `text` ("Take West stairs up to First floor"), `toLevelId` and `up`.
 
-The Plugin `wayfinding(…)` returns has `show(zoneId)`, which opens a place as `to` does, for your page's own buttons; on the View's `reset` it clears the route and goes back to its `here` and `to` (see [A Kiosk](#a-kiosk)).
+The Plugin `wayfinding(…)` returns has `show(zoneId)`, which opens a place as `to` does, for your page's own buttons; on the View's `reset` it clears the route and goes back to its `here` and `to` (see [A Kiosk](#a-kiosk)). With `panels: false`, `route(zoneId)` draws the way from Here to that Zone and `clear()` takes the route away.
+
+```ts
+const directions = wayfinding({
+    here: 'entrance-north',
+    panels: false,
+    onPlace: (zone) => showMyCard(zone.id),
+    onRoute: (route) => showMyDirections(route),
+});
+// On the card's own "Get directions" button:
+directions.route('kettle-bakery');
+```
 
 On Areaform's hosting, `embed.js` starts the Plugin for every published Space unless its owner switches **Directions** off in the Publish dialog. Here comes from `data-here` on the snippet's element, else from `?here=` in the page's address:
 

@@ -39,6 +39,7 @@ import {
     type CameraTarget,
     type FlightResult,
     type FlyToOptions,
+    type FrameOptions,
     type LookAtOptions,
 } from './pageCameraCore.ts';
 import { createPlaceCard, type PlaceCard } from './placeCard.ts';
@@ -59,6 +60,8 @@ export interface ViewOptions {
     labels3d?: boolean;
     /** Walls near the 3D camera go down to a kerb (default on). Read at creation. */
     cutaway?: boolean;
+    /** A soft shadow on the 3D floor at the foot of Walls, Obstacles and Stops (default on). Read at creation. */
+    shadows?: boolean;
     /** The sharpest the 3D canvas is drawn, device pixels per CSS pixel (default 2). Read at creation. */
     maxPixelRatio?: number;
     /** Where the 3D camera starts, e.g. one saved from `camera3dChange`. Read at creation. */
@@ -306,6 +309,12 @@ export interface View {
      */
     lookAt(to: Id | Vec2, options?: LookAtOptions): Promise<FlightResult>;
     /**
+     * Flies to show all of `points` (plan metres) on a Level, e.g. a route, a few Zones or a whole
+     * floor, showing the Level first; from `angle` in 3D. Resolves as `flyTo` does; an empty list
+     * resolves at once, interrupted.
+     */
+    frame(points: Vec2[], options?: FrameOptions): Promise<FlightResult>;
+    /**
      * Puts the camera `t` of the way along the shown Level's Viewpoints in tour order, 0 at the
      * first and 1 at the last, for a scroll library to drive: no flight, no events. Called before
      * the view is ready, it waits for it.
@@ -493,6 +502,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             ...(options.doorHeight !== undefined && { doorHeight: options.doorHeight }),
             ...(options.labels3d !== undefined && { labels: options.labels3d }),
             ...(options.cutaway !== undefined && { cutaway: options.cutaway }),
+            ...(options.shadows !== undefined && { shadows: options.shadows }),
             ...(options.maxPixelRatio !== undefined && { maxPixelRatio: options.maxPixelRatio }),
             gestures,
             inset,
@@ -1024,10 +1034,10 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
                     const viewport = { width: element.clientWidth, height: element.clientHeight };
                     const distance =
                         options.distance ?? (size ? distanceToShow(size, now, viewport) : now);
-                    return r3.flyTo(
-                        { position: positionAtDistance(position, target, distance), target },
-                        { seconds: time, path: 'line' },
-                    );
+                    const to3d = options.angle
+                        ? pc.positionFrom(target, options.angle, distance)
+                        : positionAtDistance(position, target, distance);
+                    return r3.flyTo({ position: to3d, target }, { seconds: time, path: 'line' });
                 }
                 if (mode === '2d' && r2) {
                     const now = r2.getCamera();
@@ -1039,6 +1049,31 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
                               : now.zoom;
                     return fly2d(pc, { center: point, zoom }, time);
                 }
+                return Promise.resolve(false);
+            });
+        },
+        async frame(points, options = {}) {
+            const mine = claimCamera();
+            if (points.length === 0) return { interrupted: true };
+            const pc = await loadPageCamera();
+            const levelTo =
+                options.levelId && doc.levels.some((l) => l.id === options.levelId)
+                    ? options.levelId
+                    : levelId;
+            const time = flightTime(options.seconds ?? LOOK_SECONDS);
+            return takeCamera(mine, levelTo, () => {
+                if (mode === '3d' && r3) {
+                    const aspect = element.clientWidth / Math.max(1, element.clientHeight);
+                    const camera = pc.camera3dToFrame(
+                        points,
+                        aspect,
+                        r3.getCamera(),
+                        options.angle,
+                    );
+                    return r3.flyTo(camera, { seconds: time, path: 'line' });
+                }
+                if (mode === '2d' && r2)
+                    return fly2d(pc, pc.camera2dToFrame(points, r2.getCamera().viewport), time);
                 return Promise.resolve(false);
             });
         },

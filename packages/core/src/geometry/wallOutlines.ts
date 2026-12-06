@@ -2,7 +2,7 @@
 import type { Id, Level, Shape, Vec2, Wall } from '../model.ts';
 
 /** How far a mitre may reach from its Wall Node, in half-thicknesses, before it is cut square. */
-const MITRE_LIMIT = 4;
+export const MITRE_LIMIT = 4;
 
 /** One Wall's end at a Wall Node: `u` points from the node into the Wall. */
 interface WallEnd {

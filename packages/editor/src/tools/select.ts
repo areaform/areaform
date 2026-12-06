@@ -1,3 +1,4 @@
+import { newId } from '@areaform/core';
 import { underlayCorners, underlayToWorld } from '@areaform/core';
 import type {
     ElementRef,
@@ -573,7 +574,7 @@ export function createSelectTool(ctx: ToolContext): Tool {
                 position &&
                 wallAt(level, position, (wall) => wall.a === node.id || wall.b === node.id);
             if (!host || host.offset < 1e-6 || host.offset > host.length - 1e-6) return;
-            into = crypto.randomUUID();
+            into = newId();
             const split = tx.exec({
                 type: 'wall.split',
                 levelId,

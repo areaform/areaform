@@ -58,6 +58,8 @@ const options: MeshOptions = {
     },
     doorHeight: 2.1,
     color: (css) => PALETTE[css] ?? [1, 1, 1],
+    // Contact shadows darken the foot of Walls; shadows.test.ts covers them.
+    shadows: false,
 };
 
 /** A 20 × 10 office Space with these Commands applied; `G` is its Level id. */

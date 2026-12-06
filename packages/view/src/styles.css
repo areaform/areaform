@@ -35,6 +35,9 @@
 .af-canvas {
     position: absolute;
     inset: 0;
+    /* The 2D canvas stays in the page while 3D shows, at the size it last had: when the View
+       shrinks meanwhile, it must not stick out over the page and take its taps. */
+    overflow: hidden;
 }
 
 .af-button {
@@ -257,11 +260,11 @@
     stroke-linejoin: round;
 }
 
-/* A light edge under the dashes, so the line reads on any fill. */
+/* A light edge under the dashes, so the line reads on any fill; see-through, so the plan shows. */
 .af-route-casing {
     stroke: var(--af-bg);
     stroke-width: 9;
-    stroke-opacity: 0.85;
+    stroke-opacity: 0.6;
 }
 
 /* Dashes, not a solid stroke, so a route never reads as a Wall; they march toward the end. */
