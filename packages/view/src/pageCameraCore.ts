@@ -3,7 +3,7 @@
 // the View loads on the page's first `flyTo`, `lookAt` or `setProgress`.
 import type { Id } from '@areaform/core';
 import type { Camera } from '@areaform/render-2d';
-import { FOV, type Camera3D, type Vec3 } from '@areaform/render-3d';
+import { FOV, type Camera3D, type Vec3, type ViewPreset } from '@areaform/render-3d';
 
 /**
  * Where the page sends the camera: a Viewpoint's id, on any Level, or a camera as `getCamera`
@@ -32,6 +32,19 @@ export interface LookAtOptions extends FlyToOptions {
      * distance the camera has.
      */
     distance?: number;
+    /**
+     * In 3D, the angle to end up looking from, as **Top view** and **Angled view** do
+     * (`'perspective'` is the Angled view); by default the camera keeps its own. 2D ignores it.
+     */
+    angle?: ViewPreset;
+}
+
+/** How `frame` shows its points. */
+export interface FrameOptions extends FlyToOptions {
+    /** The Level the points are on; by default the one shown. */
+    levelId?: Id;
+    /** In 3D, the angle to look from, as in `lookAt`; by default the camera keeps its own. */
+    angle?: ViewPreset;
 }
 
 /** Half the 3D view's vertical field of view, in radians (`pageCamera.ts` has its own). */

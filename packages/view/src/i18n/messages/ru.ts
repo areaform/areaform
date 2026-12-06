@@ -65,6 +65,7 @@ export const ru: Messages = {
     'innerSpace.where': 'Где вы',
     'wayfinding.cancel': 'Отмена',
     'wayfinding.noRoute': 'Маршрут не найден',
+    'wayfinding.failed': 'Не удалось проложить маршрут. Попробуйте ещё раз.',
     'wayfinding.noStepFreeRoute': 'Маршрут без лестниц не найден',
     'wayfinding.stepFree': 'Без лестниц',
     'wayfinding.enter': 'Войдите в: {{name}}',

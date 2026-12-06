@@ -23,6 +23,12 @@ export interface Theme3D {
     label?: string;
     /** Window glass (ADR-0037) and how much of what is behind it shows through, 0–1 opaque. */
     glass: { color: string; opacity: number };
+    /**
+     * Contact shadows at the foot of Walls, Obstacles and Stops (ADR-0039): `strength`, how much
+     * darker the floor is right at the foot, 0–1 (0.25 when absent); `color`, the shadow's hue,
+     * the floor's when absent.
+     */
+    shadow?: { color?: string; strength?: number };
 }
 
 export const defaultTheme3D: Theme3D = {

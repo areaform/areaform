@@ -1,3 +1,4 @@
+import { newId } from '@areaform/core';
 // Images kept in this browser instead of uploaded (ADR-0016): an Underlay's `src` is then
 // `local:<id>`, and only a browser that kept the file can show it.
 
@@ -39,7 +40,7 @@ export function createDeviceAssets(name = 'areaform-device-assets'): DeviceAsset
 
     return {
         async keep(file) {
-            const src = `${PREFIX}${crypto.randomUUID()}`;
+            const src = `${PREFIX}${newId()}`;
             await run('readwrite', (store) => store.put(file, src));
             urls.set(src, URL.createObjectURL(file));
             return src;

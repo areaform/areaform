@@ -1,3 +1,4 @@
+import { newId } from '@areaform/core';
 import type { Connection, Ring, Vec2, Zone } from '@areaform/core';
 import type { OverlayItem } from '@areaform/render-2d';
 import type { PointerInput } from '../interaction/controller.ts';
@@ -24,7 +25,7 @@ export function zoneTool(
     fields: () => Pick<Zone, 'category' | 'restricted' | 'walkAround'>,
 ): Tool {
     return createShapeTool(ctx, mode, (outer) => {
-        const id = crypto.randomUUID();
+        const id = newId();
         const levelId = ctx.levelId();
         const result = ctx.editor.exec({
             type: 'zone.add',
@@ -37,7 +38,7 @@ export function zoneTool(
 
 export function obstacleTool(ctx: ToolContext, mode: ShapeMode): Tool {
     return createShapeTool(ctx, mode, (outer) => {
-        const id = crypto.randomUUID();
+        const id = newId();
         const levelId = ctx.levelId();
         const result = ctx.editor.exec({
             type: 'obstacle.add',
@@ -65,7 +66,7 @@ export function connectionTool(
             ctx.setMessage('A Connection needs at least two Levels — add a Level first.');
             return;
         }
-        const id = crypto.randomUUID();
+        const id = newId();
         const levelId = ctx.levelId();
         const shape = { outer };
         const result = ctx.editor.exec({

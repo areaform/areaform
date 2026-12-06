@@ -1,5 +1,6 @@
-import { createSpace, type AreaformDocument } from '@areaform/core';
+import { createSpace, type AreaformDocument, type Vec2 } from '@areaform/core';
 import { createCamera } from '@areaform/render-2d';
+import type { Vec3 } from '@areaform/render-3d';
 import { describe, expect, it } from 'vitest';
 import {
     camera2dAt,
@@ -10,6 +11,10 @@ import {
     positionAtDistance,
     zoomAtDistance,
     zoomToShow,
+    camera2dToFrame,
+    camera3dToFrame,
+    orbitOf,
+    positionFrom,
 } from './pageCamera.ts';
 import { camera3dOf2d } from './pageCameraCore.ts';
 
@@ -139,5 +144,53 @@ describe('positionAtDistance', () => {
 
     it('goes straight up from a camera on its target', () => {
         expect(positionAtDistance([1, 0, 1], [1, 0, 1], 5)).toEqual([1, 5, 1]);
+    });
+});
+
+describe('frame', () => {
+    const square: Vec2[] = [
+        [0, 0],
+        [40, 0],
+        [40, 20],
+        [0, 20],
+    ];
+
+    it('in 2D centres the points and fits them with a margin', () => {
+        const { center, zoom } = camera2dToFrame(square, { width: 800, height: 600 });
+        expect(center).toEqual([20, 10]);
+        // Width decides: 800 / 40 = 20 px a metre, 85 % of it.
+        expect(zoom).toBeCloseTo(17);
+    });
+
+    it('in 2D gives a lone point a few metres round it', () => {
+        const { zoom } = camera2dToFrame([[5, 5]], { width: 400, height: 400 });
+        expect(zoom).toBeCloseTo(0.85 * 100);
+    });
+
+    it('in 3D looks from the Angled view when asked, at a point among them', () => {
+        const current = { position: [0, 100, 0] as Vec3, target: [0, 0, 0] as Vec3 };
+        const { position, target } = camera3dToFrame(square, 1.5, current, 'perspective');
+        // render-3d's `frame` moves its target for the corners nearer the camera.
+        expect(target[0]).toBeGreaterThan(0);
+        expect(target[0]).toBeLessThan(40);
+        expect(target[2]).toBeGreaterThan(-20);
+        expect(target[2]).toBeLessThan(0);
+        const orbit = orbitOf(position, target);
+        expect(orbit.polar).toBeCloseTo(Math.PI / 4);
+        expect(orbit.azimuth).toBeCloseTo(Math.PI / 8);
+    });
+
+    it('in 3D keeps the camera’s own angle by default', () => {
+        const current = { position: [30, 30, 0] as Vec3, target: [0, 0, 0] as Vec3 };
+        const { position, target } = camera3dToFrame(square, 1.5, current);
+        const orbit = orbitOf(position, target);
+        expect(orbit.polar).toBeCloseTo(Math.PI / 4);
+        expect(orbit.azimuth).toBeCloseTo(Math.PI / 2);
+    });
+
+    it('puts a camera at a distance from an angle', () => {
+        const position = positionFrom([0, 0, 0], 'perspective', 10);
+        expect(Math.hypot(...position)).toBeCloseTo(10);
+        expect(orbitOf(position, [0, 0, 0]).polar).toBeCloseTo(Math.PI / 4);
     });
 });

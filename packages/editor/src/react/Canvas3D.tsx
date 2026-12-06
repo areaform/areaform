@@ -25,6 +25,7 @@ export interface Canvas3DProps {
     doorHeight?: number | undefined;
     labels?: boolean | undefined;
     cutaway?: boolean | undefined;
+    shadows?: boolean | undefined;
     maxPixelRatio?: number | undefined;
     labelResolver?: LabelResolver | undefined;
     contentLanguage?: string | undefined;
@@ -60,6 +61,7 @@ export function Canvas3D(props: Canvas3DProps) {
             doorHeight,
             labels,
             cutaway,
+            shadows,
             maxPixelRatio,
             labelResolver,
             contentLanguage,
@@ -72,6 +74,7 @@ export function Canvas3D(props: Canvas3DProps) {
             ...(doorHeight !== undefined && { doorHeight }),
             ...(labels !== undefined && { labels }),
             ...(cutaway !== undefined && { cutaway }),
+            ...(shadows !== undefined && { shadows }),
             ...(contentLanguage !== undefined && { contentLanguage }),
             ...(maxPixelRatio !== undefined && { maxPixelRatio }),
             ...(labelResolver && { labelResolver }),

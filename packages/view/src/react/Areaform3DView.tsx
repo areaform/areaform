@@ -57,6 +57,11 @@ export interface Areaform3DViewProps extends LocaleProps {
      */
     cutaway?: boolean;
     /**
+     * A soft shadow on the floor at the foot of Walls, Obstacles and Stops (default on). Read when
+     * the view mounts.
+     */
+    shadows?: boolean;
+    /**
      * The sharpest the canvas is drawn, device pixels per CSS pixel (default 2); lower it for weak
      * devices. Read when the view mounts.
      */
@@ -138,6 +143,7 @@ export function Areaform3DView(props: Areaform3DViewProps) {
             ...(props.doorHeight !== undefined && { doorHeight: props.doorHeight }),
             ...(props.labels !== undefined && { labels3d: props.labels }),
             ...(props.cutaway !== undefined && { cutaway: props.cutaway }),
+            ...(props.shadows !== undefined && { shadows: props.shadows }),
             ...(props.maxPixelRatio !== undefined && { maxPixelRatio: props.maxPixelRatio }),
             ...(props.camera && { camera3d: props.camera }),
             ...(locale !== undefined && { locale }),

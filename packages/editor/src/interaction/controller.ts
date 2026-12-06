@@ -1,3 +1,4 @@
+import { newId } from '@areaform/core';
 import type {
     Command,
     Connection,
@@ -694,7 +695,7 @@ export function createEditorController(
             setState({ pendingDelete: null });
         },
         duplicateLevel(levelId) {
-            const copyId = crypto.randomUUID();
+            const copyId = newId();
             if (!editor.exec({ type: 'level.duplicate', levelId, id: copyId }).ok) return null;
             const offer = { copyId, sourceId: levelId };
             const worth = extendableConnections(editor.getDocument(), offer).length > 0;

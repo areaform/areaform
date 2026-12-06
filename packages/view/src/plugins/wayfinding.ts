@@ -74,6 +74,29 @@ export interface WayfindingOptions {
      * and a Through route does not go into it.
      */
     directionsIn?(doc: AreaformDocument): boolean;
+    /**
+     * Whether the Plugin shows its own place card and route panel over the plan (default true).
+     * False for a page that shows them in its own words, as a Kiosk does (ADR-0038): a tap on a
+     * Zone goes to `onPlace`, what a route says to `onRoute`, and the Plugin draws Here, the pins
+     * and the route, framing a route it draws on each Level as it is shown.
+     */
+    panels?: boolean;
+    /** With `panels: false`, a visitor tapped a Zone on the plan. */
+    onPlace?(zone: { id: string; levelId: string }): void;
+    /** With `panels: false`, what the route says, each time it changes; null when there is none. */
+    onRoute?(route: RouteState | null): void;
+}
+
+/** What a route says, for a page that shows it in its own words (`panels: false`). */
+export interface RouteState {
+    /** `failed` when the route code did not load. */
+    status: 'finding' | 'route' | 'none' | 'failed';
+    /** Where it goes. */
+    title: string;
+    /** `120 m · 2 min`, once there is a route. */
+    walk?: string;
+    /** Each change of Level on the way: said ("Take West stairs up to First floor"), where to. */
+    steps: { text: string; toLevelId: string; up: boolean }[];
 }
 
 /**
@@ -88,6 +111,13 @@ export interface WayfindingPlugin extends ViewPlugin {
      * Zone, or the Plugin is not running yet.
      */
     show(zoneId: string): boolean;
+    /**
+     * The way to the Zone `zoneId` from Here, drawn at once, as **Directions** on its card does.
+     * False without Here, without such a Zone, or before the Plugin runs.
+     */
+    route(zoneId: string): boolean;
+    /** Clears the route and any card, as **Clear route** does. */
+    clear(): void;
 }
 
 /** Where a route goes, and what to call it. */
@@ -100,7 +130,12 @@ interface Target extends PlanPoint {
     through?: string;
 }
 
-type Outcome = { kind: 'route'; route: SpaceRoute } | { kind: 'finding' } | { kind: 'none' };
+/** `failed`: the route code itself did not load, e.g. a page left open across a release. */
+type Outcome =
+    | { kind: 'route'; route: SpaceRoute }
+    | { kind: 'finding' }
+    | { kind: 'none' }
+    | { kind: 'failed' };
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -117,6 +152,10 @@ function routePath(view: View, points: Vec2[]): string {
 /** Dashes and gaps of the route in 3D, metres; and of the dotted way on outside. */
 const DASH_3D: [number, number] = [0.8, 0.5];
 const DOTS_3D: [number, number] = [0.1, 0.5];
+/** Seconds the camera takes to show a route, for a page with its own panel. */
+const ROUTE_SECONDS = 1;
+/** Metres kept round a route framed for such a page, for the pins at its ends. */
+const ROUTE_ROOM = 4;
 /** How high above its point a pin is looked at to tell whether a Wall hides it, metres. */
 const BEHIND_HEIGHT = 0.1;
 
@@ -124,6 +163,9 @@ const BEHIND_HEIGHT = 0.1;
 export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
     /** The running Plugin's `show`, while it runs. */
     let shown: ((zoneId: string) => boolean) | null = null;
+    /** Its `route` and `clear`, while it runs. */
+    let routed: ((zoneId: string) => boolean) | null = null;
+    let cleared: (() => void) | null = null;
     const plugin: ViewPlugin = ({ view, overlay }) => {
         /** Whether the Space shown has Directions (ADR-0034): without, nothing of this Plugin shows. */
         const directions = () => options.directionsIn?.(view.getDocument()) ?? true;
@@ -309,8 +351,10 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             layer.style.display = d || on ? '' : 'none';
         };
 
+        const own = options.panels ?? true;
+
         const drawCard = () => {
-            if (!card) {
+            if (!card || !own) {
                 placeCard.hidden = true;
                 placeCard.replaceChildren();
                 return;
@@ -357,8 +401,43 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             fill([go, ...more]);
         };
 
+        /** What the route says, for a page that says it itself. */
+        let told = '';
+        const tell = () => {
+            if (own || !options.onRoute) return;
+            const state: RouteState | null =
+                target && outcome
+                    ? {
+                          status: outcome.kind,
+                          title: target.title,
+                          ...(outcome.kind === 'route' && {
+                              walk: walkSummary(outcome.route.length, t(), outcome.route.seconds),
+                          }),
+                          steps:
+                              outcome.kind === 'route'
+                                  ? outcome.route.legs.flatMap((leg) =>
+                                        leg.ride
+                                            ? [
+                                                  {
+                                                      text: say(leg.ride),
+                                                      toLevelId: leg.ride.toLevelId,
+                                                      up: leg.ride.up,
+                                                  },
+                                              ]
+                                            : [],
+                                    )
+                                  : [],
+                      }
+                    : null;
+            const key = JSON.stringify(state);
+            if (key === told) return;
+            told = key;
+            options.onRoute(state);
+        };
+
         const drawPanel = () => {
-            if (!asking && !target) {
+            tell();
+            if (!own || (!asking && !target)) {
                 panel.hidden = true;
                 panel.replaceChildren();
                 return;
@@ -397,9 +476,11 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                         : t().t(
                               outcome.kind === 'finding'
                                   ? 'wayfinding.finding'
-                                  : stepFree
-                                    ? 'wayfinding.noStepFreeRoute'
-                                    : 'wayfinding.noRoute',
+                                  : outcome.kind === 'failed'
+                                    ? 'wayfinding.failed'
+                                    : stepFree
+                                      ? 'wayfinding.noStepFreeRoute'
+                                      : 'wayfinding.noRoute',
                           );
                 rows.push(text);
                 // Only a Space with Connections has steps to avoid.
@@ -481,8 +562,30 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
          * the bottom of the plan.
          */
         const frame = () => {
-            const renderer = view.renderer();
             const route = outcome?.kind === 'route' ? outcome.route : null;
+            if (!own) {
+                // The page's panel is beside the plan, not over it: the route's part on the Level
+                // shown, with Here, fills the plan, in 3D as in 2D.
+                if (!route) return;
+                const levelId = view.getLevelId();
+                const points = route.legs.filter((l) => l.levelId === levelId).flatMap(shownPoints);
+                if (here?.levelId === levelId) points.push(here.point);
+                if (points.length === 0) return;
+                // Room round the ends for the pins and their names.
+                const xs = points.map((p) => p[0]);
+                const ys = points.map((p) => p[1]);
+                const [x0, x1] = [Math.min(...xs) - ROUTE_ROOM, Math.max(...xs) + ROUTE_ROOM];
+                const [y0, y1] = [Math.min(...ys) - ROUTE_ROOM, Math.max(...ys) + ROUTE_ROOM];
+                const box: Vec2[] = [
+                    [x0, y0],
+                    [x1, y0],
+                    [x1, y1],
+                    [x0, y1],
+                ];
+                void view.frame(box, { seconds: ROUTE_SECONDS });
+                return;
+            }
+            const renderer = view.renderer();
             if (!renderer || !route || view.getView() !== '2d') return;
             const levelId = view.getLevelId();
             const points = route.legs.filter((l) => onShown(l.levelId)).flatMap(shownPoints);
@@ -581,7 +684,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                     opacity: parseFloat(style.strokeOpacity) || 1,
                 };
             };
-            const edge = { ...strokeOf(casing), opacity: 1 };
+            const edge = strokeOf(casing);
             const lines: FloorLine[] = (route?.legs ?? []).map((leg) => ({
                 levelId: sceneLevel(leg.levelId),
                 points: shownPoints(leg),
@@ -595,7 +698,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                     points: [route.to.point, ...route.outside.way],
                     ...strokeOf(beyond),
                     dash: DOTS_3D,
-                    casing: { ...strokeOf(beyondCasing), opacity: 1 },
+                    casing: strokeOf(beyondCasing),
                 });
             scene.setLines(lines);
         };
@@ -634,11 +737,21 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                 outcome = { kind: 'none' };
                 return draw();
             }
-            const [meshes, w] = await Promise.all([
-                via ? new Map<string, NavMesh>() : meshesFor(from.levelId, to.levelId),
-                library(),
-            ]);
+            // The route code loads on the first route; it can fail, e.g. on a page left open
+            // across a release whose files are gone. Said in the panel, never "Finding" for ever.
+            let loaded;
+            try {
+                loaded = await Promise.all([
+                    via ? new Map<string, NavMesh>() : meshesFor(from.levelId, to.levelId),
+                    library(),
+                ]);
+            } catch {
+                if (destroyed || ask !== asked) return;
+                outcome = { kind: 'failed' };
+                return draw();
+            }
             if (destroyed || ask !== asked) return;
+            const [meshes, w] = loaded;
             const meshOf = (id: string) => {
                 const kept = meshes.get(id) ?? via?.meshes.get(id);
                 if (kept) return kept;
@@ -681,6 +794,10 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
                           .levels.find((l) => l.id === levelId)
                           ?.zones.find((z) => z.id === ref.id)
                     : undefined;
+            if (!own) {
+                if (zone) options.onPlace?.({ id: zone.id, levelId });
+                return;
+            }
             if (asking) {
                 if (zone) return setHere({ levelId, point: zonePoint(zone) });
                 // Here is where the visitor stands: inside the building.
@@ -843,9 +960,32 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
         );
         begin();
         shown = (zoneId) => !destroyed && show(zoneId);
+        routed = (zoneId) => {
+            if (destroyed || !here || !directions()) return false;
+            const opened = parseTo(zoneId, view.getDocument());
+            if (!opened) return false;
+            const { levelId, zone } = opened;
+            forget();
+            target = {
+                levelId,
+                point: zonePoint(zone),
+                title:
+                    titleOf({ kind: 'zone', id: zone.id, levelId }) ?? t().t('wayfinding.thisSpot'),
+            };
+            void findRoute();
+            return true;
+        };
+        cleared = () => {
+            if (destroyed) return;
+            forget();
+            asked += 1;
+            draw();
+        };
         return () => {
             destroyed = true;
             shown = null;
+            routed = null;
+            cleared = null;
             view.holdMotion('wayfinding', false);
             for (const off of offs) off();
             view.renderer3d()?.setLines([]);
@@ -859,5 +999,9 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             panel.remove();
         };
     };
-    return Object.assign(plugin, { show: (zoneId: string) => shown?.(zoneId) ?? false });
+    return Object.assign(plugin, {
+        show: (zoneId: string) => shown?.(zoneId) ?? false,
+        route: (zoneId: string) => routed?.(zoneId) ?? false,
+        clear: () => cleared?.(),
+    });
 }
