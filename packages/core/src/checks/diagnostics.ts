@@ -12,6 +12,11 @@ import {
 import type { AreaformDocument, Level, Shape, Vec2 } from '../model.ts';
 import { exclusiveCategories, presetFor, type Preset } from '../presets.ts';
 import { holesOverlap } from '../geometry/queries.ts';
+import {
+    MAX_OBJECTS_PER_LEVEL,
+    objectRing,
+    UNKNOWN_OBJECT_FOOTPRINT,
+} from '../geometry/objects.ts';
 
 /** A non-blocking problem; the Document stays valid and can always be saved. */
 export type Diagnostic =
@@ -25,14 +30,36 @@ export type Diagnostic =
     /** A Stop that does not overlap the Stop of the same Connection on the Level below. */
     | { code: 'stop-misaligned'; ref: ElementRef; other: ElementRef }
     /** A Zone whose id holds `/`, which joins the Zones of a link inside (`?inside=`, ADR-0034). */
-    | { code: 'zone-id-slash'; ref: ElementRef };
+    | { code: 'zone-id-slash'; ref: ElementRef }
+    /** An Object not wholly on the floor: past the Outline or over one of its holes (ADR-0040). */
+    | { code: 'object-off-floor'; ref: ElementRef }
+    /** An Object overlapping a Wall, a Stop or another Object; one that `tucks` may stand over another. */
+    | { code: 'object-overlap'; ref: ElementRef; other: ElementRef }
+    /** An Object in a Restricted Zone, where nothing may be placed. */
+    | { code: 'object-in-restricted'; ref: ElementRef; other: ElementRef }
+    /** More Objects on a Level than `MAX_OBJECTS_PER_LEVEL`: likely a mistake, and heavy. */
+    | { code: 'too-many-objects'; ref: ElementRef; count: number };
 
 export interface DiagnoseOptions {
     /** The Presets to look the Space Kind up in; the built-in `defaultPresets` when absent. */
     presets?: Record<string, Preset>;
+    /**
+     * An Object Type's footprint and whether it `tucks`, from the catalogue (`objectType` in
+     * `@areaform/objects`); unknown Types, or all without it, are `UNKNOWN_OBJECT_FOOTPRINT` boxes.
+     */
+    objectTypes?: (type: string) => ObjectTypeInfo | undefined;
 }
 
-export function diagnose(doc: AreaformDocument, { presets }: DiagnoseOptions = {}): Diagnostic[] {
+/** What the Problems need to know of an Object Type. */
+export interface ObjectTypeInfo {
+    footprint: [number, number];
+    tucks?: boolean;
+}
+
+export function diagnose(
+    doc: AreaformDocument,
+    { presets, objectTypes }: DiagnoseOptions = {},
+): Diagnostic[] {
     const exclusive = new Set(exclusiveCategories(presetFor(doc.kind, presets)));
     const diagnostics = doc.levels.flatMap((level) => [
         ...outsideOutline(level),
@@ -42,8 +69,96 @@ export function diagnose(doc: AreaformDocument, { presets }: DiagnoseOptions = {
         ...holesOutsideOuter(level),
         ...holesOverlapping(level),
         ...zoneIdsWithSlash(level),
+        ...objectProblems(doc, level, objectTypes),
     ]);
     return [...diagnostics, ...stopsMisaligned(doc)];
+}
+
+/** Objects closer than this to touching are not an overlap: a run of shelves, a desk at a Wall. */
+const OBJECT_SLACK = 0.01;
+
+function objectProblems(
+    doc: AreaformDocument,
+    level: Level,
+    objectTypes: DiagnoseOptions['objectTypes'],
+): Diagnostic[] {
+    const objects = level.objects ?? [];
+    if (objects.length === 0) return [];
+    const levelId = level.id;
+    const ref = (id: string): ElementRef => ({ kind: 'object', id, levelId });
+    const info = (type: string) => objectTypes?.(type) ?? { footprint: UNKNOWN_OBJECT_FOOTPRINT };
+    const rings = objects.map((o) => objectRing(o, info(o.type).footprint, OBJECT_SLACK));
+    const diagnostics: Diagnostic[] = [];
+
+    if (objects.length > MAX_OBJECTS_PER_LEVEL)
+        diagnostics.push({
+            code: 'too-many-objects',
+            ref: { kind: 'level', id: levelId },
+            count: objects.length,
+        });
+
+    const nodes = new Map(level.wallNodes.map((n) => [n.id, n.position]));
+    const walls = level.walls.flatMap((wall) => {
+        const a = nodes.get(wall.a);
+        const b = nodes.get(wall.b);
+        return a && b ? [{ id: wall.id, ring: segmentRing(a, b, wall.thickness) }] : [];
+    });
+    const stops = doc.connections.flatMap((c) =>
+        c.stops
+            .filter((s) => s.levelId === levelId)
+            .map((s) => ({ id: c.id, ring: s.shape.outer })),
+    );
+    const restricted = level.zones.filter((zone) => zone.restricted);
+
+    objects.forEach((object, i) => {
+        const ring = rings[i]!;
+        if (!ringWithinShape(ring, level.outline))
+            diagnostics.push({ code: 'object-off-floor', ref: ref(object.id) });
+        for (const wall of walls)
+            if (ringsOverlap(ring, wall.ring))
+                diagnostics.push({
+                    code: 'object-overlap',
+                    ref: ref(object.id),
+                    other: { kind: 'wall', id: wall.id, levelId },
+                });
+        for (const stop of stops)
+            if (ringsOverlap(ring, stop.ring))
+                diagnostics.push({
+                    code: 'object-overlap',
+                    ref: ref(object.id),
+                    other: { kind: 'stop', id: stop.id, levelId },
+                });
+        const zone = restricted.findLast(
+            (z) => locateInShape(object.position, z.shape) !== 'outside',
+        );
+        if (zone)
+            diagnostics.push({
+                code: 'object-in-restricted',
+                ref: ref(object.id),
+                other: { kind: 'zone', id: zone.id, levelId },
+            });
+    });
+
+    for (const [i, j] of overlappingBoxPairs(rings.map(boundingBox))) {
+        const [a, b] = [objects[i]!, objects[j]!];
+        if (info(a.type).tucks || info(b.type).tucks) continue;
+        if (ringsOverlap(rings[i]!, rings[j]!))
+            diagnostics.push({ code: 'object-overlap', ref: ref(a.id), other: ref(b.id) });
+    }
+    return diagnostics;
+}
+
+/** A Wall's body on the plan: its centre line widened by its thickness. */
+function segmentRing(a: Vec2, b: Vec2, thickness: number): Vec2[] {
+    const length = distance(a, b) || 1;
+    const nx = (-(b[1] - a[1]) / length) * (thickness / 2);
+    const ny = ((b[0] - a[0]) / length) * (thickness / 2);
+    return [
+        [a[0] + nx, a[1] + ny],
+        [a[0] - nx, a[1] - ny],
+        [b[0] - nx, b[1] - ny],
+        [b[0] + nx, b[1] + ny],
+    ];
 }
 
 function zoneIdsWithSlash(level: Level): Diagnostic[] {

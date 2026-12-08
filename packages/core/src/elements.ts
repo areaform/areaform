@@ -7,6 +7,8 @@ export type LevelElementKind =
     | 'zone'
     | 'obstacle'
     | 'underlay'
+    /** An Object on the floor (ADR-0040). */
+    | 'object'
     /** A Connection's Stop on one Level; `id` is the Connection's id. */
     | 'stop';
 
@@ -23,6 +25,7 @@ const LISTS = [
     ['zone', 'zones'],
     ['obstacle', 'obstacles'],
     ['underlay', 'underlays'],
+    ['object', 'objects'],
 ] as const;
 
 /**
@@ -41,8 +44,8 @@ export function removedRefs(before: AreaformDocument, after: AreaformDocument): 
         if (!next) removed.push({ kind: 'level', id: levelId });
         for (const [kind, list] of LISTS) {
             if (next?.[list] === level[list]) continue;
-            const remaining = new Set<Id>(next?.[list].map((element) => element.id));
-            for (const { id } of level[list]) {
+            const remaining = new Set<Id>((next?.[list] ?? []).map((element) => element.id));
+            for (const { id } of level[list] ?? []) {
                 if (!remaining.has(id)) removed.push({ kind, id, levelId });
             }
         }

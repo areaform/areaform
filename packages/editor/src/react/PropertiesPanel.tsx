@@ -10,7 +10,15 @@ import type {
     Zone,
     ZoneChanges,
 } from '@areaform/core';
-import { presetFor, WINDOW_SILL, WINDOW_TOP, type Preset } from '@areaform/core';
+import {
+    objectsTakeZoneColour,
+    presetFor,
+    WINDOW_SILL,
+    WINDOW_TOP,
+    type PlacedObject,
+    type Preset,
+} from '@areaform/core';
+import { footprintOf, objectType } from '@areaform/objects';
 import { defaultTheme, themeWithCategories } from '@areaform/render-2d';
 import { useEffect, useId, useRef } from 'react';
 import { categoryFlags, categoryFromText, withOwnCategories } from '../document/categories.ts';
@@ -25,14 +33,15 @@ import {
     shapeArea,
     type ShapedRef,
 } from '../interaction/shapeEdit.ts';
-import { formatArea } from '../interaction/units.ts';
+import { formatArea, formatDecimal, formatSize, parseDecimal } from '../interaction/units.ts';
 import { CategoryList } from './CategoryList.tsx';
 import { TranslatableField, translatableCaption } from './LanguagesPanel.tsx';
 import { CommitInput } from './CommitInput.tsx';
 import { HereValue, type HereLink } from './HereValue.tsx';
 import type { InnerSpaceSource } from '../document/innerSpaces.ts';
 import { InsidePanel } from './InsidePanel.tsx';
-import { useI18n } from './i18n.ts';
+import { Picture } from './CataloguePanel.tsx';
+import { objectTypeName, useI18n } from './i18n.ts';
 import { LengthCaption, LengthInput, useUnits } from './LengthInput.tsx';
 import { UnderlayCard } from './LevelPanel.tsx';
 import { startsAccessible } from '../document/connectionDefaults.ts';
@@ -186,6 +195,12 @@ export function PropertiesPanel({
                 />
             </dl>
         );
+    }
+    if (ref.kind === 'object') {
+        const object = level.objects?.find((o) => o.id === ref.id);
+        return object ? (
+            <ObjectProperties editor={editor} levelId={levelId} object={object} />
+        ) : null;
     }
     if (ref.kind === 'stop' || ref.kind === 'connection') {
         const connection = doc.connections.find((c) => c.id === ref.id);
@@ -407,6 +422,9 @@ function FlagRow({
     );
 }
 
+/** What Objects' accent parts are without a brand colour: `defaultTheme3D.objects.accent`. */
+const NEUTRAL_OBJECT_COLOUR = '#c9c7c0';
+
 function ZoneProperties({
     editor,
     preset,
@@ -433,6 +451,17 @@ function ZoneProperties({
     const update = (changes: ZoneChanges) =>
         editor.exec({ type: 'zone.update', levelId, zoneId: zone.id, changes });
     const suggestions = useId();
+    const fill =
+        zone.style?.fill ??
+        (zone.restricted ? defaultTheme.restricted.fill : undefined) ??
+        (zone.category !== undefined
+            ? themeWithCategories(defaultTheme, doc).categories[zone.category]?.fill
+            : undefined) ??
+        defaultTheme.zone.fill;
+    /** The colour its Objects take without one of its own (ADR-0040): shown until one is set. */
+    const usualObjectColour = objectsTakeZoneColour(doc.kind)
+        ? fill
+        : (doc.accent ?? NEUTRAL_OBJECT_COLOUR);
     const i18n = useI18n();
     return (
         <dl className="af-props">
@@ -505,16 +534,27 @@ function ZoneProperties({
             <dd>
                 <input
                     type="color"
-                    value={
-                        zone.style?.fill ??
-                        (zone.restricted ? defaultTheme.restricted.fill : undefined) ??
-                        (zone.category !== undefined
-                            ? themeWithCategories(defaultTheme, doc).categories[zone.category]?.fill
-                            : undefined) ??
-                        defaultTheme.zone.fill
-                    }
+                    value={fill}
                     onChange={(e) => update({ style: { ...zone.style, fill: e.target.value } })}
                 />
+            </dd>
+            <dt>{i18n.t('props.objectColour')}</dt>
+            <dd className="af-colour">
+                <input
+                    type="color"
+                    aria-label={i18n.t('props.objectColour')}
+                    value={zone.objectColor ?? usualObjectColour}
+                    onChange={(e) => update({ objectColor: e.target.value })}
+                />
+                {zone.objectColor !== undefined && (
+                    <button
+                        className="af-button"
+                        title={i18n.t('props.objectColourReset')}
+                        onClick={() => update({ objectColor: undefined })}
+                    >
+                        {i18n.t('props.reset')}
+                    </button>
+                )}
             </dd>
             <dt>{i18n.t('props.text')}</dt>
             <dd className="af-colour">
@@ -575,6 +615,73 @@ function ShapeSize({ shape, onReshape }: { shape: Shape; onReshape: (shape: Shap
             )}
             <dt>{i18n.t('props.area')}</dt>
             <dd>{formatArea(shapeArea(shape), units, i18n)}</dd>
+        </>
+    );
+}
+
+/**
+ * An Object (ADR-0040): its Type's name in the interface language, its size, and its
+ * rotation in degrees, with quarter turns about its centre (R and Shift+R do the same).
+ */
+function ObjectProperties({
+    editor,
+    levelId,
+    object,
+}: {
+    editor: Editor;
+    levelId: string;
+    object: PlacedObject;
+}) {
+    const i18n = useI18n();
+    const units = useUnits();
+    const type = objectType(object.type);
+    const name = type && objectTypeName(type, i18n);
+    const [width, depth] = footprintOf(object.type);
+    const turnTo = (rotation: number) =>
+        editor.exec({ type: 'object.update', levelId, objectId: object.id, changes: { rotation } });
+    return (
+        <>
+            {type && (
+                <div className="af-props-picture">
+                    <Picture type={type} />
+                </div>
+            )}
+            <dl className="af-props">
+                <dt>{i18n.t('props.object')}</dt>
+                <dd>{name ?? i18n.t('props.objectUnknown', { type: object.type })}</dd>
+                <dt>{i18n.t('props.size')}</dt>
+                <dd>{formatSize(width, depth, units, i18n)}</dd>
+                <dt>{i18n.t('props.rotation')}</dt>
+                <dd>
+                    <CommitInput
+                        inputMode="decimal"
+                        aria-label={i18n.t('props.rotationField')}
+                        value={formatDecimal(object.rotation, i18n)}
+                        resetOnCommit
+                        onCommit={(text) => {
+                            const degrees = parseDecimal(text);
+                            if (degrees !== undefined) turnTo(degrees);
+                        }}
+                    />
+                </dd>
+                <dt />
+                <dd className="af-buttons">
+                    <button
+                        type="button"
+                        className="af-button"
+                        onClick={() => turnTo(object.rotation + 90)}
+                    >
+                        {i18n.t('props.turnLeft')}
+                    </button>
+                    <button
+                        type="button"
+                        className="af-button"
+                        onClick={() => turnTo(object.rotation - 90)}
+                    >
+                        {i18n.t('props.turnRight')}
+                    </button>
+                </dd>
+            </dl>
         </>
     );
 }

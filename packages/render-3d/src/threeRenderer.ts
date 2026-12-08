@@ -6,6 +6,7 @@ import {
     contentLabelResolver,
     cooperativeTouch,
     defaultTheme,
+    drawnZoneColor,
     themeWithCategories,
     wheelGoesToPage,
     type Gestures,
@@ -19,10 +20,14 @@ import {
     DirectionalLight,
     Group,
     HemisphereLight,
+    InstancedMesh,
+    Matrix4,
     Mesh,
     MeshBasicMaterial,
     MeshLambertMaterial,
+    NotEqualStencilFunc,
     PerspectiveCamera,
+    Quaternion,
     Raycaster,
     Scene,
     SrcColorFactor,
@@ -36,15 +41,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { CUT_SOFTNESS, cutawayOf, KERB_HEIGHT, wallCut } from './cutaway.ts';
+import { CUT_SOFTNESS, cutawayOf, KERB_HEIGHT, readability, wallCut } from './cutaway.ts';
+import { createObjectModels } from './objectModels.ts';
+import { objectInstances } from './objects.ts';
 import { buildLevelLabels, buildStopIcons } from './floorLabels.ts';
-import { createLabelLayer } from './labelLayer.ts';
+import { createLabelLayer, LABEL_STENCIL } from './labelLayer.ts';
 import { buildLevelMeshes, type LevelMeshes, type MeshData, type Rgb } from './meshes.ts';
 import type { FloorLine, Renderer3D, Renderer3DEvents, Renderer3DOptions } from './renderer.ts';
 import { createPicker, type WallCut } from './picking.ts';
 import { createLevelSync } from './sync.ts';
-import { buildZoneLayer, type OutlineData } from './zones.ts';
-import { defaultTheme3D } from './theme3d.ts';
+import { buildZoneLayer, zoneLooks, type OutlineData } from './zones.ts';
+import { withTheme3D } from './theme3d.ts';
 import {
     cameraOfPose,
     DEFAULT_FLIGHT,
@@ -83,11 +90,13 @@ const NO_TOUCH = -1 as TOUCH;
 export async function createThreeRenderer(options: Renderer3DOptions): Promise<Renderer3D> {
     const { container } = options;
     const theme = options.theme ?? defaultTheme;
-    const theme3d = { ...defaultTheme3D, ...options.theme3d };
+    const theme3d = withTheme3D(options.theme3d);
     const doorHeight = options.doorHeight ?? DOOR_HEIGHT;
     const showLabels = options.labels ?? true;
     const cutaway = options.cutaway ?? true;
     const shadows = options.shadows ?? true;
+    const plinths = options.plinths ?? true;
+    const showObjects = options.objects ?? true;
     let labelResolver = options.labelResolver;
     let contentLanguage = options.contentLanguage;
     /** The Content Languages the shown labels were built with, to rebuild them when they change. */
@@ -98,7 +107,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     let gestures: Gestures = options.gestures ?? 'greedy';
     let inset = options.inset ?? 0;
 
-    const renderer = new WebGLRenderer({ antialias: true });
+    // A stencil, so furniture keeps off the names drawn before it (ADR-0010 update).
+    const renderer = new WebGLRenderer({ antialias: true, stencil: true });
     const pixelRatio = Math.min(
         globalThis.devicePixelRatio ?? 1,
         options.maxPixelRatio ?? MAX_PIXEL_RATIO,
@@ -246,6 +256,78 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             .replace('#include <color_vertex>', CUT_FADE);
     };
 
+    // Objects (ADR-0040): one instanced mesh per Type, its vertex colours its slots' colours and
+    // its accent parts in each instance's colour; all grow up from the floor as names become
+    // readable, by the same rule that takes Walls down (cutaway.ts).
+    const objectGrow = { value: 0 };
+    // Drawn after the names (with the see-through pass, though solid) and kept off them by the
+    // stencil, so furniture never hides a name (ADR-0010 update).
+    const objectMaterial = new MeshLambertMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: true,
+        stencilWrite: true,
+        stencilRef: LABEL_STENCIL,
+        stencilFunc: NotEqualStencilFunc,
+        stencilWriteMask: 0,
+    });
+    objectMaterial.onBeforeCompile = (shader) => {
+        shader.uniforms['objectGrow'] = objectGrow;
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', OBJECT_DECLARATIONS)
+            .replace('#include <begin_vertex>', OBJECT_VERTEX)
+            .replace('#include <color_vertex>', OBJECT_COLOR);
+    };
+    const objectGroup = new Group();
+    scene.add(objectGroup);
+    const clearObjects = () => {
+        for (const child of objectGroup.children) (child as InstancedMesh).dispose();
+        objectGroup.clear();
+    };
+    const objectModels = createObjectModels(
+        theme3d,
+        (typeId) => {
+            const level = currentLevel();
+            if (level?.objects?.some((o) => o.type === typeId)) drawObjects();
+        },
+        options.objectModels,
+    );
+    const drawObjects = () => {
+        clearObjects();
+        const level = currentLevel();
+        if (!showObjects || !level?.objects?.length) return;
+        const byType = objectInstances(level, {
+            kind: doc!.kind,
+            theme: themeWithCategories(theme, doc!),
+            ...(styleResolver && { styleResolver }),
+            highlight: highlighted,
+            focus: focused,
+            theme3d,
+            color: parse,
+            plinths,
+        });
+        const matrix = new Matrix4();
+        const turn = new Quaternion();
+        const up = new Vector3(0, 1, 0);
+        const one = new Vector3(1, 1, 1);
+        const accent = new Color();
+        for (const [typeId, instances] of byType) {
+            const geometry = objectModels.get(typeId);
+            if (!geometry) continue;
+            const mesh = new InstancedMesh(geometry, objectMaterial, instances.length);
+            mesh.renderOrder = OBJECT_ORDER;
+            instances.forEach((instance, i) => {
+                turn.setFromAxisAngle(up, instance.angle);
+                matrix.compose(new Vector3(...instance.position), turn, one);
+                mesh.setMatrixAt(i, matrix);
+                mesh.setColorAt(i, accent.setRGB(...instance.accent));
+            });
+            mesh.computeBoundingSphere();
+            objectGroup.add(mesh);
+        }
+        dirty = true;
+    };
+
     const parse = (css: string): Rgb => {
         const c = new Color(css);
         return [c.r, c.g, c.b];
@@ -254,7 +336,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         maxTextureSize: renderer.capabilities.maxTextureSize,
         minLabelPx: theme.minLabelPx,
         color: parse,
+        haloPx: theme3d.labelHalo?.width ?? theme.labelHalo.width,
     });
+    /** The names shown now, for `restyle` to colour their halos. */
+    let shownLabels: Group | null = null;
     const sync = createLevelSync(
         (doc, level) => {
             const meshes = buildLevelMeshes(doc, level, {
@@ -263,6 +348,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                 doorHeight,
                 color: parse,
                 shadows,
+                plinths,
             });
             const group = new Group();
             group.add(new Mesh(geometryOf(meshes.opaque), opaqueMaterial));
@@ -297,6 +383,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                     ? buildLevelLabels(level, {
                           theme: themeWithCategories(theme, doc),
                           theme3d,
+                          plinths,
                           ...(resolver && { labelResolver: resolver }),
                       })
                     : []),
@@ -329,7 +416,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
     const restyle = () => {
         clearZones();
-        const level = doc?.levels.find((l) => l.id === levelId);
+        // Objects take their Zone's look; they are drawn after the frame that shows the plan.
+        objectsPending = true;
+        dirty = true;
+        const level = currentLevel();
         if (!level) return;
         const layer = buildZoneLayer(level, {
             theme: themeWithCategories(theme, doc!),
@@ -337,7 +427,25 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             ...(styleResolver && { styleResolver }),
             highlight: highlighted,
             focus: focused,
+            plinths,
         });
+        if (shownLabels) {
+            // Each name's halo in its Zone's colour as drawn on the floor now.
+            const floor = theme3d.floor ?? theme.outline.fill ?? '#ffffff';
+            const fixed = theme3d.labelHalo?.color ?? theme.labelHalo.color;
+            const lookOf = zoneLooks(level, {
+                theme: themeWithCategories(theme, doc!),
+                ...(styleResolver && { styleResolver }),
+                highlight: highlighted,
+                focus: focused,
+            });
+            const byId = new Map(level.zones.map((z) => [z.id, z]));
+            labelLayer.setHalos(shownLabels, (id) => {
+                const zone = byId.get(id);
+                if (!zone) return undefined;
+                return parse(fixed ?? drawnZoneColor(lookOf(zone).style, floor));
+            });
+        }
         zones = new Group();
         zones.add(new Mesh(geometryOf(layer.opaque), zoneMaterial));
         const glass = new Mesh(geometryOf(layer.transparent), transparentMaterial);
@@ -384,6 +492,9 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     /** The visitor has moved the camera: a new inset keeps their view rather than framing again. */
     let moved = false;
     let dirty = true;
+    /** Objects to draw again once this frame is on screen (`restyle`). */
+    let objectsPending = false;
+    const currentLevel = () => doc?.levels.find((l) => l.id === levelId);
     const listeners = new Map<keyof Renderer3DEvents, Set<(e: never) => void>>();
     const emit = <E extends keyof Renderer3DEvents>(event: E, payload: Renderer3DEvents[E]) => {
         for (const handler of listeners.get(event) ?? [])
@@ -395,6 +506,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         const { built, rebuilt } = sync.show(doc, levelId);
         if (!rebuilt) return;
         bounds = built?.bounds ?? null;
+        shownLabels = built?.labels ?? null;
         picker = built?.picker ?? null;
         if (built) scene.add(built.group);
         restyle();
@@ -475,6 +587,12 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         cut.cutTarget.value.set(controls.target.x, controls.target.z);
         cut.cutDirection.value.set(...direction);
         cut.cutAmount.value = amount;
+    };
+
+    /** Objects grow up from the floor as names become readable: from afar the building, up close the room. */
+    const followObjects = () => {
+        objectGrow.value = readability(textScaleNow());
+        objectGroup.visible = objectGrow.value > 0.01;
     };
 
     const resize = () => {
@@ -672,8 +790,13 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         dirty = false;
         followLabels();
         followCutaway();
+        followObjects();
         followDepth();
         renderer.render(scene, camera);
+        if (objectsPending) {
+            objectsPending = false;
+            drawObjects();
+        }
     });
 
     return {
@@ -852,6 +975,9 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             controls.dispose();
             sync.clear();
             clearZones();
+            clearObjects();
+            objectModels.dispose();
+            objectMaterial.dispose();
             lines = [];
             drawLines();
             opaqueMaterial.dispose();
@@ -869,6 +995,25 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         },
     };
 }
+
+const OBJECT_DECLARATIONS = /* glsl */ `
+    #include <common>
+    attribute float objectAccent;
+    uniform float objectGrow;
+`;
+// Up from the floor: the model's own heights, before its instance places and turns it.
+const OBJECT_VERTEX = /* glsl */ `
+    vec3 transformed = vec3(position);
+    transformed.y *= objectGrow;
+`;
+// The slots' colours, with the instance's accent only on the accent parts.
+const OBJECT_COLOR = /* glsl */ `
+    vColor = vec4(1.0);
+    vColor.rgb *= color.rgb;
+    #ifdef USE_INSTANCING_COLOR
+        vColor.rgb *= mix(vec3(1.0), instanceColor.xyz, objectAccent);
+    #endif
+`;
 
 const CUT_DECLARATIONS = /* glsl */ `
     #include <common>
@@ -923,8 +1068,10 @@ function multiplyBlending() {
     };
 }
 const SHADOW_ORDER = 1.2;
-/** Window glass, after the shadows it is seen over. */
-const PANE_ORDER = 1.3;
+/** Window glass, after the shadows and the furniture seen through it. */
+const PANE_ORDER = 3.5;
+/** Furniture after the names (renderOrder 2), kept off them by the stencil. */
+const OBJECT_ORDER = 3;
 
 function geometryOf(data: MeshData): BufferGeometry {
     const geometry = new BufferGeometry();
@@ -970,8 +1117,11 @@ function onFloor(steps: number) {
 
 /** How high over the floor lines on it are drawn, metres: just clear of the Zones on it. */
 const LINE_HEIGHT = 0.05;
-/** Lines on the floor draw after Zones and their outlines, before names. */
-const LINE_ORDER = 1.7;
+/**
+ * Lines on the floor (a route) draw after Zones and the names, so a name's halo never wipes out a
+ * route, as in 2D where routes go over names; before furniture, which stands on them.
+ */
+const LINE_ORDER = 2.5;
 
 /**
  * One of a floor line's strokes (`stroke` is the line itself or its casing): `width` CSS pixels at

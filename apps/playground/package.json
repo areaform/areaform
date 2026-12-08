@@ -14,6 +14,7 @@
     "dependencies": {
         "@areaform/core": "workspace:*",
         "@areaform/editor": "workspace:*",
+        "@areaform/objects": "workspace:*",
         "@areaform/render-2d": "workspace:*",
         "@areaform/view": "workspace:*",
         "react": "^19.3.1",

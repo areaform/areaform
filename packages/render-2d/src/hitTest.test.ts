@@ -189,3 +189,42 @@ describe('hitTest', () => {
         });
     });
 });
+
+describe('hitTest Objects', () => {
+    it('picks an Object over its Zone only when asked, as the Editor does', () => {
+        const { doc, G } = expo();
+        const editor = createEditor(doc);
+        editor.exec({
+            type: 'object.add',
+            levelId: G,
+            object: { id: 'desk', type: 'desk-1.6m', position: [2.5, 2.5], rotation: 0 },
+        });
+        const furnished = editor.getDocument();
+
+        expect(hitTest(furnished, G, [2.5, 2.5], 0.1)).toEqual({
+            kind: 'zone',
+            id: 'BOOTH',
+            levelId: G,
+        });
+        expect(hitTest(furnished, G, [2.5, 2.5], 0.1, { objects: true })).toEqual({
+            kind: 'object',
+            id: 'desk',
+            levelId: G,
+        });
+    });
+
+    it('picks a turned Object by its own shape, not the box round it', () => {
+        const { doc, G } = expo();
+        const editor = createEditor(doc);
+        // A 1.6 × 0.8 m desk turned 45° at (20, 20): its box reaches (20.8, 20.8), the desk not.
+        editor.exec({
+            type: 'object.add',
+            levelId: G,
+            object: { id: 'desk', type: 'desk-1.6m', position: [20, 20], rotation: 45 },
+        });
+        const at = (point: [number, number]) =>
+            hitTest(editor.getDocument(), G, point, 0.01, { objects: true })?.kind;
+        expect(at([20.5, 20.5])).toBe('object');
+        expect(at([20.5, 19.5])).not.toBe('object');
+    });
+});

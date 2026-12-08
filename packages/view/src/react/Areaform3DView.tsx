@@ -8,7 +8,7 @@ import type {
     StyleResolver,
     Theme,
 } from '@areaform/render-2d';
-import type { Camera3D, Renderer3D, Theme3D } from '@areaform/render-3d';
+import type { Camera3D, Renderer3D, Theme3DOptions } from '@areaform/render-3d';
 import { useEffect, type Ref } from 'react';
 import type { Motion } from '../motion.ts';
 import type { PluginSource } from '../plugins.ts';
@@ -23,7 +23,7 @@ export interface Areaform3DViewProps extends LocaleProps {
     /** The 2D Theme, for the colours of Zones, Obstacles and Openings. */
     theme?: Theme;
     /** What only the 3D view has a look for: background, floor, Walls, Stops, label colour. */
-    theme3d?: Partial<Theme3D>;
+    theme3d?: Theme3DOptions;
     /** Height of the top of doors and passages, metres (default 2.1). */
     doorHeight?: number;
     /**
@@ -61,6 +61,15 @@ export interface Areaform3DViewProps extends LocaleProps {
      * the view mounts.
      */
     shadows?: boolean;
+    /**
+     * Walk-around Zones (booths, shops, stalls) on low plinths (default on). Read when the view
+     * mounts.
+     */
+    plinths?: boolean;
+    /** Furniture and pot plants (a Level's `objects`) (default on). Read when the view mounts. */
+    objects?: boolean;
+    /** Where Object models are, when not the `@areaform/objects` package's own. Read when the view mounts. */
+    objectModels?: string | URL;
     /**
      * The sharpest the canvas is drawn, device pixels per CSS pixel (default 2); lower it for weak
      * devices. Read when the view mounts.
@@ -144,6 +153,9 @@ export function Areaform3DView(props: Areaform3DViewProps) {
             ...(props.labels !== undefined && { labels3d: props.labels }),
             ...(props.cutaway !== undefined && { cutaway: props.cutaway }),
             ...(props.shadows !== undefined && { shadows: props.shadows }),
+            ...(props.plinths !== undefined && { plinths: props.plinths }),
+            ...(props.objects !== undefined && { objects: props.objects }),
+            ...(props.objectModels !== undefined && { objectModels: props.objectModels }),
             ...(props.maxPixelRatio !== undefined && { maxPixelRatio: props.maxPixelRatio }),
             ...(props.camera && { camera3d: props.camera }),
             ...(locale !== undefined && { locale }),

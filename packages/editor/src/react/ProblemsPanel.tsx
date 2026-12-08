@@ -5,6 +5,7 @@ import {
     type Level,
     type Preset,
 } from '@areaform/core';
+import { objectType } from '@areaform/objects';
 import type { UnreachableZone } from '@areaform/wayfinding';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -48,7 +49,11 @@ export function useProblems(
     useEffect(() => {
         if (!enabled) return;
         const timer = setTimeout(
-            () => setDiagnostics(diagnose(doc, presets ? { presets } : {})),
+            // The catalogue's footprints, so a chair pushed under a desk is no overlap (ADR-0040).
+            () =>
+                setDiagnostics(
+                    diagnose(doc, { ...(presets && { presets }), objectTypes: objectType }),
+                ),
             DIAGNOSE_DELAY_MS,
         );
         return () => clearTimeout(timer);

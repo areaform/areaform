@@ -6,7 +6,19 @@ body:
       id: package
       attributes:
           label: Package
-          options: [core, render-2d, render-3d, view, wayfinding, editor, mcp, playground, not sure]
+          options:
+              [
+                  core,
+                  render-2d,
+                  render-3d,
+                  view,
+                  wayfinding,
+                  objects,
+                  editor,
+                  mcp,
+                  playground,
+                  not sure,
+              ]
       validations:
           required: true
     - type: input

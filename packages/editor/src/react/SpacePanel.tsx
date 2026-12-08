@@ -1,12 +1,17 @@
 // The sidebar's **This Space** section: the Space's name, in the language being filled in as a
-// Zone's label is, its Space Kind (ADR-0034) and its own Zone Categories (ADR-0018). The name is the owner's: an editor invited to
+// Zone's label is, its Space Kind (ADR-0034), its brand colour (ADR-0033) and its own Zone
+// Categories (ADR-0018). The name is the owner's: an editor invited to
 // this Space alone sees it and cannot change it, as the server keeps it (ADR-0031).
 import { presetFor, type AreaformDocument, type Editor, type Preset } from '@areaform/core';
 import type { ReactNode } from 'react';
 import { CategoriesPart } from './CategoriesPart.tsx';
 import { KindPicker } from './KindPicker.tsx';
 import { TranslatableField, translatableCaption } from './LanguagesPanel.tsx';
+import { contrastRatio, READABLE_CONTRAST } from '../interaction/contrast.ts';
 import { useI18n } from './i18n.ts';
+
+/** Areaform's own accent, shown while the plan has no brand colour. */
+const DEFAULT_ACCENT = '#2f6fdb';
 
 export function SpacePanel({
     editor,
@@ -66,6 +71,46 @@ export function SpacePanel({
                             editor.exec({ type: 'space.update', changes: { kind } })
                         }
                     />
+                </dd>
+                <dt>
+                    <label htmlFor="af-space-accent">{i18n.t('space.accent')}</label>
+                </dt>
+                <dd>
+                    <span className="af-colour">
+                        <input
+                            id="af-space-accent"
+                            type="color"
+                            value={doc.accent ?? DEFAULT_ACCENT}
+                            onChange={(e) =>
+                                editor.exec({
+                                    type: 'space.update',
+                                    changes: { accent: e.target.value },
+                                })
+                            }
+                        />
+                        {doc.accent !== undefined && (
+                            <button
+                                type="button"
+                                className="af-button"
+                                title={i18n.t('space.accentReset')}
+                                onClick={() =>
+                                    editor.exec({
+                                        type: 'space.update',
+                                        changes: { accent: undefined },
+                                    })
+                                }
+                            >
+                                {i18n.t('props.reset')}
+                            </button>
+                        )}
+                    </span>
+                    <span className="af-muted">{i18n.t('space.accentHint')}</span>
+                    {doc.accent !== undefined &&
+                        contrastRatio(doc.accent, '#ffffff') < READABLE_CONTRAST && (
+                            <span className="af-warning" role="status">
+                                {i18n.t('space.accentLowContrast')}
+                            </span>
+                        )}
                 </dd>
             </dl>
             <CategoriesPart

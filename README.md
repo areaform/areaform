@@ -15,6 +15,7 @@ The hosted builder, where a plan is drawn, published and embedded with one snipp
 | [`@areaform/render-3d`](packages/render-3d)   | 3D rendering with Three.js                                                                             | MIT                                                      |
 | [`@areaform/view`](packages/view)             | The View to embed: show, pan, zoom, click, highlight, Plugins                                          | MIT                                                      |
 | [`@areaform/wayfinding`](packages/wayfinding) | The walkable area of a Level and the shortest route, in the browser                                    | MIT                                                      |
+| [`@areaform/objects`](packages/objects)       | Furniture and pot plants for 3D: the catalogue and its models                                          | MIT; [models CC BY 4.0](packages/objects/models/LICENSE) |
 | [`@areaform/editor`](packages/editor)         | The Editor: React components and framework-free tools                                                  | [BUSL 1.1](packages/editor/LICENSE), MIT after two years |
 | [`@areaform/mcp`](packages/mcp)               | An MCP server that builds a Draft from a design for a person to review                                 | MIT                                                      |
 

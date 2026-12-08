@@ -9,6 +9,7 @@ import {
     type Level,
     type OpeningKind,
     type Preset,
+    type Vec2,
 } from '@areaform/core';
 import {
     screenToWorld,
@@ -81,6 +82,8 @@ import { cachedInnerSpaces, type InnerSpaceSource } from '../document/innerSpace
 import { fillingInResolver, fillingLanguage } from '../document/contentLanguages.ts';
 import { PagePanel } from './PagePanel.tsx';
 import { PlacePickContext } from './placePick.ts';
+import { CataloguePanel } from './CataloguePanel.tsx';
+import { lazyPictures, pageAccent, PicturesContext } from './objectPictures.ts';
 import { DEFAULT_FOLDED_SECTIONS, Section, type SidebarSection } from './SidebarSection.tsx';
 import { SpacePanel } from './SpacePanel.tsx';
 import { ShortcutsDialog } from './ShortcutsDialog.tsx';
@@ -408,6 +411,22 @@ export function AreaformEditor({
     const toolList = tools?.join();
     useEffect(() => controller?.setTools(tools), [controller, toolList]);
     const [renderer, setRenderer] = useState<Renderer | null>(null);
+    /** The plan point under client coordinates, or null off the plan: a card dragged onto it. */
+    const toPlan = (clientX: number, clientY: number): Vec2 | null => {
+        const canvas = stage.current?.querySelector('canvas');
+        if (!canvas || !renderer) return null;
+        const box = canvas.getBoundingClientRect();
+        const [x, y] = [clientX - box.left, clientY - box.top];
+        if (x < 0 || y < 0 || x > box.width || y > box.height) return null;
+        return screenToWorld(renderer.getCamera(), [x, y]);
+    };
+    // One picture maker for the catalogue and Properties, made on the first picture shown.
+    // Drawn again with a new brand colour: the page's `--af-accent`, else the plan's (ADR-0033).
+    const pictures = useMemo(
+        () => lazyPictures(() => pageAccent(root.current) ?? doc?.accent),
+        [doc?.accent],
+    );
+    useEffect(() => () => pictures.dispose(), [pictures]);
     const [renderer3d, setRenderer3d] = useState<Renderer3D | null>(null);
     const mode = useViewMode({
         ...(defaultView && { defaultView }),
@@ -419,6 +438,8 @@ export function AreaformEditor({
     useEffect(() => controller?.setView(mode.shown), [controller, mode.shown]);
     const platform = useMemo(detectPlatform, []);
     const root = useRef<HTMLDivElement>(null);
+    /** The brand colour Objects take in 3D: the page's, else the plan's; none keeps them grey. */
+    const brand = pageAccent(root.current) ?? doc?.accent;
     const stage = useRef<HTMLDivElement>(null);
     // The Level's Viewpoints as numbered camera marks over the tool's own overlay.
     const overlay = useMemo(() => {
@@ -508,317 +529,353 @@ export function AreaformEditor({
 
     return (
         <I18nContext.Provider value={i18n}>
-            <AssetsContext.Provider value={assets}>
-                <UnitsContext.Provider value={state?.units ?? units}>
-                    <div
-                        ref={root}
-                        className="af-editor"
-                        tabIndex={0}
-                        onKeyDown={onKeyDown}
-                        onCopy={(e) => onCopyOrCut(e, false)}
-                        onCut={(e) => onCopyOrCut(e, true)}
-                        onPaste={onPaste}
-                    >
-                        {controller && state && (
-                            <Toolbar
-                                controller={controller}
-                                state={state}
-                                editor={editor}
-                                grid={doc.grid}
-                                onUnitsChange={onUnitsChange}
-                                onDimensionsChange={onDimensionsChange}
-                                preset={withOwnCategories(presetFor(doc.kind, presets), doc)}
-                                tools={tools}
-                                view={mode.shown}
-                                platform={platform}
-                                shortcutsButton={shortcutsButton}
-                                i18n={i18n}
-                            />
-                        )}
-                        {/* The canvas inherits the tool's cursor; the renderer sets its own while panning. */}
+            <PicturesContext.Provider value={pictures}>
+                <AssetsContext.Provider value={assets}>
+                    <UnitsContext.Provider value={state?.units ?? units}>
                         <div
-                            ref={stage}
-                            className="af-stage"
-                            style={
-                                state?.cursor && mode.shown === '2d'
-                                    ? { cursor: state.cursor }
-                                    : undefined
-                            }
+                            ref={root}
+                            className="af-editor"
+                            tabIndex={0}
+                            onKeyDown={onKeyDown}
+                            onCopy={(e) => onCopyOrCut(e, false)}
+                            onCut={(e) => onCopyOrCut(e, true)}
+                            onPaste={onPaste}
                         >
-                            <PlanCanvas
-                                doc={doc}
-                                levelId={level.id}
-                                interaction="edit"
-                                theme={theme}
-                                wheel={wheel}
-                                grid={showGrid}
-                                rulers={rulers}
-                                origin={origin}
-                                styleResolver={styleResolver}
-                                labelResolver={planLabels}
-                                resolveAsset={resolveAsset}
-                                highlight={state?.selection}
-                                overlay={overlay}
-                                // Covered by the 3D view: edits still reach it, drawn on return.
-                                paused={in3d}
-                                onPointerDown={(e) => controller?.pointerDown(e)}
-                                onPointerMove={(e) => controller?.pointerMove(e)}
-                                onPointerUp={(e) => controller?.pointerUp(e)}
-                                onCameraChange={(camera) => {
-                                    controller?.setZoom(camera.zoom);
-                                    controller?.setVisibleArea(visibleArea(camera));
-                                }}
-                                onReady={(r) => {
-                                    setRenderer(r);
-                                    onReady?.(r);
-                                }}
-                            />
-                            {in3d && (
-                                <Canvas3D
-                                    doc={doc}
-                                    levelId={level.id}
-                                    theme={theme}
-                                    labelResolver={planLabels}
-                                    highlight={state?.selection}
-                                    // The plan is edited in 2D; a click in 3D selects, to edit there.
-                                    onElementClick={(e) => controller?.select([e.ref])}
-                                    onBackgroundClick={() => controller?.select([])}
-                                    camera={mode.camera.current}
-                                    onCameraChange={(c) => (mode.camera.current = c)}
-                                    onReady={(r) => {
-                                        setRenderer3d(r);
-                                        onReady3d?.(r);
-                                    }}
-                                />
-                            )}
-                            <PlanControls
-                                view={mode.shown}
-                                onViewChange={mode.change}
-                                canShow3d={mode.canShow3d}
-                                grid={showGrid}
-                                onToggleGrid={toggleGrid}
-                                onViewAngle={(angle) => renderer3d?.setView(angle)}
-                                onFit={() => (in3d ? renderer3d?.fitLevel() : renderer?.fitLevel())}
-                            />
-                            {state?.message && <div className="af-toast">{state.message}</div>}
-                            {controller && state?.calibration && (
-                                <CalibrationPrompt controller={controller} state={state} />
-                            )}
-                            {controller && state?.herePick && (
-                                <HerePrompt
+                            {controller && state && (
+                                <Toolbar
                                     controller={controller}
-                                    levelId={level.id}
-                                    pick={state.herePick}
-                                    link={hereLink}
-                                />
-                            )}
-                            {controller && state?.pendingDelete && (
-                                <DeleteConfirm
-                                    pending={state.pendingDelete}
-                                    controller={controller}
+                                    state={state}
+                                    editor={editor}
+                                    grid={doc.grid}
+                                    onUnitsChange={onUnitsChange}
+                                    onDimensionsChange={onDimensionsChange}
+                                    preset={withOwnCategories(presetFor(doc.kind, presets), doc)}
+                                    tools={tools}
+                                    view={mode.shown}
+                                    platform={platform}
+                                    shortcutsButton={shortcutsButton}
                                     i18n={i18n}
                                 />
                             )}
-                        </div>
-                        {controller && showShortcuts && (
-                            <ShortcutsDialog
-                                platform={platform}
-                                view={mode.shown}
-                                tools={tools}
-                                canShow3d={mode.canShow3d}
-                                onClose={() => controller.closeShortcuts()}
-                            />
-                        )}
-                        <aside className="af-sidebar">
-                            <PlacePickContext.Provider value={pickPlace}>
-                                {/* What is being worked on first: Problems, then the selection (or the
-                                Level), then the Levels; the plan-wide settings below. All but Problems fold. */}
-                                {showProblems && problems.length > 0 && (
-                                    <Section
-                                        title={i18n.t('sidebar.problems')}
-                                        after={<span className="af-count">{problems.length}</span>}
-                                    >
-                                        <ProblemsPanel
-                                            doc={doc}
-                                            problems={problems}
-                                            onShow={(problem) =>
-                                                setWanted(
-                                                    'other' in problem
-                                                        ? [problem.ref, problem.other]
-                                                        : [problem.ref],
-                                                )
-                                            }
-                                        />
-                                    </Section>
-                                )}
-                                {controller && state?.extendOffer?.copyId === level.id && (
-                                    <ExtendConnections
-                                        editor={editor}
-                                        controller={controller}
+                            {/* The canvas inherits the tool's cursor; the renderer sets its own while panning. */}
+                            <div
+                                ref={stage}
+                                className="af-stage"
+                                style={
+                                    state?.cursor && mode.shown === '2d'
+                                        ? { cursor: state.cursor }
+                                        : undefined
+                                }
+                            >
+                                <PlanCanvas
+                                    doc={doc}
+                                    levelId={level.id}
+                                    interaction="edit"
+                                    theme={theme}
+                                    wheel={wheel}
+                                    grid={showGrid}
+                                    rulers={rulers}
+                                    origin={origin}
+                                    styleResolver={styleResolver}
+                                    labelResolver={planLabels}
+                                    resolveAsset={resolveAsset}
+                                    highlight={state?.selection}
+                                    overlay={overlay}
+                                    // Covered by the 3D view: edits still reach it, drawn on return.
+                                    paused={in3d}
+                                    onPointerDown={(e) => controller?.pointerDown(e)}
+                                    onPointerMove={(e) => controller?.pointerMove(e)}
+                                    onPointerUp={(e) => controller?.pointerUp(e)}
+                                    onCameraChange={(camera) => {
+                                        controller?.setZoom(camera.zoom);
+                                        controller?.setVisibleArea(visibleArea(camera));
+                                    }}
+                                    onReady={(r) => {
+                                        setRenderer(r);
+                                        onReady?.(r);
+                                    }}
+                                />
+                                {in3d && (
+                                    <Canvas3D
+                                        // Made again with another brand colour, which its
+                                        // Objects' accent parts take outside any Zone.
+                                        key={brand ?? ''}
+                                        {...(brand && {
+                                            theme3d: { objects: { accent: brand } },
+                                        })}
                                         doc={doc}
-                                        offer={state.extendOffer}
+                                        levelId={level.id}
+                                        theme={theme}
+                                        labelResolver={planLabels}
+                                        highlight={state?.selection}
+                                        // The plan is edited in 2D; a click in 3D selects, to edit there.
+                                        onElementClick={(e) => controller?.select([e.ref])}
+                                        onBackgroundClick={() => controller?.select([])}
+                                        camera={mode.camera.current}
+                                        onCameraChange={(c) => (mode.camera.current = c)}
+                                        onReady={(r) => {
+                                            setRenderer3d(r);
+                                            onReady3d?.(r);
+                                        }}
                                     />
                                 )}
-                                <Section
-                                    title={i18n.t('sidebar.properties')}
-                                    open={!folded.includes('properties')}
-                                    onToggle={fold('properties')}
-                                >
-                                    {(state?.selection.length ?? 0) > 0 ? (
-                                        <PropertiesPanel
+                                <PlanControls
+                                    view={mode.shown}
+                                    onViewChange={mode.change}
+                                    canShow3d={mode.canShow3d}
+                                    grid={showGrid}
+                                    onToggleGrid={toggleGrid}
+                                    onViewAngle={(angle) => renderer3d?.setView(angle)}
+                                    onFit={() =>
+                                        in3d ? renderer3d?.fitLevel() : renderer?.fitLevel()
+                                    }
+                                />
+                                {state?.message && <div className="af-toast">{state.message}</div>}
+                                {controller && state?.calibration && (
+                                    <CalibrationPrompt controller={controller} state={state} />
+                                )}
+                                {controller && state?.herePick && (
+                                    <HerePrompt
+                                        controller={controller}
+                                        levelId={level.id}
+                                        pick={state.herePick}
+                                        link={hereLink}
+                                    />
+                                )}
+                                {controller && state?.pendingDelete && (
+                                    <DeleteConfirm
+                                        pending={state.pendingDelete}
+                                        controller={controller}
+                                        i18n={i18n}
+                                    />
+                                )}
+                            </div>
+                            {controller && showShortcuts && (
+                                <ShortcutsDialog
+                                    platform={platform}
+                                    view={mode.shown}
+                                    tools={tools}
+                                    canShow3d={mode.canShow3d}
+                                    onClose={() => controller.closeShortcuts()}
+                                />
+                            )}
+                            <aside className="af-sidebar">
+                                <PlacePickContext.Provider value={pickPlace}>
+                                    {/* What is being worked on first: Problems, then the selection (or the
+                                Level), then the Levels; the plan-wide settings below. All but Problems fold. */}
+                                    {showProblems && problems.length > 0 && (
+                                        <Section
+                                            title={i18n.t('sidebar.problems')}
+                                            after={
+                                                <span className="af-count">{problems.length}</span>
+                                            }
+                                        >
+                                            <ProblemsPanel
+                                                doc={doc}
+                                                problems={problems}
+                                                onShow={(problem) =>
+                                                    setWanted(
+                                                        'other' in problem
+                                                            ? [problem.ref, problem.other]
+                                                            : [problem.ref],
+                                                    )
+                                                }
+                                            />
+                                        </Section>
+                                    )}
+                                    {controller && state?.extendOffer?.copyId === level.id && (
+                                        <ExtendConnections
                                             editor={editor}
                                             controller={controller}
                                             doc={doc}
-                                            level={level}
-                                            selection={state!.selection}
-                                            presets={presets}
-                                            filling={filling}
-                                            hereLink={hereLink}
-                                            innerSpaces={innerPlans}
+                                            offer={state.extendOffer}
                                         />
-                                    ) : (
-                                        controller && (
-                                            <LevelPanel
+                                    )}
+                                    {controller &&
+                                        state?.tool === 'object' &&
+                                        state.view === '2d' && (
+                                            <Section title={i18n.t('sidebar.catalogue')}>
+                                                <CataloguePanel
+                                                    kind={doc.kind}
+                                                    picked={state.objectType}
+                                                    onPick={(type) =>
+                                                        controller.setObjectType(type)
+                                                    }
+                                                    onDrag={(type, point) =>
+                                                        controller.dragObject(type, point)
+                                                    }
+                                                    onDrop={(type, point) =>
+                                                        controller.dropObject(type, point)
+                                                    }
+                                                    toPlan={toPlan}
+                                                />
+                                            </Section>
+                                        )}
+                                    <Section
+                                        title={i18n.t('sidebar.properties')}
+                                        open={!folded.includes('properties')}
+                                        onToggle={fold('properties')}
+                                    >
+                                        {(state?.selection.length ?? 0) > 0 ? (
+                                            <PropertiesPanel
                                                 editor={editor}
                                                 controller={controller}
                                                 doc={doc}
-                                                onSelectLevel={setLevelId}
                                                 level={level}
+                                                selection={state!.selection}
+                                                presets={presets}
                                                 filling={filling}
+                                                hereLink={hereLink}
+                                                innerSpaces={innerPlans}
                                             />
-                                        )
-                                    )}
-                                    {renderProperties && (
-                                        <div className="af-host-properties">
-                                            {renderProperties({
-                                                selection: state?.selection ?? NO_SELECTION,
-                                                doc,
-                                                level,
-                                                editor,
-                                            })}
-                                        </div>
-                                    )}
-                                </Section>
-                                <Section
-                                    title={i18n.t('sidebar.space')}
-                                    open={!folded.includes('space')}
-                                    onToggle={fold('space')}
-                                >
-                                    <SpacePanel
-                                        editor={editor}
-                                        doc={doc}
-                                        presets={presets}
-                                        filling={filling}
-                                        canRename={canRename}
-                                        renaming={renaming}
-                                        extra={spaceExtra}
-                                    />
-                                </Section>
-                                {sections?.map((section) => (
-                                    <Section
-                                        key={section.id}
-                                        title={section.title}
-                                        open={openSections.includes(section.id)}
-                                        onToggle={() =>
-                                            setOpenSections((open) =>
-                                                open.includes(section.id)
-                                                    ? open.filter((id) => id !== section.id)
-                                                    : [...open, section.id],
+                                        ) : (
+                                            controller && (
+                                                <LevelPanel
+                                                    editor={editor}
+                                                    controller={controller}
+                                                    doc={doc}
+                                                    onSelectLevel={setLevelId}
+                                                    level={level}
+                                                    filling={filling}
+                                                />
                                             )
-                                        }
-                                    >
-                                        {section.children}
+                                        )}
+                                        {renderProperties && (
+                                            <div className="af-host-properties">
+                                                {renderProperties({
+                                                    selection: state?.selection ?? NO_SELECTION,
+                                                    doc,
+                                                    level,
+                                                    editor,
+                                                })}
+                                            </div>
+                                        )}
                                     </Section>
-                                ))}
-                                <Section
-                                    title={i18n.t('sidebar.levels')}
-                                    open={!folded.includes('levels')}
-                                    onToggle={fold('levels')}
-                                >
-                                    <LevelSwitcher
-                                        doc={doc}
-                                        currentId={level.id}
-                                        onSelect={setLevelId}
-                                        onAdd={(at) => {
-                                            const group = doc.levels.filter(
-                                                (l) => l.group === level.group,
-                                            );
-                                            const basements = group.filter(
-                                                (l) => l.ordinal < 0,
-                                            ).length;
-                                            editor.exec({
-                                                type: 'level.add',
-                                                name:
-                                                    at === 'bottom'
-                                                        ? i18n.t('level.basementName', {
-                                                              number: basements + 1,
-                                                          })
-                                                        : i18n.t('level.defaultName', {
-                                                              number: doc.levels.length + 1,
-                                                          }),
-                                                at,
-                                                ...(level.group !== undefined && {
-                                                    group: level.group,
-                                                }),
-                                            });
-                                        }}
-                                        onMove={(levelId, direction, steps) => {
-                                            const tx = editor.begin();
-                                            for (let i = 0; i < steps; i++) {
-                                                tx.exec({ type: 'level.move', levelId, direction });
+                                    <Section
+                                        title={i18n.t('sidebar.space')}
+                                        open={!folded.includes('space')}
+                                        onToggle={fold('space')}
+                                    >
+                                        <SpacePanel
+                                            editor={editor}
+                                            doc={doc}
+                                            presets={presets}
+                                            filling={filling}
+                                            canRename={canRename}
+                                            renaming={renaming}
+                                            extra={spaceExtra}
+                                        />
+                                    </Section>
+                                    {sections?.map((section) => (
+                                        <Section
+                                            key={section.id}
+                                            title={section.title}
+                                            open={openSections.includes(section.id)}
+                                            onToggle={() =>
+                                                setOpenSections((open) =>
+                                                    open.includes(section.id)
+                                                        ? open.filter((id) => id !== section.id)
+                                                        : [...open, section.id],
+                                                )
                                             }
-                                            tx.commit();
-                                        }}
-                                    />
-                                </Section>
-                                <Section
-                                    title={i18n.t('sidebar.viewpoints')}
-                                    open={!folded.includes('viewpoints')}
-                                    onToggle={fold('viewpoints')}
-                                >
-                                    <ViewpointsPanel
-                                        editor={editor}
-                                        level={level}
-                                        renderer3d={in3d ? renderer3d : null}
-                                        stage={stage}
-                                    />
-                                </Section>
-                                <Section
-                                    title={i18n.t('sidebar.page')}
-                                    open={!folded.includes('page')}
-                                    onToggle={fold('page')}
-                                >
-                                    <PagePanel
-                                        controller={controller}
-                                        level={level}
-                                        selection={state?.selection ?? NO_SELECTION}
-                                        renderer3d={in3d ? renderer3d : null}
-                                    />
-                                </Section>
-                                <Section
-                                    title={i18n.t('sidebar.languages')}
-                                    open={!folded.includes('languages')}
-                                    onToggle={fold('languages')}
-                                >
-                                    <LanguagesPanel
-                                        editor={editor}
-                                        doc={doc}
-                                        filling={filling}
-                                        onFilling={setWantedLanguage}
-                                    />
-                                </Section>
-                                <Section
-                                    title={i18n.t('sidebar.location')}
-                                    open={!folded.includes('location')}
-                                    onToggle={fold('location')}
-                                >
-                                    <LocationPanel editor={editor} doc={doc} />
-                                </Section>
-                            </PlacePickContext.Provider>
-                        </aside>
-                    </div>
-                </UnitsContext.Provider>
-            </AssetsContext.Provider>
+                                        >
+                                            {section.children}
+                                        </Section>
+                                    ))}
+                                    <Section
+                                        title={i18n.t('sidebar.levels')}
+                                        open={!folded.includes('levels')}
+                                        onToggle={fold('levels')}
+                                    >
+                                        <LevelSwitcher
+                                            doc={doc}
+                                            currentId={level.id}
+                                            onSelect={setLevelId}
+                                            onAdd={(at) => {
+                                                const group = doc.levels.filter(
+                                                    (l) => l.group === level.group,
+                                                );
+                                                const basements = group.filter(
+                                                    (l) => l.ordinal < 0,
+                                                ).length;
+                                                editor.exec({
+                                                    type: 'level.add',
+                                                    name:
+                                                        at === 'bottom'
+                                                            ? i18n.t('level.basementName', {
+                                                                  number: basements + 1,
+                                                              })
+                                                            : i18n.t('level.defaultName', {
+                                                                  number: doc.levels.length + 1,
+                                                              }),
+                                                    at,
+                                                    ...(level.group !== undefined && {
+                                                        group: level.group,
+                                                    }),
+                                                });
+                                            }}
+                                            onMove={(levelId, direction, steps) => {
+                                                const tx = editor.begin();
+                                                for (let i = 0; i < steps; i++) {
+                                                    tx.exec({
+                                                        type: 'level.move',
+                                                        levelId,
+                                                        direction,
+                                                    });
+                                                }
+                                                tx.commit();
+                                            }}
+                                        />
+                                    </Section>
+                                    <Section
+                                        title={i18n.t('sidebar.viewpoints')}
+                                        open={!folded.includes('viewpoints')}
+                                        onToggle={fold('viewpoints')}
+                                    >
+                                        <ViewpointsPanel
+                                            editor={editor}
+                                            level={level}
+                                            renderer3d={in3d ? renderer3d : null}
+                                            stage={stage}
+                                        />
+                                    </Section>
+                                    <Section
+                                        title={i18n.t('sidebar.page')}
+                                        open={!folded.includes('page')}
+                                        onToggle={fold('page')}
+                                    >
+                                        <PagePanel
+                                            controller={controller}
+                                            level={level}
+                                            selection={state?.selection ?? NO_SELECTION}
+                                            renderer3d={in3d ? renderer3d : null}
+                                        />
+                                    </Section>
+                                    <Section
+                                        title={i18n.t('sidebar.languages')}
+                                        open={!folded.includes('languages')}
+                                        onToggle={fold('languages')}
+                                    >
+                                        <LanguagesPanel
+                                            editor={editor}
+                                            doc={doc}
+                                            filling={filling}
+                                            onFilling={setWantedLanguage}
+                                        />
+                                    </Section>
+                                    <Section
+                                        title={i18n.t('sidebar.location')}
+                                        open={!folded.includes('location')}
+                                        onToggle={fold('location')}
+                                    >
+                                        <LocationPanel editor={editor} doc={doc} />
+                                    </Section>
+                                </PlacePickContext.Provider>
+                            </aside>
+                        </div>
+                    </UnitsContext.Provider>
+                </AssetsContext.Provider>
+            </PicturesContext.Provider>
         </I18nContext.Provider>
     );
 }

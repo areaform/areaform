@@ -21,6 +21,12 @@ export interface Theme3D {
     connections: Record<Connection['kind'], { color: string; height?: number; icon?: string }>;
     /** Zone names on the floor; the 2D Theme's label fill when absent. A Zone's `labelColor` wins. */
     label?: string;
+    /**
+     * The band round every Zone name and icon (ADR-0010 update): `width` in screen pixels (0: none),
+     * in the colour of the Zone the name is on, or `color` for every name. The 2D Theme's
+     * `labelHalo` when absent.
+     */
+    labelHalo?: { width?: number; color?: string };
     /** Window glass (ADR-0037) and how much of what is behind it shows through, 0–1 opaque. */
     glass: { color: string; opacity: number };
     /**
@@ -29,13 +35,38 @@ export interface Theme3D {
      * the floor's when absent.
      */
     shadow?: { color?: string; strength?: number };
+    /**
+     * Objects' colours (ADR-0040): `base` for most of their surface, `dark` for legs and frames,
+     * `accent` for the parts that take the brand colour (a neutral grey until a host gives one: the
+     * View gives the page's or the plan's `--af-accent`), and pot plants' `leaves` and `pot`.
+     */
+    objects: { base: string; dark: string; accent: string; leaves: string; pot: string };
 }
+
+/** A 3D Theme as a host gives it: any part of `defaultTheme3D`, and any of the Objects' colours. */
+export type Theme3DOptions = Partial<Omit<Theme3D, 'objects'>> & {
+    objects?: Partial<Theme3D['objects']>;
+};
+
+/** The 3D Theme with `options` laid over `defaultTheme3D`, the Objects' colours one by one. */
+export const withTheme3D = (options: Theme3DOptions = {}): Theme3D => ({
+    ...defaultTheme3D,
+    ...options,
+    objects: { ...defaultTheme3D.objects, ...options.objects },
+});
 
 export const defaultTheme3D: Theme3D = {
     background: '#f1f1ed',
     slab: '#cfcfca',
     wall: '#e4e3dd',
     glass: { color: '#bcd3e0', opacity: 0.4 },
+    objects: {
+        base: '#eceae4',
+        dark: '#5b5c61',
+        accent: '#c9c7c0',
+        leaves: '#7f9c6c',
+        pot: '#a0705a',
+    },
     connections: {
         stairs: { color: '#b9a3dc', height: 0.4, icon: '#3f2a63' },
         escalator: { color: '#a58fcf', height: 0.4, icon: '#3f2a63' },

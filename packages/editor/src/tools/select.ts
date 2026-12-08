@@ -4,13 +4,15 @@ import type {
     ElementRef,
     AreaformDocument,
     Level,
+    PlacedObject,
     Shape,
     Transaction,
     Underlay,
     Vec2,
 } from '@areaform/core';
 import type { OverlayItem } from '@areaform/render-2d';
-import { hitTest, zoneLabelBoxes } from '@areaform/render-2d';
+import { hitTest, objectAt, zoneLabelBoxes } from '@areaform/render-2d';
+import { placeObject } from '../interaction/objectPlacement.ts';
 import type { PointerInput } from '../interaction/controller.ts';
 import type { SnapResult } from '../interaction/snap.ts';
 import { boxesOverlap, dimensionLabels, overlayLabelBox } from '../interaction/dimensions.ts';
@@ -18,6 +20,7 @@ import { formatSize } from '../interaction/units.ts';
 import {
     flipDoorCommands,
     moveCommand,
+    objectsInZones,
     refsInBox,
     wallAt,
     rotateCommand,
@@ -45,7 +48,15 @@ import { previewFill, previewLine, snapMarker } from './overlayStyles.ts';
 import type { Tool, ToolContext } from './tool.ts';
 
 type Gesture =
-    | { kind: 'pending'; start: Vec2; hit: ElementRef | null; wasSelected: boolean; shift: boolean }
+    | {
+          kind: 'pending';
+          start: Vec2;
+          hit: ElementRef | null;
+          wasSelected: boolean;
+          shift: boolean;
+          /** Pressed with ⌘: a drag draws a box; a click picks what is under it, on release. */
+          boxFrom?: { under: ElementRef | null };
+      }
     | {
           kind: 'move';
           start: Vec2;
@@ -54,9 +65,32 @@ type Gesture =
           node: ElementRef | null;
           /** Where a dragged Wall Node last snapped to. */
           target?: SnapResult;
+          /** A lone Object as the drag began: it goes flush against Walls near it. */
+          object?: PlacedObject;
+          /**
+           * Objects standing in the dragged Zones, not selected themselves, as the drag began:
+           * they go with the Zones, and stay put while Alt is held (ADR-0040).
+           */
+          carried?: PlacedObject[];
       }
     | { kind: 'box'; start: Vec2 }
-    | { kind: 'rotate'; pivot: Vec2; startAngle: number; tx: Transaction; applied: number }
+    | {
+          kind: 'rotate';
+          pivot: Vec2;
+          startAngle: number;
+          tx: Transaction;
+          /** The angle turned so far, radians; each step turns `start` by the whole of it. */
+          applied: number;
+          /** The Document when the turn began: steps never pile up rounding on one another. */
+          start: AreaformDocument;
+          /**
+           * When only Objects are selected, the first one's rotation as the turn began, degrees:
+           * the turn then snaps to whole 15° angles and to the Walls' angles.
+           */
+          objectStart?: number;
+          /** The selection with the Objects its Zones carry; Alt turns the selection alone. */
+          withCarried: ElementRef[];
+      }
     | {
           kind: 'reshape';
           ref: ShapedRef;
@@ -91,7 +125,9 @@ const midpointHandle = { stroke: '#2f6fdb', fill: '#ffffff', strokeWidth: 1 };
 
 /**
  * Click / Shift-click selection, drag to move (one undo step), drag on empty space to box-select.
- * The selection is framed with a rotation handle; R / Shift+R turn it a quarter (Q37).
+ * The selection is framed with a rotation handle; R / Shift+R turn it a quarter (Q37). A selection
+ * of Objects only turns to whole 15° angles and catches the angles of the Walls, so an Object
+ * lines up with a slanted Wall (ADR-0040 update).
  *
  * A lone Zone, Obstacle or Stop also shows a handle on every corner and side. Dragging a corner of
  * a rectangle keeps it square (Shift moves just that corner); dragging a side of a rectangle moves
@@ -106,7 +142,15 @@ const midpointHandle = { stroke: '#2f6fdb', fill: '#ffffff', strokeWidth: 1 };
  * its proportions and the opposite corner in place (Alt: the centre), never below 1 m on its
  * longer side. Esc during any drag puts things back as they were.
  */
-export function createSelectTool(ctx: ToolContext): Tool {
+export function createSelectTool(
+    ctx: ToolContext,
+    {
+        objectsOnly = false,
+    }: {
+        /** Picks, boxes and moves Objects only, as the Object tool does (ADR-0040). */
+        objectsOnly?: boolean;
+    } = {},
+): Tool {
     let gesture: Gesture | null = null;
     /** The highlighted corner, of the element selected when it was clicked. */
     let active: { ref: ShapedRef; corner: Corner } | null = null;
@@ -483,19 +527,39 @@ export function createSelectTool(ctx: ToolContext): Tool {
     };
     const showFrame = () => ctx.setOverlay(frame());
 
+    /** The selection and the Objects its Zones carry with them (ADR-0040). */
+    const selectionWithCarried = (): ElementRef[] => {
+        const selected = ctx.selection();
+        const zoneIds = new Set(selected.filter((r) => r.kind === 'zone').map((r) => r.id));
+        const levelId = ctx.levelId();
+        const carried = objectsInZones(ctx.level(), zoneIds)
+            .map((o): ElementRef => ({ kind: 'object', id: o.id, levelId }))
+            .filter((ref) => !selected.some((s) => sameRef(s, ref)));
+        return [...selected, ...carried];
+    };
+
     const rotate = (pivot: Vec2, angle: number, tx?: Transaction) => {
         const command = rotateCommand(
             ctx.editor.getDocument(),
             ctx.levelId(),
-            ctx.selection(),
+            selectionWithCarried(),
             pivot,
             angle,
         );
         return command ? (tx ?? ctx.editor).exec(command).ok : false;
     };
 
-    const hitAt = (point: Vec2) =>
-        hitTest(ctx.editor.getDocument(), ctx.levelId(), point, ctx.hitTolerance());
+    const hitAt = (point: Vec2): ElementRef | null => {
+        if (objectsOnly) {
+            const object = objectAt(ctx.level(), point);
+            return object ? { kind: 'object', id: object.id, levelId: ctx.levelId() } : null;
+        }
+        return hitTest(ctx.editor.getDocument(), ctx.levelId(), point, ctx.hitTolerance(), {
+            objects: true,
+        });
+    };
+
+    const currentLevel = () => ctx.editor.getDocument().levels.find((l) => l.id === ctx.levelId());
 
     const isSelected = (ref: ElementRef) => ctx.selection().some((s) => sameRef(s, ref));
 
@@ -505,14 +569,28 @@ export function createSelectTool(ctx: ToolContext): Tool {
             return;
         }
         // A lone Wall Node snaps to where it is dropped; anything else moves by grid steps.
-        const node =
-            pending.hit.kind === 'wallNode' && ctx.selection().length === 1 ? pending.hit : null;
+        const lone = ctx.selection().length === 1;
+        const node = pending.hit.kind === 'wallNode' && lone ? pending.hit : null;
+        const hitId = pending.hit.id;
+        const object =
+            pending.hit.kind === 'object' && lone
+                ? ctx.level().objects?.find((o) => o.id === hitId)
+                : undefined;
+        const selected = ctx.selection();
+        const carriedIds = new Set(
+            selectionWithCarried()
+                .slice(selected.length)
+                .map((r) => r.id),
+        );
+        const carried = (ctx.level().objects ?? []).filter((o) => carriedIds.has(o.id));
         gesture = {
             kind: 'move',
             start: pending.start,
             tx: ctx.editor.begin(),
             applied: [0, 0],
             node,
+            ...(object && { object }),
+            ...(carried.length > 0 && { carried }),
         };
         moveTo(input);
     };
@@ -520,6 +598,26 @@ export function createSelectTool(ctx: ToolContext): Tool {
     const moveTo = (input: PointerInput) => {
         const move = gesture;
         if (move?.kind !== 'move') return;
+        if (move.object) {
+            // A lone Object: against a Wall near it, otherwise its centre on the grid (ADR-0040).
+            const { object } = move;
+            const wanted: Vec2 = [
+                object.position[0] + input.point[0] - move.start[0],
+                object.position[1] + input.point[1] - move.start[1],
+            ];
+            const placed = placeObject(ctx.level(), object.type, wanted, {
+                rotation: object.rotation,
+                free: input.alt ?? false,
+                grid: ctx.editor.getDocument().grid,
+            });
+            move.tx.exec({
+                type: 'object.update',
+                levelId: ctx.levelId(),
+                objectId: object.id,
+                changes: { position: placed.position, rotation: placed.rotation },
+            });
+            return;
+        }
         let total: Vec2;
         if (move.node) {
             const nodeId = move.node.id;
@@ -551,9 +649,29 @@ export function createSelectTool(ctx: ToolContext): Tool {
             );
         }
         const step: Vec2 = [total[0] - move.applied[0], total[1] - move.applied[1]];
-        if (step[0] === 0 && step[1] === 0) return;
-        const command = moveCommand(ctx.editor.getDocument(), ctx.levelId(), ctx.selection(), step);
-        if (command && move.tx.exec(command).ok) move.applied = total;
+        if (step[0] !== 0 || step[1] !== 0) {
+            const doc = ctx.editor.getDocument();
+            const command = moveCommand(doc, ctx.levelId(), ctx.selection(), step);
+            if (command && move.tx.exec(command).ok) move.applied = total;
+        }
+        if (move.carried) carry(move, input.alt ? [0, 0] : move.applied);
+    };
+
+    /** The Objects a dragged Zone carries, `offset` from where they stood as the drag began. */
+    const carry = (move: Extract<Gesture, { kind: 'move' }>, offset: Vec2) => {
+        const levelId = ctx.levelId();
+        const now = new Map((ctx.level().objects ?? []).map((o) => [o.id, o.position]));
+        for (const object of move.carried ?? []) {
+            const position: Vec2 = [object.position[0] + offset[0], object.position[1] + offset[1]];
+            const at = now.get(object.id);
+            if (!at || (at[0] === position[0] && at[1] === position[1])) continue;
+            move.tx.exec({
+                type: 'object.update',
+                levelId,
+                objectId: object.id,
+                changes: { position },
+            });
+        }
     };
 
     /**
@@ -604,12 +722,19 @@ export function createSelectTool(ctx: ToolContext): Tool {
                         input.point[1] - pivot[1],
                         input.point[0] - pivot[0],
                     );
+                    const selection = ctx.selection();
+                    const objectStart = selection.every((r) => r.kind === 'object')
+                        ? currentLevel()?.objects?.find((o) => o.id === selection[0]?.id)?.rotation
+                        : undefined;
                     gesture = {
                         kind: 'rotate',
                         pivot,
                         startAngle,
                         tx: ctx.editor.begin(),
                         applied: 0,
+                        start: ctx.editor.getDocument(),
+                        ...(objectStart !== undefined && { objectStart }),
+                        withCarried: selectionWithCarried(),
                     };
                     return;
                 }
@@ -633,6 +758,18 @@ export function createSelectTool(ctx: ToolContext): Tool {
             }
             active = null;
             const hit = hitAt(input.point);
+            if (input.meta) {
+                // Nothing is picked or moved yet: a drag becomes a box even over a Zone.
+                gesture = {
+                    kind: 'pending',
+                    start: input.point,
+                    hit: null,
+                    wasSelected: false,
+                    shift: input.shift ?? false,
+                    boxFrom: { under: hit },
+                };
+                return;
+            }
             const wasSelected = hit !== null && isSelected(hit);
             if (hit && input.shift) {
                 ctx.select(
@@ -676,13 +813,21 @@ export function createSelectTool(ctx: ToolContext): Tool {
                 const { pivot, startAngle } = gesture;
                 const raw =
                     Math.atan2(input.point[1] - pivot[1], input.point[0] - pivot[0]) - startAngle;
-                const angle = input.alt ? raw : Math.round(raw / ROTATE_STEP) * ROTATE_STEP;
-                if (
-                    angle !== gesture.applied &&
-                    rotate(pivot, angle - gesture.applied, gesture.tx)
-                ) {
-                    gesture.applied = angle;
-                }
+                const angle = input.alt
+                    ? raw
+                    : gesture.objectStart !== undefined
+                      ? objectTurn(currentLevel(), gesture.objectStart, raw)
+                      : Math.round(raw / ROTATE_STEP) * ROTATE_STEP;
+                if (angle === gesture.applied) return;
+                // The whole turn from where it began, so rounding never builds up step by step.
+                const command = rotateCommand(
+                    gesture.start,
+                    ctx.levelId(),
+                    input.alt ? ctx.selection() : gesture.withCarried,
+                    pivot,
+                    angle,
+                );
+                if (command && gesture.tx.exec(command).ok) gesture.applied = angle;
                 return;
             }
             if (gesture.kind === 'pending') {
@@ -720,12 +865,29 @@ export function createSelectTool(ctx: ToolContext): Tool {
                 done.tx.commit();
                 showFrame();
             } else if (done.kind === 'box') {
-                const inBox = refsInBox(ctx.level(), done.start, input.point);
+                const inBox = refsInBox(ctx.level(), done.start, input.point).filter(
+                    (r) => !objectsOnly || r.kind === 'object',
+                );
                 ctx.select(
                     input.shift
                         ? [...ctx.selection(), ...inBox.filter((r) => !isSelected(r))]
                         : inBox,
                 );
+                showFrame();
+            } else if (done.boxFrom) {
+                // A ⌘-click with no drag: a plain click (Shift adds or removes).
+                const under = done.boxFrom.under;
+                if (!under) {
+                    if (!done.shift) ctx.select([]);
+                } else if (done.shift) {
+                    ctx.select(
+                        isSelected(under)
+                            ? ctx.selection().filter((s) => !sameRef(s, under))
+                            : [...ctx.selection(), under],
+                    );
+                } else {
+                    ctx.select([under]);
+                }
                 showFrame();
             } else if (!done.hit && !done.shift) {
                 ctx.select([]);
@@ -787,9 +949,14 @@ export function createSelectTool(ctx: ToolContext): Tool {
                     lastTurn !== null &&
                     lastTurn.doc === ctx.editor.getDocument() &&
                     lastTurn.selection === selection;
+                // A lone Object turns in place, about its own centre.
+                const lone =
+                    selection.length === 1 && selection[0]!.kind === 'object'
+                        ? currentLevel()?.objects?.find((o) => o.id === selection[0]!.id)?.position
+                        : undefined;
                 const pivot = continuing
                     ? lastTurn!.pivot
-                    : quarterTurnPivot(center(b), ctx.editor.getDocument().grid);
+                    : (lone ?? quarterTurnPivot(center(b), ctx.editor.getDocument().grid));
                 if (rotate(pivot, key === 'R' ? -Math.PI / 2 : Math.PI / 2)) {
                     lastTurn = { doc: ctx.editor.getDocument(), selection, pivot };
                 }
@@ -807,6 +974,39 @@ export function createSelectTool(ctx: ToolContext): Tool {
             ctx.setCursor(null);
         },
     };
+}
+
+/** How near, in degrees, an Object's turn catches the angle of a Wall (ADR-0040 update). */
+const WALL_SNAP_DEGREES = 3;
+/** The whole angles, degrees, an Object's turn snaps to away from Walls: square to the plan. */
+const OBJECT_STEP_DEGREES = 15;
+
+/**
+ * The turn, radians, for Objects turned by `raw` radians from `start` degrees: lined up with the
+ * nearest Wall (its sides along or across it) within a few degrees, otherwise at a whole 15°
+ * angle, so a desk at 67.2° can still go back to 90°.
+ */
+function objectTurn(level: Level | undefined, start: number, raw: number): number {
+    const target = start + (raw * 180) / Math.PI;
+    const nodes = new Map((level?.wallNodes ?? []).map((n) => [n.id, n.position]));
+    let nearest: number | undefined;
+    for (const wall of level?.walls ?? []) {
+        const [a, b] = [nodes.get(wall.a), nodes.get(wall.b)];
+        if (!a || !b) continue;
+        const along = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+        // How far the target is from the Wall's angle, within a quarter turn either way.
+        const off = ((((target - along) % 90) + 135) % 90) - 45;
+        if (
+            Math.abs(off) <= WALL_SNAP_DEGREES &&
+            (nearest === undefined || Math.abs(off) < Math.abs(nearest))
+        )
+            nearest = off;
+    }
+    const snapped =
+        nearest !== undefined
+            ? target - nearest
+            : Math.round(target / OBJECT_STEP_DEGREES) * OBJECT_STEP_DEGREES;
+    return ((snapped - start) * Math.PI) / 180;
 }
 
 /**

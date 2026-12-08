@@ -18,6 +18,36 @@ export function planBackground(element: HTMLElement, view: ViewMode): string {
     return color && color !== DEFAULT_2D ? color : DEFAULT_3D;
 }
 
+/** `--af-accent`'s default, Areaform's blue `#2f6fdb`, as the browser resolves it. */
+const DEFAULT_ACCENT = 'rgb(47, 111, 219)';
+
+/**
+ * Sets the plan's brand colour (the Document's `accent`) as `--af-accent` on the View's own
+ * `element`, unless the page sets one itself: the page's CSS wins, then the plan's, then
+ * Areaform's own (ADR-0033). Run again when the Document changes.
+ */
+export function applyPlanAccent(element: HTMLElement, accent: string | undefined): void {
+    element.style.removeProperty('--af-accent');
+    if (!accent) return;
+    const page = pageColor(element, '--af-accent');
+    // Not resolved (a test DOM): nothing tells what the page set, so the plan's colour applies.
+    if (page && page !== DEFAULT_ACCENT) return;
+    element.style.setProperty('--af-accent', accent);
+}
+
+/**
+ * The brand colour in `element`'s place: `--af-accent` as the page or the plan set it (see
+ * `applyPlanAccent`); null while it is Areaform's own blue, which never colours furniture.
+ */
+export function brandAccent(element: HTMLElement): string | null {
+    const color = pageColor(element, '--af-accent');
+    return color && color !== DEFAULT_ACCENT ? color : null;
+}
+
+/** A CSS variable's colour on the page, as `rgb(…)`; null when it does not resolve. */
+export const pageColor = (element: HTMLElement, variable: string): string | null =>
+    resolvedColor(element, `var(${variable})`);
+
 /**
  * A CSS colour as `rgb(…)`, resolved in `element`'s place on the page; null when the browser does
  * not resolve it (an element not on the page yet, a test DOM without CSS variables).

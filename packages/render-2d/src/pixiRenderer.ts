@@ -6,6 +6,7 @@ import type { ElementRef, AreaformDocument, Id, Shape, Vec2 } from '@areaform/co
 import {
     Application,
     Assets,
+    BitmapFont,
     BitmapText,
     CanvasSource,
     Container,
@@ -101,6 +102,7 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
     let showGrid = options.grid ?? false;
     let rulers: Rulers | null = options.rulers ?? null;
     let showOrigin = options.origin ?? false;
+    let showObjects = options.objects ?? true;
     const gridLayer = new Graphics();
 
     let doc: AreaformDocument | null = null;
@@ -151,6 +153,8 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             ...(assetResolver && { resolveAsset: assetResolver }),
             highlight: highlighted,
             focus: focused,
+            // Furniture to place in the Editor, a faint shade for visitors (ADR-0040).
+            objects: !showObjects ? 'off' : interaction === 'edit' ? 'edit' : 'faint',
         });
 
         const seen = new Set<string>();
@@ -308,7 +312,10 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
     };
     const hit = (screen: Vec2) =>
         doc && levelId
-            ? hitTest(doc, levelId, screenToWorld(camera, screen), hitTolerancePx / camera.zoom)
+            ? hitTest(doc, levelId, screenToWorld(camera, screen), hitTolerancePx / camera.zoom, {
+                  // Objects are picked in the Editor; for visitors a click goes to the Zone.
+                  objects: interaction === 'edit' && showObjects,
+              })
             : null;
 
     let drag: { start: Vec2; last: Vec2; moved: boolean } | null = null;
@@ -542,9 +549,16 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             drawGuides();
         },
         setInteraction(next) {
+            const changed = next !== interaction;
             interaction = next;
             drag = null;
             editing = false;
+            if (changed) redraw();
+        },
+        setObjects(on) {
+            if (on === showObjects) return;
+            showObjects = on;
+            redraw();
         },
         getCamera: () => camera,
         setCamera(next) {
@@ -596,14 +610,42 @@ function draw(item: SceneItem, zoom: number): Container {
         case 'opening':
             return drawOpening(item, zoom);
         case 'label':
-            return drawLabel(item);
+            return drawLabel(item, zoom);
         case 'image':
             return drawImage(item);
         case 'icon':
-            return drawIcon(item);
+            return drawIcon(item, zoom);
         case 'logo':
             return drawLogo(item);
+        case 'object':
+            return drawObject(item, zoom);
     }
+}
+
+/** An Object's footprint, round for a plant, with a bar along its front when that is marked. */
+function drawObject(item: Extract<SceneItem, { type: 'object' }>, zoom: number): Graphics {
+    // Drawn in the Object's own frame (front towards −y), then turned and moved onto the plan.
+    const g = new Graphics();
+    g.position.set(...item.position);
+    g.rotation = item.angle;
+    const { style } = item;
+    const alpha = style.opacity ?? 1;
+    const [hw, hd] = [item.size[0] / 2, item.size[1] / 2];
+    const shape = () => (item.round ? g.ellipse(0, 0, hw, hd) : g.rect(-hw, -hd, 2 * hw, 2 * hd));
+    shape();
+    if (style.fill) g.fill({ color: style.fill, alpha });
+    if (style.stroke) {
+        shape().stroke({ color: style.stroke, width: (style.strokeWidth ?? 1) / zoom, alpha });
+    }
+    if (item.front && item.frontStyle?.stroke) {
+        const width = (item.frontStyle.strokeWidth ?? 2) / zoom;
+        // Inside the footprint, along the whole front side.
+        const fy = -hd + width / 2;
+        g.moveTo(-hw, fy)
+            .lineTo(hw, fy)
+            .stroke({ color: item.frontStyle.stroke, width, alpha: item.frontStyle.opacity ?? 1 });
+    }
+    return g;
 }
 
 /** Pixels across an icon is baked at: sharp on a 1.2 m icon up to about 200 px per metre. */
@@ -632,16 +674,79 @@ function iconTexture(svg: string): Promise<Texture> {
     return baking;
 }
 
+/**
+ * Halo widths baked, as a share of the text's or icon's height: the one nearest the wanted screen
+ * width is used, so a few shared fonts and textures serve every zoom (ADR-0010 update).
+ */
+const HALO_STEPS = [0.06, 0.09, 0.13, 0.19, 0.27, 0.38];
+
+/** The baked halo width nearest `px` screen pixels round something `heightPx` tall on screen. */
+function haloStep(px: number, heightPx: number): number {
+    const wanted = px / Math.max(heightPx, 1);
+    return HALO_STEPS.reduce((best, step) =>
+        Math.abs(Math.log(step / wanted)) < Math.abs(Math.log(best / wanted)) ? step : best,
+    );
+}
+
+/**
+ * The silhouette grown by `step` of its size on every side, white, for an icon's halo: the
+ * icon's texture drawn round a circle of offsets.
+ */
+const haloTextures = new Map<string, Promise<Texture>>();
+
+function haloTexture(svg: string, step: number): Promise<Texture> {
+    const key = `${step}:${svg}`;
+    let baking = haloTextures.get(key);
+    if (!baking) {
+        baking = iconTexture(svg).then((icon) => {
+            const pad = Math.ceil(step * ICON_TEXTURE_PX);
+            const size = ICON_TEXTURE_PX + 2 * pad;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            const context = canvas.getContext('2d')!;
+            const source = (icon.source as CanvasSource).resource as HTMLCanvasElement;
+            for (let ring = 1; ring <= 2; ring++) {
+                const r = (pad * ring) / 2;
+                for (let i = 0; i < 16; i++) {
+                    const a = (i / 16) * 2 * Math.PI;
+                    context.drawImage(source, pad + r * Math.cos(a), pad + r * Math.sin(a));
+                }
+            }
+            return new Texture({
+                source: new CanvasSource({ resource: canvas, autoGenerateMipmaps: true }),
+            });
+        });
+        haloTextures.set(key, baking);
+    }
+    return baking;
+}
+
 /** An SVG icon centred on its position, `size` metres across, as a silhouette in the style's stroke. */
-function drawIcon(item: Extract<SceneItem, { type: 'icon' }>): Container {
+function drawIcon(item: Extract<SceneItem, { type: 'icon' }>, zoom: number): Container {
     const holder = new Container();
     holder.position.set(item.position[0], item.position[1]);
+    const scale = item.size / ICON_TEXTURE_PX;
+    if (item.halo) {
+        const { color } = item.halo;
+        const step = haloStep(item.halo.width, item.size * zoom);
+        void haloTexture(item.svg, step).then(
+            (texture) => {
+                if (holder.destroyed) return;
+                const sprite = new Sprite(texture);
+                sprite.anchor.set(0.5);
+                sprite.scale.set(scale, -scale);
+                sprite.tint = color;
+                // Under the icon, whichever texture comes first.
+                holder.addChildAt(sprite, 0);
+            },
+            () => {},
+        );
+    }
     void iconTexture(item.svg).then(
         (texture) => {
             if (holder.destroyed) return;
             const sprite = new Sprite(texture);
             sprite.anchor.set(0.5);
-            const scale = item.size / ICON_TEXTURE_PX;
             // Image pixels grow downward; in the Y-up world that is −Y.
             sprite.scale.set(scale, -scale);
             sprite.tint = item.style.stroke ?? '#000000';
@@ -671,10 +776,17 @@ function drawPolygon(shape: Shape, style: Style, zoom: number): Graphics {
     return g;
 }
 
+/**
+ * Half the depth of a free Opening, px. It stands in no Wall, so it is drawn as a narrow gap in
+ * the line it crosses (an outline, a shelf's front), not a Wall's depth that would cover what
+ * stands beside it, such as the boxes along a shelf.
+ */
+const FREE_HALF_DEPTH_PX = 4;
+
 function drawOpening(item: Extract<SceneItem, { type: 'opening' }>, zoom: number): Graphics {
     const g = new Graphics();
     const { width, depth, style } = item;
-    const [w, h] = [width / 2, depth / 2];
+    const [w, h] = [width / 2, item.free ? FREE_HALF_DEPTH_PX / zoom : depth / 2];
     // The gap: a rectangle across the wall, slightly deeper so it fully covers it.
     const d = h + 0.5 / zoom;
     g.rect(-w, -d, width, 2 * d);
@@ -774,25 +886,61 @@ function drawLogo(item: Extract<SceneItem, { type: 'logo' }>): Container {
     return holder;
 }
 
-function drawLabel(item: Extract<SceneItem, { type: 'label' }>): BitmapText {
+/**
+ * The name's halo font: white letters grown by `step` of the font's height on every side, tinted
+ * to the Zone's colour. One per step, shared by every name.
+ */
+function haloFont(step: number): string {
+    const name = `af-label-halo-${step}`;
+    if (!haloFonts.has(name)) {
+        BitmapFont.install({
+            name,
+            style: {
+                fontFamily: LABEL_FONT,
+                fontSize: LABEL_FONT_PX,
+                fill: '#ffffff',
+                stroke: { color: '#ffffff', width: 2 * step * LABEL_FONT_PX, join: 'round' },
+            },
+            dynamicFill: true,
+        });
+        haloFonts.add(name);
+    }
+    return name;
+}
+const haloFonts = new Set<string>();
+
+function drawLabel(item: Extract<SceneItem, { type: 'label' }>, zoom: number): Container {
+    const layout = {
+        fontSize: LABEL_FONT_PX,
+        // Only for wrapped names: it also moves a single line within its box.
+        ...(item.lines.length > 1 && { lineHeight: LABEL_FONT_PX * LABEL_LINE_HEIGHT }),
+        align: 'center' as const,
+    };
     const text = new BitmapText({
         text: item.lines.join('\n'),
-        style: {
-            fontFamily: LABEL_FONT,
-            fontSize: LABEL_FONT_PX,
-            // Only for wrapped names: it also moves a single line within its box.
-            ...(item.lines.length > 1 && { lineHeight: LABEL_FONT_PX * LABEL_LINE_HEIGHT }),
-            align: 'center',
-            fill: item.style.fill ?? '#000000',
-        },
+        style: { ...layout, fontFamily: LABEL_FONT, fill: item.style.fill ?? '#000000' },
     });
     text.anchor.set(0.5);
-    text.alpha = item.style.opacity ?? 1;
+    const holder = new Container();
+    holder.alpha = item.style.opacity ?? 1;
     const scale = item.size / LABEL_FONT_PX;
     // Undo the world's Y flip so text reads normally.
-    text.scale.set(scale, -scale);
-    text.position.set(item.position[0], item.position[1]);
-    return text;
+    holder.scale.set(scale, -scale);
+    holder.position.set(item.position[0], item.position[1]);
+    if (item.halo) {
+        const step = haloStep(item.halo.width, item.size * zoom);
+        const halo = new BitmapText({
+            text: item.lines.join('\n'),
+            style: { ...layout, fontFamily: haloFont(step) },
+        });
+        halo.anchor.set(0.5);
+        // Pixi draws a stroked glyph half its stroke right of and below the plain one: back.
+        halo.position.set(-step * LABEL_FONT_PX, -step * LABEL_FONT_PX);
+        halo.tint = item.halo.color;
+        holder.addChild(halo);
+    }
+    holder.addChild(text);
+    return holder;
 }
 
 function drawImage(item: Extract<SceneItem, { type: 'image' }>): Container {

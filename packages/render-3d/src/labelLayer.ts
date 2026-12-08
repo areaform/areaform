@@ -3,7 +3,9 @@
 // and one mesh per atlas page. What to draw and where is decided in the tested pure layers
 // (floorLabels.ts, atlas.ts, sdf.ts).
 import { LABEL_FONT, LABEL_LINE_HEIGHT, loadSvgImage } from '@areaform/render-2d';
+import type { Id } from '@areaform/core';
 import {
+    AlwaysStencilFunc,
     BufferAttribute,
     BufferGeometry,
     DataTexture,
@@ -13,6 +15,7 @@ import {
     LinearMipmapLinearFilter,
     Mesh,
     RedFormat,
+    ReplaceStencilOp,
     RGBAFormat,
     ShaderMaterial,
     UnsignedByteType,
@@ -40,9 +43,11 @@ const vertexShader = /* glsl */ `
     uniform float minPx;
     attribute vec2 offset;
     attribute vec4 labelColor;
+    attribute vec4 haloColor;
     attribute float labelSize;
     varying vec2 vUv;
     varying vec4 vColor;
+    varying vec4 vHalo;
     varying float vShown;
 
     void main() {
@@ -52,6 +57,7 @@ const vertexShader = /* glsl */ `
         vShown = clamp((px - minPx) / (minPx * 0.25), 0.0, 1.0);
         vUv = uv;
         vColor = labelColor;
+        vHalo = haloColor;
         // Turned half a circle about its middle when seen from the north, so it reads upright.
         vec2 o = flip > 0.5 ? -offset : offset;
         gl_Position = vShown > 0.0
@@ -60,19 +66,29 @@ const vertexShader = /* glsl */ `
     }
 `;
 
-/** Names and icons: a distance field, in the label's colour. */
+/**
+ * Names and icons: a distance field, in the label's colour, over a halo `haloPx` screen pixels
+ * wide in the Zone's colour (ADR-0010 update), as far as the field reaches.
+ */
 const fieldShader = /* glsl */ `
     uniform sampler2D atlas;
+    uniform float haloPx;
     varying vec2 vUv;
     varying vec4 vColor;
+    varying vec4 vHalo;
     varying float vShown;
 
     void main() {
         float d = texture2D(atlas, vUv).r;
-        float edge = fwidth(d) * 0.7;
-        float alpha = smoothstep(${SDF_EDGE} - edge, ${SDF_EDGE} + edge, d) * vShown * vColor.a;
-        if (alpha < 0.01) discard;
-        gl_FragColor = vec4(vColor.rgb, alpha);
+        float perPx = fwidth(d);
+        float edge = perPx * 0.7;
+        float text = smoothstep(${SDF_EDGE} - edge, ${SDF_EDGE} + edge, d) * vColor.a;
+        float rim = ${SDF_EDGE} - haloPx * perPx;
+        float halo = smoothstep(rim - edge, rim + edge, d) * vHalo.a;
+        float alpha = text + halo * (1.0 - text);
+        if (alpha * vShown < 0.01) discard;
+        vec3 colour = (vColor.rgb * text + vHalo.rgb * halo * (1.0 - text)) / alpha;
+        gl_FragColor = vec4(colour, alpha * vShown);
         #include <colorspace_fragment>
     }
 `;
@@ -109,7 +125,18 @@ export interface LabelLayer {
      * `heightPx` is the canvas height in CSS pixels, for the on-screen size check.
      */
     update(lookingSouth: boolean, heightPx: number): void;
+    /**
+     * Colours the halos of a built group: `haloOf` gives a Zone's colour as `[r, g, b]` (linear),
+     * or nothing for no halo. Cheap: no label is baked again, so a restyle can call it.
+     */
+    setHalos(group: Group, haloOf: (id: Id) => [number, number, number] | undefined): void;
 }
+
+/**
+ * The stencil value a name leaves where it is drawn, halo included: Objects drawn later keep off
+ * it, so furniture never hides a name (ADR-0010 update).
+ */
+export const LABEL_STENCIL = 1;
 
 /** Baked bitmaps by kind, size and content, oldest first; shared by every 3D view on the page. */
 const baked = new Map<string, Uint8Array>();
@@ -123,6 +150,8 @@ export function createLabelLayer(options: {
     maxTextureSize: number;
     minLabelPx: number;
     color: ColorParser;
+    /** Halo width, screen pixels; 0 for none. */
+    haloPx: number;
 }): LabelLayer {
     const sizeOf = (kind: Kind) => Math.min(KINDS[kind].pageSize, options.maxTextureSize);
     // Shared by every page's material, so one write moves them all.
@@ -130,6 +159,7 @@ export function createLabelLayer(options: {
         flip: { value: 0 },
         halfHeight: { value: 1 },
         minPx: { value: options.minLabelPx },
+        haloPx: { value: options.haloPx },
     };
     const draw = createDrawer();
     /** Labels of the last build still to bake, and the pages they go on. */
@@ -181,6 +211,7 @@ export function createLabelLayer(options: {
             geometry.setAttribute('offset', new BufferAttribute(q.offsets, 2));
             geometry.setAttribute('uv', new BufferAttribute(q.uvs, 2));
             geometry.setAttribute('labelColor', new BufferAttribute(q.colors, 4));
+            geometry.setAttribute('haloColor', new BufferAttribute(q.halos, 4));
             geometry.setAttribute('labelSize', new BufferAttribute(q.sizes, 1));
             geometry.setIndex(new BufferAttribute(q.indices, 1));
             const material = new ShaderMaterial({
@@ -193,8 +224,13 @@ export function createLabelLayer(options: {
                 polygonOffset: true,
                 polygonOffsetFactor: -1,
                 polygonOffsetUnits: -4,
+                stencilWrite: true,
+                stencilRef: LABEL_STENCIL,
+                stencilFunc: AlwaysStencilFunc,
+                stencilZPass: ReplaceStencilOp,
             });
             const mesh = new Mesh(geometry, material);
+            mesh.userData.haloIds = q.haloIds;
             // Positions are label middles; the quads reach past them, so bounds would cut.
             mesh.frustumCulled = false;
             mesh.renderOrder = 2;
@@ -220,6 +256,27 @@ export function createLabelLayer(options: {
             // Page by page, so a frame re-uploads one or two textures rather than all of them.
             queue.sort((a, b) => a.kind.localeCompare(b.kind) || a.place.page - b.place.page);
             return group;
+        },
+        setHalos(group, haloOf) {
+            for (const child of group.children) {
+                const mesh = child as Mesh<BufferGeometry, ShaderMaterial>;
+                const ids = mesh.userData.haloIds as (Id | undefined)[] | undefined;
+                if (!ids) continue;
+                const halos = mesh.geometry.getAttribute('haloColor') as BufferAttribute;
+                const colors = mesh.geometry.getAttribute('labelColor') as BufferAttribute;
+                const array = halos.array as Float32Array;
+                ids.forEach((id, n) => {
+                    // Width 0 is no halo at all, not one blended into the letters' edge.
+                    const rgb = id === undefined || options.haloPx <= 0 ? undefined : haloOf(id);
+                    for (let c = 0; c < 4; c++) {
+                        const k = (n * 4 + c) * 4;
+                        // The halo fades with its name.
+                        if (rgb) array.set([...rgb, colors.array[k + 3]!], k);
+                        else array.fill(0, k, k + 4);
+                    }
+                });
+                halos.needsUpdate = true;
+            }
         },
         dispose(group) {
             queue = [];

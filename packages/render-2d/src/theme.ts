@@ -39,6 +39,12 @@ export interface Theme {
     /** Merged over `opening` for emergency exits. */
     emergencyExit: Style;
     label: Style;
+    /**
+     * A band round every Zone name and icon, so lines and furniture under them never cross the
+     * text (ADR-0010 update): `width` in screen pixels (0: none), in the colour of the Zone the
+     * name is in, or `color` for every name.
+     */
+    labelHalo: { width: number; color?: string };
     /** Grid lines (`stroke`, `opacity`); every fifth line is drawn twice as strong. */
     grid: Style;
     /** The rulers along the canvas's edges: strip (`fill`, `opacity`), ticks and numbers (`stroke`). */
@@ -60,6 +66,14 @@ export interface Theme {
     minFeaturePx: number;
     /** Depth drawn for a free Opening, which has no Wall to take a thickness from. */
     freeOpeningDepth: number;
+    /** Furniture in the Editor (ADR-0040): each Object's footprint, to place and move it by. */
+    object: Style;
+    /** The bar along an Object's front in the Editor (`stroke`, `strokeWidth` in pixels). */
+    objectFront: Style;
+    /** Merged over `object` for pot plants, drawn round. */
+    plant: Style;
+    /** Furniture for visitors, in place of `object`: faint, as the 2D plan is for finding the way. */
+    objectFaint: Style;
 }
 
 export const defaultTheme: Theme = {
@@ -162,6 +176,7 @@ export const defaultTheme: Theme = {
     opening: { fill: '#f7f6f2', stroke: '#3b3b38', strokeWidth: 1 },
     emergencyExit: { stroke: '#1f8a4c' },
     label: { fill: '#2b2b29' },
+    labelHalo: { width: 2.5 },
     grid: { stroke: '#8a8a84', opacity: 0.22, strokeWidth: 1 },
     ruler: { fill: '#ffffff', stroke: '#5f5f5a', opacity: 0.92 },
     origin: { stroke: '#d0453a', strokeWidth: 1.5 },
@@ -173,6 +188,11 @@ export const defaultTheme: Theme = {
     minLabelPx: 8,
     minFeaturePx: 2,
     freeOpeningDepth: 0.3,
+    object: { fill: '#ffffff', stroke: '#6b6b67', strokeWidth: 1, opacity: 0.85 },
+    objectFront: { stroke: '#3b3b38', strokeWidth: 2.5 },
+    plant: { fill: '#cfe0c4', stroke: '#6f8f5c' },
+    // A darker shade of whatever it stands on, so it reads on every Zone's colour.
+    objectFaint: { fill: '#3b3b38', opacity: 0.08 },
 };
 
 /** Merges styles left to right; later defined values win, undefined values are skipped. */
@@ -185,6 +205,31 @@ export function mergeStyles(...styles: (Style | undefined)[]): Style {
         }
     }
     return merged;
+}
+
+/**
+ * `top` laid over `under` at `opacity` (0 to 1), as `#rrggbb`: what a see-through Zone looks like on
+ * the floor. Colours not written `#rrggbb` come back as `top`.
+ */
+export function blend(top: string, under: string, opacity: number): string {
+    const hex = /^#[0-9a-f]{6}$/i;
+    if (opacity >= 1 || !hex.test(top) || !hex.test(under)) return top;
+    const channel = (i: number) =>
+        Math.round(
+            parseInt(top.slice(i, i + 2), 16) * opacity +
+                parseInt(under.slice(i, i + 2), 16) * (1 - opacity),
+        )
+            .toString(16)
+            .padStart(2, '0');
+    return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/**
+ * A Zone's colour as it shows on the floor, for the halo round its name (ADR-0010 update): its
+ * fill laid over the floor at its opacity, or the floor where it has no fill.
+ */
+export function drawnZoneColor(style: Style, floor: string): string {
+    return style.fill === undefined ? floor : blend(style.fill, floor, style.opacity ?? 1);
 }
 
 /** `#rrggbb` mixed towards black by `amount` (0 to 1): an outline a shade darker than its fill. */

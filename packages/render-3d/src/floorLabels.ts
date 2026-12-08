@@ -10,11 +10,12 @@ import {
     type Theme,
 } from '@areaform/render-2d';
 import type { AtlasPlace } from './atlas.ts';
+import { zoneBase } from './plinths.ts';
 import type { ColorParser } from './meshes.ts';
 import type { Theme3D } from './theme3d.ts';
 import type { Vec3 } from './view.ts';
 
-/** Labels float this far above the floor: over Zones and door thresholds. */
+/** Labels float this far above the floor (or a plinth): over Zones and door thresholds. */
 export const LABEL_LIFT = 0.014;
 /** Font height labels are drawn into their bitmap at, pixels; the SDF keeps them sharp larger. */
 export const LABEL_FONT_PX = 24;
@@ -47,6 +48,8 @@ export interface FloorLabel {
     color: string;
     /** 0–1; 1 when absent. */
     opacity?: number;
+    /** Gets a halo in its Zone's colour: a Zone's name or icon, not a logo or a Stop's icon. */
+    halo?: true;
 }
 
 export interface LabelOptions {
@@ -55,6 +58,8 @@ export interface LabelOptions {
     measure?: LabelMeasure;
     /** A host's runtime names and logos for Zones. */
     labelResolver?: LabelResolver;
+    /** Walk-around Zones stand on plinths, their names on top (default on). */
+    plinths?: boolean;
 }
 
 /**
@@ -69,6 +74,7 @@ export function buildLevelLabels(level: Level, options: LabelOptions): FloorLabe
         const layout = layoutZoneLabel(zone, theme, measure, override);
         if (!layout) return [];
         const color = zone.labelColor ?? fallback;
+        const lift = zoneBase(zone, options.plinths !== false) + LABEL_LIFT;
         const labels: FloorLabel[] = [];
         if (layout.icon) {
             const [x, y] = layout.icon.position;
@@ -77,11 +83,12 @@ export function buildLevelLabels(level: Level, options: LabelOptions): FloorLabe
                 lines: [],
                 svg: layout.icon.svg,
                 ...(layout.icon.logo && { logo: true as const }),
-                position: [x, LABEL_LIFT, -y],
+                position: [x, lift, -y],
                 size: layout.icon.size,
                 width: layout.icon.width / layout.icon.size,
                 height: 1,
                 color,
+                ...(!layout.icon.logo && { halo: true as const }),
             });
         }
         if (layout.name) {
@@ -89,11 +96,12 @@ export function buildLevelLabels(level: Level, options: LabelOptions): FloorLabe
             labels.push({
                 id: zone.id,
                 lines: layout.name.lines,
-                position: [x, LABEL_LIFT, -y],
+                position: [x, lift, -y],
                 size: layout.name.size,
                 width: layout.name.width,
                 height: layout.name.height,
                 color,
+                halo: true,
                 ...(override?.opacity !== undefined && { opacity: override.opacity }),
             });
         }
@@ -176,6 +184,10 @@ export interface LabelQuads {
     uvs: Float32Array;
     /** r, g, b, a per corner. */
     colors: Float32Array;
+    /** The halo's r, g, b, a per corner: none (all 0) until `setHalos` colours it. */
+    halos: Float32Array;
+    /** Each label's Zone, in order on the page, when it gets a halo. */
+    haloIds: (Id | undefined)[];
     /** The label's font height, metres, per corner, for hiding labels too small on screen. */
     sizes: Float32Array;
     indices: Uint32Array;
@@ -197,6 +209,8 @@ export function labelQuads(
         offsets: new Float32Array(n * 8),
         uvs: new Float32Array(n * 8),
         colors: new Float32Array(n * 16),
+        halos: new Float32Array(n * 16),
+        haloIds: new Array<Id | undefined>(n),
         sizes: new Float32Array(n * 4),
         indices: new Uint32Array(n * 6),
     }));
@@ -221,6 +235,7 @@ export function labelQuads(
             [-w, -h, u0, v1],
         ] as const;
         const rgb = color(label.color);
+        q.haloIds[n] = label.halo ? label.id : undefined;
         corners.forEach(([ox, oy, u, v], c) => {
             const k = n * 4 + c;
             q.positions.set(label.position, k * 3);

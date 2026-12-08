@@ -77,6 +77,8 @@ export function elementName(doc: AreaformDocument, ref: ElementRef, i18n: Transl
             return i18n.t('problem.wallNode');
         case 'underlay':
             return i18n.t('problem.underlay');
+        case 'object':
+            return i18n.t('problem.object');
     }
 }
 
@@ -101,6 +103,17 @@ export function problemText(doc: AreaformDocument, problem: Problem, i18n: Trans
             return i18n.t('problem.stopMisaligned', { name });
         case 'zone-id-slash':
             return i18n.t('problem.zoneIdSlash', { name });
+        case 'object-off-floor':
+            return i18n.t('problem.objectOffFloor', { name });
+        case 'object-overlap':
+            return i18n.t('problem.objectOverlap', { name, other });
+        case 'object-in-restricted':
+            return i18n.t('problem.objectInRestricted', { name, other });
+        case 'too-many-objects':
+            return i18n.t('problem.tooManyObjects', {
+                name: doc.levels.find((l) => l.id === problem.ref.id)?.name ?? name,
+                count: problem.count,
+            });
         case 'zone-unreachable':
             return i18n.t('problem.zoneUnreachable', { name });
         case 'inner-space-unpublished':

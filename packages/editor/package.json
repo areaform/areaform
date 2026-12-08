@@ -45,6 +45,7 @@
     },
     "dependencies": {
         "@areaform/core": "workspace:*",
+        "@areaform/objects": "workspace:*",
         "@areaform/render-2d": "workspace:*",
         "@areaform/render-3d": "workspace:*",
         "@areaform/view": "workspace:*",

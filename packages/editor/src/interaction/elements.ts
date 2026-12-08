@@ -5,11 +5,37 @@ import type {
     AreaformDocument,
     Id,
     Level,
+    PlacedObject,
     Shape,
     Vec2,
     Wall,
 } from '@areaform/core';
-import { underlayCorners } from '@areaform/core';
+import { containsPoint, normalRotation, objectRing, underlayCorners } from '@areaform/core';
+import { footprintOf } from '@areaform/objects';
+import { shapeArea } from './shapeEdit.ts';
+
+/** An Object's footprint on the plan, from the catalogue, or the plain box of an unknown Type. */
+export function objectFootprint(object: PlacedObject): Vec2[] {
+    return objectRing(object, footprintOf(object.type));
+}
+
+/**
+ * The Objects that go with the Zones when they are moved or copied (ADR-0040). Each Object
+ * belongs to the smallest Zone its centre is in, so a booth inside a hall keeps its desk; when
+ * Zones of the same size share it (a duplicate laid over its original), it goes only if all of
+ * them do, so dragging the copy away leaves the original's Objects where they are.
+ */
+export function objectsInZones(level: Level, zoneIds: ReadonlySet<Id>): PlacedObject[] {
+    if (!level.zones.some((z) => zoneIds.has(z.id))) return [];
+    const areas = new Map(level.zones.map((z) => [z.id, shapeArea(z.shape)]));
+    return (level.objects ?? []).filter((object) => {
+        const holding = level.zones.filter((z) => containsPoint(z.shape, object.position));
+        if (holding.length === 0) return false;
+        const smallest = Math.min(...holding.map((z) => areas.get(z.id)!));
+        const owners = holding.filter((z) => areas.get(z.id)! <= smallest * (1 + 1e-9));
+        return owners.every((z) => zoneIds.has(z.id));
+    });
+}
 
 export function findLevel(doc: AreaformDocument, levelId: Id): Level | undefined {
     return doc.levels.find((l) => l.id === levelId);
@@ -33,8 +59,9 @@ export function exists(doc: AreaformDocument, ref: ElementRef): boolean {
         zone: level.zones,
         obstacle: level.obstacles,
         underlay: level.underlays,
+        object: level.objects ?? [],
     };
-    return lists[ref.kind].some((e) => e.id === ref.id);
+    return lists[ref.kind].some((e: { id: string }) => e.id === ref.id);
 }
 
 export const sameRef = (a: ElementRef, b: ElementRef) =>
@@ -150,6 +177,19 @@ export function moveCommand(
                 }
                 break;
             }
+            case 'object': {
+                const object = level.objects?.find((o) => o.id === ref.id);
+                if (object) {
+                    const [x, y] = object.position;
+                    commands.push({
+                        type: 'object.update',
+                        levelId,
+                        objectId: object.id,
+                        changes: { position: [x + delta[0], y + delta[1]] },
+                    });
+                }
+                break;
+            }
             case 'stop': {
                 const connection = doc.connections.find((c) => c.id === ref.id);
                 if (connection) {
@@ -228,6 +268,9 @@ export function deleteCommand(
             case 'underlay':
                 commands.push({ type: 'underlay.delete', levelId, underlayId: ref.id });
                 break;
+            case 'object':
+                commands.push({ type: 'object.delete', levelId, objectId: ref.id });
+                break;
             case 'stop':
             case 'connection':
                 commands.push({ type: 'connection.delete', connectionId: ref.id });
@@ -254,6 +297,9 @@ export function refsInBox(level: Level, a: Vec2, b: Vec2): ElementRef[] {
         ...level.obstacles
             .filter((o) => o.shape.outer.every(inside))
             .map((o) => ({ kind: 'obstacle' as const, id: o.id, levelId })),
+        ...(level.objects ?? [])
+            .filter((o) => objectFootprint(o).every(inside))
+            .map((o) => ({ kind: 'object' as const, id: o.id, levelId })),
         ...level.walls
             .filter((w) =>
                 [w.a, w.b].every((id) => {
@@ -338,6 +384,11 @@ export function selectionPoints(doc: AreaformDocument, levelId: Id, refs: Elemen
             case 'underlay': {
                 const underlay = level.underlays.find((u) => u.id === ref.id);
                 points.push(...((underlay && underlayCorners(underlay)) ?? []));
+                break;
+            }
+            case 'object': {
+                const object = level.objects?.find((o) => o.id === ref.id);
+                if (object) points.push(...objectFootprint(object));
                 break;
             }
             case 'stop':
@@ -435,6 +486,21 @@ export function rotateCommand(
                         type: 'connection.update',
                         connectionId: connection.id,
                         changes: { stops },
+                    });
+                }
+                break;
+            }
+            case 'object': {
+                const object = level.objects?.find((o) => o.id === ref.id);
+                if (object) {
+                    commands.push({
+                        type: 'object.update',
+                        levelId,
+                        objectId: object.id,
+                        changes: {
+                            position: turn(object.position),
+                            rotation: normalRotation(object.rotation + (angle * 180) / Math.PI),
+                        },
                     });
                 }
                 break;

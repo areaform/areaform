@@ -52,6 +52,7 @@ const withEveryProperty = {
             icon: 'coffee',
         },
     ],
+    accent: '#c2410c',
     levels: [
         {
             id: 'L1',
@@ -102,6 +103,7 @@ const withEveryProperty = {
                     labelAnchor: [2.5, 2.5],
                     labelSize: 0.6,
                     labelColor: '#123456',
+                    objectColor: '#c2410c',
                     category: 'booth',
                     restricted: false,
                     walkAround: true,
@@ -137,6 +139,7 @@ const withEveryProperty = {
                     pause: 2,
                 },
             ],
+            objects: [{ id: 'X1', type: 'shelf-1.2m', position: [4, 2], rotation: 1 }],
         },
         {
             id: 'L2',
@@ -154,6 +157,7 @@ const withEveryProperty = {
             obstacles: [],
             underlays: [],
             viewpoints: [],
+            objects: [],
         },
     ],
     connections: [
