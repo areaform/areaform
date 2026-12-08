@@ -55,6 +55,13 @@ const hasThree = (chunk: Rollup.OutputChunk) =>
         /[\\/]node_modules[\\/](\.pnpm[\\/])?three[@\\/]/.test(id),
     );
 
+/**
+ * A chunk's code without the Object models library mode inlines into it: every real build (the
+ * snippet, an app on Vite) ships them as files of their own, fetched only for a plan that uses them.
+ */
+const codeOf = (chunk: Rollup.OutputChunk) =>
+    chunk.code.replace(/data:model\/gltf-binary;base64,[A-Za-z0-9+/=]+/g, '');
+
 async function measure(name: string, source: string): Promise<Sizes> {
     const dir = new URL(`.tmp/${name}/`, here);
     mkdirSync(dir, { recursive: true });
@@ -96,8 +103,8 @@ async function measure(name: string, source: string): Promise<Sizes> {
     const with3d = closure(dynamic(plan2d, isThreeRenderer), new Set(plan2d));
 
     const size = (set: Set<Rollup.OutputChunk>) => ({
-        gzip: [...set].reduce((n, c) => n + gzipSync(c.code, { level: 9 }).length, 0),
-        brotli: [...set].reduce((n, c) => n + brotliCompressSync(c.code).length, 0),
+        gzip: [...set].reduce((n, c) => n + gzipSync(codeOf(c), { level: 9 }).length, 0),
+        brotli: [...set].reduce((n, c) => n + brotliCompressSync(codeOf(c)).length, 0),
         three: [...set].some(hasThree),
     });
     return { initial: size(initial), plan2d: size(plan2d), with3d: size(with3d) };

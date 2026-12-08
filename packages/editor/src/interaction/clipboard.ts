@@ -8,12 +8,13 @@ import type {
     Id,
     Input,
     Obstacle,
+    PlacedObject,
     Shape,
     Underlay,
     Vec2,
     Zone,
 } from '@areaform/core';
-import { findLevel, onSegment, wallAt } from './elements.ts';
+import { findLevel, objectsInZones, onSegment, wallAt } from './elements.ts';
 
 /** What was copied, with plan coordinates as they were; ids are left out. */
 export interface Clip {
@@ -34,20 +35,24 @@ export interface Clip {
     /** Free-standing Openings (hosted ones travel with their Wall). */
     openings: Input<FreeOpening>[];
     underlays: Input<Underlay>[];
+    /** Objects (ADR-0040); absent in clips copied before Objects existed. */
+    objects?: Input<PlacedObject>[];
 }
 
 /**
- * The copyable part of a selection: Zones, Obstacles, Walls (with the Openings they host), free
- * Openings and Underlays. Null when none of the selection can be copied.
+ * The copyable part of a selection: Zones (with the Objects standing in them), Obstacles, Walls
+ * (with the Openings they host), free Openings, Underlays and Objects. Null when none of the selection can be copied.
  */
 export function copyElements(doc: AreaformDocument, levelId: Id, refs: ElementRef[]): Clip | null {
     const level = findLevel(doc, levelId);
     if (!level) return null;
     const picked = (kind: ElementRef['kind']) =>
         new Set(refs.filter((r) => r.kind === kind).map((r) => r.id));
-    const [zoneIds, obstacleIds, wallIds, openingIds, underlayIds] = (
-        ['zone', 'obstacle', 'wall', 'opening', 'underlay'] as const
-    ).map(picked) as [Set<Id>, Set<Id>, Set<Id>, Set<Id>, Set<Id>];
+    const [zoneIds, obstacleIds, wallIds, openingIds, underlayIds, objectIds] = (
+        ['zone', 'obstacle', 'wall', 'opening', 'underlay', 'object'] as const
+    ).map(picked) as [Set<Id>, Set<Id>, Set<Id>, Set<Id>, Set<Id>, Set<Id>];
+    // A Zone copies with the Objects standing in it.
+    for (const object of objectsInZones(level, zoneIds)) objectIds.add(object.id);
     const positions = new Map(level.wallNodes.map((n) => [n.id, n.position]));
 
     const clip: Clip = {
@@ -87,13 +92,15 @@ export function copyElements(doc: AreaformDocument, levelId: Id, refs: ElementRe
             o.host === 'free' && openingIds.has(o.id) ? [withoutId(o)] : [],
         ),
         underlays: level.underlays.filter((u) => underlayIds.has(u.id)).map(withoutId),
+        objects: (level.objects ?? []).filter((o) => objectIds.has(o.id)).map(withoutId),
     };
     const count =
         clip.zones.length +
         clip.obstacles.length +
         clip.walls.length +
         clip.openings.length +
-        clip.underlays.length;
+        clip.underlays.length +
+        (clip.objects?.length ?? 0);
     return count > 0 ? clip : null;
 }
 
@@ -180,6 +187,13 @@ export function pasteElements(
             underlay: { ...underlay, position: move(underlay.position) },
         });
     }
+    for (const object of clip.objects ?? []) {
+        run({
+            type: 'object.add',
+            levelId,
+            object: { ...object, position: move(object.position) },
+        });
+    }
     if (!ok) {
         tx.cancel();
         return null;
@@ -205,6 +219,9 @@ export function pasteElements(
             .map((w) => ref('wall', w.id, levelId)),
         ...added(after.openings, before.openings).map((o) => ref('opening', o.id, levelId)),
         ...added(after.underlays, before.underlays).map((u) => ref('underlay', u.id, levelId)),
+        ...added(after.objects ?? [], before.objects ?? []).map((o) =>
+            ref('object', o.id, levelId),
+        ),
     ];
 }
 
@@ -237,8 +254,9 @@ export function parseClip(text: string): Clip | null {
     }
     if (!isRecord(data) || data.format !== FORMAT || data.version !== 1) return null;
     const { levelId, zones, obstacles, walls, openings, underlays } = data;
+    const objects = data.objects ?? [];
     if (typeof levelId !== 'string') return null;
-    const lists = [zones, obstacles, walls, openings, underlays];
+    const lists = [zones, obstacles, walls, openings, underlays, objects];
     if (!lists.every(Array.isArray)) return null;
     const shaped = (items: unknown[]) =>
         items.every((i) => isRecord(i) && isRecord(i.shape) && isRing(i.shape.outer));
@@ -257,7 +275,8 @@ export function parseClip(text: string): Clip | null {
         !shaped(obstacles as unknown[]) ||
         !wallsOk ||
         !placed(openings as unknown[]) ||
-        !placed(underlays as unknown[])
+        !placed(underlays as unknown[]) ||
+        !placed(objects as unknown[])
     )
         return null;
     if (lists.every((list) => (list as unknown[]).length === 0)) return null;

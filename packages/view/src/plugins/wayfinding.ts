@@ -5,7 +5,7 @@ import type { AreaformDocument, ElementRef, Vec2 } from '@areaform/core';
 import type { FloorLine } from '@areaform/render-3d';
 import type { NavMesh, SpaceRoute } from '@areaform/wayfinding';
 import { isInside, placeOf } from '@areaform/wayfinding/place';
-import { cardButton, fillPlaceCard } from '../placeCard.ts';
+import { cardAnchor, cardButton, cardRoom, fillPlaceCard } from '../placeCard.ts';
 import type { ViewPlugin } from '../plugins.ts';
 import type { View, ViewEvents } from '../view.ts';
 import {
@@ -329,6 +329,16 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             );
             place(placeCard, card, false);
             if (card === null) placeCard.hidden = true;
+            else if (card.zoneId && onShown(card.levelId) && view.getView() === '2d') {
+                // Over a Zone, the card stands at its top edge, leaving the name in sight.
+                const { levelId, zoneId } = card;
+                const zone = view
+                    .getDocument()
+                    .levels.find((l) => l.id === levelId)
+                    ?.zones.find((z) => z.id === zoneId);
+                const at = zone && cardAnchor(zone, (p) => view.toScreen(p), cardRoom(placeCard));
+                if (at) placeCard.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+            }
             for (const marker of changes.children as HTMLCollectionOf<HTMLElement>)
                 place(marker, JSON.parse(marker.dataset.at!) as PlanPoint);
             // In 3D the route is in the scene (`drawScene`), where Walls in front of it hide it.

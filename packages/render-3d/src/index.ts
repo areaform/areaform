@@ -7,7 +7,7 @@ export {
     type Renderer3DEvents,
     type Renderer3DOptions,
 } from './renderer.ts';
-export { defaultTheme3D, type Theme3D } from './theme3d.ts';
+export { defaultTheme3D, withTheme3D, type Theme3D, type Theme3DOptions } from './theme3d.ts';
 export type { Camera3D, Orbit, Vec3, ViewPreset } from './view.ts';
 export { FOV, frame } from './view.ts';
 export {
@@ -25,3 +25,9 @@ export {
     type Pose,
     type TourState,
 } from './tour.ts';
+export {
+    createObjectPictures,
+    pictureCamera,
+    type ObjectPictureOptions,
+    type ObjectPictures,
+} from './objectPictures.ts';

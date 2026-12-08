@@ -16,7 +16,14 @@ import {
 import { mergeStyles, type Theme } from '@areaform/render-2d';
 import earcut from 'earcut';
 import { oriented, area, turn } from './rings.ts';
-import { buildShadows, shadowShades, SHADOW_STRENGTH, wallFoot } from './shadows.ts';
+import { floorHeights, zoneBase } from './plinths.ts';
+import {
+    buildShadows,
+    shadowShades,
+    SHADOW_STRENGTH,
+    wallFoot,
+    type ShadowSink,
+} from './shadows.ts';
 import type { Theme3D } from './theme3d.ts';
 
 /** A colour's red, green and blue, 0–1, in the space the vertex colours are drawn in. */
@@ -77,6 +84,8 @@ export interface MeshOptions {
     color: ColorParser;
     /** Contact shadows at the foot of Walls, Obstacles and Stops (default on). */
     shadows?: boolean;
+    /** Walk-around Zones stand on plinths (default on); the shadows lie on them too. */
+    plinths?: boolean;
 }
 
 /** How far the floor slab reaches below the floor, metres. */
@@ -116,7 +125,8 @@ export function buildLevelMeshes(
 
     // Zones are drawn by buildZoneLayer; they count towards the bounds, so framing never depends
     // on their look.
-    for (const zone of level.zones) opaque.include(zone.shape, ZONE_LIFT);
+    const plinths = options.plinths !== false;
+    for (const zone of level.zones) opaque.include(zone.shape, zoneBase(zone, plinths) + ZONE_LIFT);
 
     for (const obstacle of level.obstacles) {
         if (obstacle.kind === 'void') continue;
@@ -150,6 +160,8 @@ export function buildLevelMeshes(
     const solidBands = new MeshBuilder();
     if (shadowed) {
         const tint = theme3d.shadow?.color ? color(theme3d.shadow.color) : floorColor;
+        // Over a plinth the band lies on its top, or the plinth would hide it.
+        const heights = floorHeights(level, plinths);
         buildShadows(
             {
                 level,
@@ -158,8 +170,8 @@ export function buildLevelMeshes(
                 solids,
                 shades: shadowShades([tint[0], tint[1], tint[2]], strength),
             },
-            wallBands,
-            solidBands,
+            onFloor(wallBands, heights.at),
+            onFloor(solidBands, heights.at),
         );
     }
     const glass = new MeshBuilder();
@@ -211,6 +223,31 @@ export function buildLevelMeshes(
             solids: solidBands.build(),
         },
         bounds,
+    };
+}
+
+/** A sink that lays each corner of a band on the floor's height there (a plinth's top). */
+function onFloor(builder: MeshBuilder, height: (point: Vec2) => number): ShadowSink {
+    return {
+        get anchor() {
+            return builder.anchor;
+        },
+        set anchor(anchor) {
+            builder.anchor = anchor;
+        },
+        floorTriangle(a, b, c, y, ca, cb, cc) {
+            builder.floorTriangleAt(
+                a,
+                y + height(a),
+                b,
+                y + height(b),
+                c,
+                y + height(c),
+                ca,
+                cb,
+                cc,
+            );
+        },
     };
 }
 
@@ -538,10 +575,25 @@ export class MeshBuilder {
 
     /** A triangle lying flat at height `y`, facing up, a colour at each corner. */
     floorTriangle(a: Vec2, b: Vec2, c: Vec2, y: number, ca: Rgba, cb: Rgba, cc: Rgba) {
+        this.floorTriangleAt(a, y, b, y, c, y, ca, cb, cc);
+    }
+
+    /** As `floorTriangle`, each corner at its own height (on the floor or a plinth's top). */
+    floorTriangleAt(
+        a: Vec2,
+        ya: number,
+        b: Vec2,
+        yb: number,
+        c: Vec2,
+        yc: number,
+        ca: Rgba,
+        cb: Rgba,
+        cc: Rgba,
+    ) {
         const winding = turn(a, b, c);
         if (winding === 0) return;
-        if (winding > 0) this.push(a, y, b, y, c, y, UP, ca, cb, cc);
-        else this.push(a, y, c, y, b, y, UP, ca, cc, cb);
+        if (winding > 0) this.push(a, ya, b, yb, c, yc, UP, ca, cb, cc);
+        else this.push(a, ya, c, yc, b, yb, UP, ca, cc, cb);
     }
 
     /** One triangle from three plan points, each at its own height. */

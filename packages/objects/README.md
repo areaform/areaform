@@ -1,0 +1,22 @@
+# @areaform/objects
+
+The built-in catalogue of Objects: low-poly furniture and pot plants that fill a plan in 3D, for looks only ([ADR-0040](../../docs/adr/0040-objects-from-a-built-in-catalogue.md)). Each Object Type has a model, `models/<id>.glb`, made to [one standard](../../docs/notes/object-models.md).
+
+```ts
+import { objectType, typesFor, modelUrl } from '@areaform/objects';
+
+objectType('desk-1.6m');
+// { id, name: { en: 'Desk, 1.6 m', … }, footprint: [1.6, 0.8], height: 0.75, kinds: ['office'] }
+typesFor('store'); // { suited, others }: the Types for a Space Kind first
+modelUrl('desk-1.6m'); // the package's own models/desk-1.6m.glb
+modelUrl('desk-1.6m', 'https://cdn.example/objects/'); // or a host's copy
+```
+
+- **The first set:** office (`desk-1.6m`, `chair-office`, `table-meeting-2.4m`, `cabinet-0.8m`, `sofa-2m`), shop (`shelf-0.6m`, `shelf-0.9m`, `shelf-1.2m`, `shelf-island-1.2m`, `counter-1.6m`, `rack-clothes-1.2m`) and `plant-pot`.
+- **Footprints and heights are read from the models** (`pnpm --filter @areaform/objects footprints` writes `src/sizes.ts`), never typed in. A footprint is at rotation 0, its front facing south, down the 2D plan.
+- **`checkModel(bytes, plant?)`** lists what in a `.glb` breaks the standard, in plain words: one mesh, on the floor and centred, a believable size, the triangle limit, only the `base`, `dark` and `accent` slots, no textures, cameras, lights or animations.
+- **An unknown Type** (a newer catalogue, a model made for one client) is drawn as a plain box of `UNKNOWN_SIZE`.
+
+## Licence
+
+The code is MIT ([LICENSE](LICENSE)). **The models are CC BY 4.0** ([models/LICENSE](models/LICENSE)): use them anywhere, commercial included, crediting "Object models by Areaform (areaform.app), CC BY 4.0".

@@ -9,7 +9,7 @@
 // is. The host loads each plan (`loadInnerSpace`), so a developer wires it to their own files and
 // `embed.js` to hosted Spaces.
 import { textIn, type AreaformDocument, type InnerSpaceRef } from '@areaform/core';
-import { cardButton, fillPlaceCard, type PlaceZone } from '../placeCard.ts';
+import { cardAnchor, cardButton, cardRoom, fillPlaceCard, type PlaceZone } from '../placeCard.ts';
 import type { ViewPlugin } from '../plugins.ts';
 import { tooltipText } from './tooltip.ts';
 import { crumbs, goneInto, MAX_DEPTH, shownAt, type Inside } from './innerSpaceModel.ts';
@@ -101,6 +101,8 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
         const bar = document.createElement('nav');
         bar.className = 'af-inner-bar';
         bar.hidden = true;
+        // It holds the top of the plan: a place card stays below it (`cardRoom`).
+        bar.dataset.afTop = '';
         const back = document.createElement('button');
         back.type = 'button';
         back.className = 'af-inner-back';
@@ -290,7 +292,12 @@ export function innerSpace(options: InnerSpaceOptions): InnerSpacePlugin {
                 closeLabel: t().t('placeCard.close'),
                 onClose: () => drawOwnCard(null),
             });
-            const screen = view.toScreen(zonePoint(unit.zone));
+            // Shown before it is measured: a hidden card is 0 px tall.
+            ownCard.hidden = false;
+            const screen =
+                view.getView() === '2d'
+                    ? cardAnchor(unit.zone, (p) => view.toScreen(p), cardRoom(ownCard))
+                    : view.toScreen(zonePoint(unit.zone));
             ownCard.hidden = screen === null;
             if (screen) ownCard.style.transform = `translate(${screen[0]}px, ${screen[1]}px)`;
         };

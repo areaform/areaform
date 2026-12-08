@@ -1,17 +1,22 @@
+import { footprintOf, objectType } from '@areaform/objects';
 import {
     containsPoint,
+    inObjectFrame,
     resolveOpening,
     underlayCorners,
     zoneAt,
     type ElementRef,
     type AreaformDocument,
     type Id,
+    type Level,
+    type PlacedObject,
     type Vec2,
 } from '@areaform/core';
 
 /**
  * What a pointer at `point` (plan metres) lands on, or null for background. `tolerance` is in
- * metres (screen pixels ÷ zoom). Priority: Opening → Wall Node → Wall → Stop → Obstacle → Zone →
+ * metres (screen pixels ÷ zoom). Priority: Opening → Wall Node → Wall → Stop → Object (with
+ * `objects`, as in the Editor; for visitors a click goes through to the Zone) → Obstacle → Zone →
  * unlocked Underlay (only when its image size is known);
  * within a kind, the topmost (last drawn) wins.
  */
@@ -20,6 +25,7 @@ export function hitTest(
     levelId: Id,
     point: Vec2,
     tolerance: number,
+    options: { objects?: boolean } = {},
 ): ElementRef | null {
     const level = doc.levels.find((l) => l.id === levelId);
     if (!level) return null;
@@ -50,6 +56,9 @@ export function hitTest(
     );
     if (connection) return { kind: 'stop', id: connection.id, levelId };
 
+    const object = options.objects ? objectAt(level, point) : undefined;
+    if (object) return { kind: 'object', id: object.id, levelId };
+
     const obstacle = level.obstacles.findLast((o) => containsPoint(o.shape, point));
     if (obstacle) return { kind: 'obstacle', id: obstacle.id, levelId };
 
@@ -63,6 +72,24 @@ export function hitTest(
     if (underlay) return { kind: 'underlay', id: underlay.id, levelId };
 
     return null;
+}
+
+/**
+ * The Object whose footprint holds `point`, the topmost as drawn: Types that tuck under others
+ * (chairs) are drawn first, so a desk wins over the chair pushed under it.
+ */
+export function objectAt(level: Level, [x, y]: Vec2): PlacedObject | undefined {
+    const objects = level.objects ?? [];
+    const holds = (object: PlacedObject) => {
+        const [w, d] = footprintOf(object.type);
+        const [lx, ly] = inObjectFrame(object, [x, y]);
+        return Math.abs(lx) <= w / 2 && Math.abs(ly) <= d / 2;
+    };
+    const tucks = (object: PlacedObject) => objectType(object.type)?.tucks === true;
+    return (
+        objects.findLast((o) => !tucks(o) && holds(o)) ??
+        objects.findLast((o) => tucks(o) && holds(o))
+    );
 }
 
 /** `point` in the frame of a placement: [along its direction, across it]. */

@@ -1,5 +1,6 @@
 import {
     containsPoint,
+    objectZone,
     type Connection,
     resolveOpening,
     wallOutlines,
@@ -18,8 +19,16 @@ import {
     type LabelMeasure,
     type LabelResolver,
 } from './labels.ts';
+import { footprintOf, objectType } from '@areaform/objects';
 import type { Box } from './camera.ts';
-import { defaultTheme, mergeStyles, themeWithCategories, type Style, type Theme } from './theme.ts';
+import {
+    defaultTheme,
+    drawnZoneColor,
+    mergeStyles,
+    themeWithCategories,
+    type Style,
+    type Theme,
+} from './theme.ts';
 
 /** One thing to draw, in plan coordinates (metres, Y-up), listed in paint order. */
 export type SceneItem =
@@ -42,6 +51,8 @@ export type SceneItem =
            * entrance points in from there, an emergency exit out. Absent for inner Openings.
            */
           inside?: 'left' | 'right';
+          /** Stands in no Wall: drawn as a narrow gap in the line it crosses, not a Wall's depth. */
+          free?: true;
           style: Style;
       }
     | {
@@ -54,6 +65,7 @@ export type SceneItem =
           /** Font height, metres. */
           size: number;
           style: Style;
+          halo?: Halo;
       }
     /**
      * An icon: a Connection's in one of its Stops, or a Zone Category's above the Zone's name. SVG
@@ -67,6 +79,26 @@ export type SceneItem =
           svg: string;
           position: Vec2;
           size: number;
+          style: Style;
+          halo?: Halo;
+      }
+    /**
+     * An Object (ADR-0040): its footprint, `size` metres before turning, turned by `angle` about
+     * `position`; round for a plant. In the Editor its front is marked with a bar along that side.
+     */
+    | {
+          type: 'object';
+          ref: ElementRef;
+          position: Vec2;
+          /** Width and depth as in the catalogue, before turning. */
+          size: [number, number];
+          /** Radians counter-clockwise on the plan: the Object's rotation. */
+          angle: number;
+          round?: true;
+          /** Marks its front: a bar along the side that faces south before turning (−y). */
+          front?: true;
+          /** The front bar's look (`stroke`, `strokeWidth` in pixels). */
+          frontStyle?: Style;
           style: Style;
       }
     /** A host's logo on a Zone, in its own colours: SVG markup fitted whole into the box, centred. */
@@ -90,6 +122,13 @@ export type SceneItem =
           rotation: number;
           opacity: number;
       };
+
+/** The band round a Zone's name or icon (ADR-0010 update). */
+export interface Halo {
+    color: string;
+    /** Screen pixels out from the text's edge. */
+    width: number;
+}
 
 /** A host's runtime look for an Element (e.g. booth status); never saved. */
 export type StyleResolver = (ref: ElementRef, element: unknown) => Style | undefined;
@@ -116,7 +155,15 @@ export interface SceneOptions {
     measure?: LabelMeasure;
     /** A host's runtime names and logos for Zones. */
     labelResolver?: LabelResolver;
+    /**
+     * How furniture is drawn (ADR-0040): `edit`, footprints with their fronts marked, to place
+     * them by; `faint` (default), a shade on the floor for visitors; `off`, not at all.
+     */
+    objects?: 'edit' | 'faint' | 'off';
 }
+
+/** Below this, in screen pixels across its narrow side, an Object's front is not marked. */
+const OBJECT_FRONT_MIN_PX = 6;
 
 const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? ref.levelId : ''}`;
 
@@ -159,6 +206,9 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
         items.push({ type: 'image', ref, src, position, scale, rotation, opacity });
     }
 
+    /** Each Zone's colour as drawn on the floor, for the halo round its name. */
+    const floorColor = theme.outline.fill ?? '#ffffff';
+    const drawnFill = new Map<Id, string>();
     for (const zone of level.zones) {
         const ref: ElementRef = { kind: 'zone', id: zone.id, levelId };
         const zoneStyle = style(
@@ -170,6 +220,7 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
             zone.style,
         );
         items.push({ type: 'polygon', ref, shape: zone.shape, style: zoneStyle });
+        drawnFill.set(zone.id, drawnZoneColor(zoneStyle, floorColor));
     }
 
     for (const obstacle of level.obstacles) {
@@ -182,6 +233,8 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
             style: style(ref, obstacle, theme.obstacle),
         });
     }
+
+    items.push(...objectItems(level, theme, options, style));
 
     for (const connection of doc.connections) {
         for (const stop of connection.stops) {
@@ -225,6 +278,7 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
             hinge: opening.hinge ?? 'start',
             swing: opening.swing ?? 'left',
             ...insideSide(level, placement.position, placement.angle, depth),
+            ...(opening.host === 'free' && { free: true as const }),
             style: style(
                 ref,
                 opening,
@@ -261,6 +315,12 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
             options.measure,
             options.labelResolver,
         );
+        const { width, color } = theme.labelHalo;
+        if (width > 0) {
+            const halo = { color: color ?? drawnFill.get(zone.id) ?? floorColor, width };
+            for (const item of labels)
+                if (item.type === 'label' || item.type === 'icon') item.halo = halo;
+        }
         // The names and pictures of Zones out of focus fade with them.
         if (focusOf(zone) === theme.unfocused) {
             const opacity = theme.unfocusedLabelOpacity;
@@ -276,7 +336,67 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
     return items;
 }
 
-/** A Zone's name and category icon as scene items, leaving out either one too small at this zoom. */
+/**
+ * The Level's furniture, over the Zones and under the Walls. Types that tuck under others (chairs)
+ * go first, so a desk covers the part of a chair pushed under it, as on an architect's plan. An
+ * Object in a Zone the host hides (opacity 0) is left out with it, and fades with an unfocused one.
+ */
+function objectItems(
+    level: Level,
+    theme: Theme,
+    options: SceneOptions,
+    style: (ref: ElementRef, element: unknown, ...base: (Style | undefined)[]) => Style,
+): SceneItem[] {
+    const mode = options.objects ?? 'faint';
+    const objects = level.objects ?? [];
+    if (mode === 'off' || objects.length === 0) return [];
+    const { zoom } = options;
+    const focused = new Set(options.focus ?? []);
+    const under: SceneItem[] = [];
+    const over: SceneItem[] = [];
+    for (const object of objects) {
+        const type = objectType(object.type);
+        const size = footprintOf(object.type);
+        if (Math.max(...size) * zoom < theme.minFeaturePx) continue;
+        const zone = objectZone(level, object);
+        let floor: Style | undefined;
+        if (zone) {
+            const zoneRef: ElementRef = { kind: 'zone', id: zone.id, levelId: level.id };
+            floor = options.styleResolver?.(zoneRef, zone);
+            if (floor && (floor.opacity ?? 1) <= 0) continue;
+        }
+        const ref: ElementRef = { kind: 'object', id: object.id, levelId: level.id };
+        const plant = type?.plant === true;
+        const look =
+            mode === 'edit'
+                ? style(ref, object, theme.object, plant ? theme.plant : undefined)
+                : style(ref, object, theme.objectFaint);
+        // Outside the focused Zones, faded like their names, front bar and all.
+        const fade =
+            focused.size > 0 && !(zone && focused.has(zone.id)) ? theme.unfocusedLabelOpacity : 1;
+        look.opacity = (look.opacity ?? 1) * fade;
+        const marked = mode === 'edit' && !plant && Math.min(...size) * zoom >= OBJECT_FRONT_MIN_PX;
+        const item: SceneItem = {
+            type: 'object',
+            ref,
+            position: object.position,
+            size,
+            angle: (object.rotation * Math.PI) / 180,
+            ...(plant && { round: true as const }),
+            ...(marked && {
+                front: true as const,
+                frontStyle: {
+                    ...theme.objectFront,
+                    opacity: (theme.objectFront.opacity ?? 1) * fade,
+                },
+            }),
+            style: look,
+        };
+        (type?.tucks ? under : over).push(item);
+    }
+    return [...under, ...over];
+}
+
 /**
  * A Zone's name and picture (category icon or host logo) as scene items, leaving out either one
  * too small at this zoom.

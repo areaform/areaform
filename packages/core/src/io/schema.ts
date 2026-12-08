@@ -134,6 +134,7 @@ const zone = object({
     'labelAnchor?': vec2,
     'labelSize?': number,
     'labelColor?': string,
+    'objectColor?': string,
     'category?': string,
     'restricted?': boolean,
     'walkAround?': boolean,
@@ -169,6 +170,8 @@ const viewpoint = object({
     'pause?': number,
 });
 
+const placedObject = object({ id: string, type: string, position: vec2, rotation: number });
+
 const level = object({
     id: string,
     name: string,
@@ -185,6 +188,7 @@ const level = object({
     obstacles: array(obstacle),
     underlays: array(underlay),
     'viewpoints?': array(viewpoint),
+    'objects?': array(placedObject),
 });
 
 const connection = object({
@@ -215,6 +219,7 @@ const documentV1 = object({
             'icon?': string,
         }),
     ),
+    'accent?': string,
     levels: array(level),
     connections: array(connection),
     'meta?': record,

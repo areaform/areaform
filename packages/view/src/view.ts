@@ -23,11 +23,11 @@ import {
     isWebGLAvailable,
     type Camera3D,
     type Renderer3D,
-    type Theme3D,
+    type Theme3DOptions,
     type Vec3,
     type ViewPreset,
 } from '@areaform/render-3d';
-import { planBackground } from './background.ts';
+import { applyPlanAccent, brandAccent, planBackground } from './background.ts';
 import { createPlanControls, type PlanControls, type ViewMode } from './controls.ts';
 import { createTranslator, type Messages, type Translator } from './i18n/translator.ts';
 import { createLevelSwitcher, startingLevel, type LevelSwitcher } from './levelSwitcher.ts';
@@ -53,7 +53,7 @@ export interface ViewOptions {
     /** The plan's look in 2D and 3D: category colours and icons, label sizes. Read at creation. */
     theme?: Theme;
     /** What only the 3D view has a look for. Read at creation. */
-    theme3d?: Partial<Theme3D>;
+    theme3d?: Theme3DOptions;
     /** The top of doors and passages in 3D, metres (default 2.1). Read at creation. */
     doorHeight?: number;
     /** Zone names on the 3D floor (default on). Read at creation. */
@@ -62,6 +62,15 @@ export interface ViewOptions {
     cutaway?: boolean;
     /** A soft shadow on the 3D floor at the foot of Walls, Obstacles and Stops (default on). Read at creation. */
     shadows?: boolean;
+    /** Walk-around Zones stand on low plinths in 3D (default on). Read at creation. */
+    plinths?: boolean;
+    /**
+     * Furniture and pot plants (a Level's `objects`): models in 3D, a faint shade on the 2D plan
+     * (default on). Read at creation.
+     */
+    objects?: boolean;
+    /** Where Object models are, when not the `@areaform/objects` package's own. Read at creation. */
+    objectModels?: string | URL;
     /** The sharpest the 3D canvas is drawn, device pixels per CSS pixel (default 2). Read at creation. */
     maxPixelRatio?: number;
     /** Where the 3D camera starts, e.g. one saved from `camera3dChange`. Read at creation. */
@@ -406,6 +415,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     element.append(canvas2d, overlay);
     container.append(element);
     applyInset();
+    applyPlanAccent(element, doc.accent);
     const applyControlSize = (size: ControlSize | undefined) =>
         element.classList.toggle('af-large', size === 'large');
     applyControlSize(options.controlSize);
@@ -450,6 +460,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         grid,
         rulers: rulers ? rulersFor('metric', i18n) : null,
         origin,
+        ...(options.objects !== undefined && { objects: options.objects }),
         ...(options.theme && { theme: options.theme }),
     }).then((r) => {
         if (destroyed) return r.destroy();
@@ -494,15 +505,27 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         holder.className = 'af-canvas af-canvas-3d';
         canvas3d = holder;
         element.insertBefore(holder, overlay);
+        // Objects take the brand colour (the page's `--af-accent`, else the plan's), else stay grey.
+        const accent = brandAccent(element);
         createRenderer3D({
             container: holder,
             ...(options.theme && { theme: options.theme }),
             // The page's `--af-bg`, unless the host gave the 3D Theme a background of its own.
-            theme3d: { background: planBackground(element, '3d'), ...options.theme3d },
+            theme3d: {
+                background: planBackground(element, '3d'),
+                ...options.theme3d,
+                objects: {
+                    ...(accent && { accent }),
+                    ...options.theme3d?.objects,
+                },
+            },
             ...(options.doorHeight !== undefined && { doorHeight: options.doorHeight }),
             ...(options.labels3d !== undefined && { labels: options.labels3d }),
             ...(options.cutaway !== undefined && { cutaway: options.cutaway }),
             ...(options.shadows !== undefined && { shadows: options.shadows }),
+            ...(options.plinths !== undefined && { plinths: options.plinths }),
+            ...(options.objects !== undefined && { objects: options.objects }),
+            ...(options.objectModels !== undefined && { objectModels: options.objectModels }),
             ...(options.maxPixelRatio !== undefined && { maxPixelRatio: options.maxPixelRatio }),
             gestures,
             inset,
@@ -778,6 +801,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     /** Shows `next` in both renderers, keeping the Level when it has it. */
     const show = (next: AreaformDocument, level?: Id) => {
         const fresh = next.id !== doc.id;
+        if (next.accent !== doc.accent) applyPlanAccent(element, next.accent);
         doc = next;
         const shown = levelId;
         if (level && doc.levels.some((l) => l.id === level)) levelId = level;

@@ -9,6 +9,7 @@ import {
     type AreaformDocument,
     type Zone,
 } from '@areaform/core';
+import { objectType } from '@areaform/objects';
 import { CreateSpaceForm, AreaformEditor, Icon, useDocument } from '@areaform/editor/react';
 import type { PluginSource, View } from '@areaform/view';
 import { AreaformView } from '@areaform/view/react';
@@ -777,7 +778,7 @@ function Viewer({
     const viewRef = useRef<View | null>(null);
     const [zoom, setZoom] = useState(0);
 
-    const diagnostics = useMemo(() => diagnose(doc), [doc]);
+    const diagnostics = useMemo(() => diagnose(doc, { objectTypes: objectType }), [doc]);
     const highlight = useMemo(() => (selected ? [selected] : []), [selected]);
     const level = doc.levels.find((l) => l.id === levelId) ?? doc.levels[0]!;
 
@@ -959,6 +960,7 @@ function findElement(doc: AreaformDocument, ref: ElementRef): unknown {
         zone: level?.zones,
         obstacle: level?.obstacles,
         underlay: level?.underlays,
+        object: level?.objects,
     };
-    return lists[ref.kind]?.find((e) => e.id === ref.id);
+    return (lists[ref.kind] as { id: string }[] | undefined)?.find((e) => e.id === ref.id);
 }

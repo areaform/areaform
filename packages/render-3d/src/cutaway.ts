@@ -55,6 +55,13 @@ export function wallCut(anchor: [number, number], target: Vec3, cutaway: Cutaway
     return cutaway.amount * (1 - smoothstep(-CUT_SOFTNESS, CUT_SOFTNESS, depth));
 }
 
+/**
+ * How far names have become readable at the target, 0 to 1, from `textScale` (as `cutawayOf`
+ * takes it): Walls go down and furniture comes up by it.
+ */
+export const readability = (textScale: number): number =>
+    smoothstep(TEXT_START, TEXT_FULL, textScale);
+
 /** As GLSL's `smoothstep`. */
 function smoothstep(edge0: number, edge1: number, x: number): number {
     const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));

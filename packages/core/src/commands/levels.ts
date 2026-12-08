@@ -148,6 +148,7 @@ function levelDuplicate(doc: AreaformDocument, command: LevelDuplicate): Areafor
         obstacles: source.obstacles.map(fresh),
         underlays: source.underlays.map(fresh),
         ...(source.viewpoints && { viewpoints: source.viewpoints.map(fresh) }),
+        ...(source.objects && { objects: source.objects.map(fresh) }),
     };
     return { ...doc, levels: [...doc.levels, copy] };
 }

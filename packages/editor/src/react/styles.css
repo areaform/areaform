@@ -1059,3 +1059,218 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
 }
+
+/* The Object tool's catalogue: one row per Type, its footprint to scale, name and size. */
+.af-catalogue-group + .af-catalogue-group {
+    margin-top: 4px;
+}
+
+/* A group's heading: its name, how many, a chevron; folds and opens the cards. */
+.af-catalogue-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--af-text);
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+}
+
+.af-catalogue-count {
+    color: var(--af-muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.af-catalogue-chevron {
+    width: 16px;
+    height: 16px;
+    margin-inline-start: auto;
+    fill: none;
+    stroke: var(--af-muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(-90deg);
+    transition: transform 120ms ease-out;
+}
+
+.af-catalogue-heading[aria-expanded='true'] .af-catalogue-chevron {
+    transform: none;
+}
+
+.af-catalogue {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A grid, so each card fills its row: cards side by side are one height. */
+.af-catalogue > li {
+    display: grid;
+    min-width: 0;
+}
+
+.af-catalogue-card {
+    box-sizing: border-box;
+    display: grid;
+    /* One column as wide as the card: a picture's own 480 px never widens it (Safari). */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    width: 100%;
+    min-width: 0;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid var(--af-border);
+    border-radius: var(--af-radius);
+    background: var(--af-bg);
+    color: var(--af-text);
+    font: inherit;
+    text-align: start;
+    cursor: grab;
+    touch-action: none;
+    transition:
+        border-color 120ms ease-out,
+        box-shadow 120ms ease-out;
+}
+
+.af-catalogue-card:hover {
+    border-color: color-mix(in srgb, var(--af-text) 24%, transparent);
+}
+
+.af-catalogue-card:focus-visible {
+    outline: 2px solid var(--af-accent);
+    outline-offset: 1px;
+}
+
+.af-catalogue-card[aria-pressed='true'] {
+    border-color: var(--af-accent);
+    box-shadow: inset 0 0 0 1px var(--af-accent);
+}
+
+.af-catalogue-card[data-dragging] {
+    cursor: grabbing;
+    opacity: 0.6;
+}
+
+.af-catalogue-picture {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin-bottom: 6px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--af-text) 4%, transparent);
+}
+
+/* Laid over the tile, so the tile alone sets the size. */
+.af-catalogue-picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Two lines at most, so a long name keeps its length ("Meeting table, 2.4 m") in sight. */
+.af-catalogue-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.af-catalogue-size {
+    align-self: end;
+    color: var(--af-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.af-catalogue-footprint {
+    width: 40%;
+    height: auto;
+    fill: var(--af-bg);
+    stroke: var(--af-muted);
+    stroke-width: 1;
+}
+
+.af-catalogue-footprint .af-front {
+    stroke: var(--af-text);
+    stroke-width: 2;
+}
+
+/* The Type hovered or picked, under the cards: kept in sight at the foot of the sidebar. */
+.af-catalogue-details {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+    margin: 12px 0 0;
+    padding: 10px 0;
+    border-top: 1px solid var(--af-border);
+    background: var(--af-panel);
+}
+
+.af-catalogue-details .af-catalogue-picture {
+    grid-row: span 2;
+    margin: 0;
+}
+
+.af-catalogue-details .af-catalogue-about {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+}
+
+.af-catalogue-details h3 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+}
+
+.af-catalogue-details p {
+    margin: 2px 0 0;
+}
+
+.af-catalogue-details p + p {
+    margin-top: 6px;
+}
+
+.af-nowrap {
+    white-space: nowrap;
+}
+
+.af-props-picture {
+    margin-bottom: 8px;
+}
+
+.af-props-picture .af-catalogue-picture {
+    margin: 0;
+}
+
+/* The brand colour's notes under it, in This Space. */
+.af-space-panel .af-colour + .af-muted,
+.af-warning {
+    display: block;
+    margin-top: 4px;
+}
+
+.af-warning {
+    color: var(--af-danger);
+}

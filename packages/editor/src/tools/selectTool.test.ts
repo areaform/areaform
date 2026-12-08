@@ -205,3 +205,47 @@ describe('Select tool — deleting', () => {
         expect(s.level().walls).toEqual([]);
     });
 });
+
+describe('Select tool — box from anywhere', () => {
+    it('draws a box with ⌘ held even when the drag starts on a Zone, moving nothing', () => {
+        const s = scene();
+        const before = s.zone('Z1').shape.outer;
+        const steps = s.undoDepth();
+
+        // From inside Z1: a plain drag would move it; with ⌘ it is a box, holding nothing whole.
+        s.drag([3, 3], [9, 5], { meta: true });
+
+        expect(s.zone('Z1').shape.outer).toEqual(before);
+        expect(s.undoDepth()).toBe(steps);
+        expect(s.controller.getState().selection).toEqual([]);
+    });
+
+    it('starts a box on a Zone too, and adds to the selection with Shift', () => {
+        const s = scene();
+        s.click([7, 3]);
+
+        s.drag([3, 3], [1.5, 4.5], { meta: true });
+        expect(s.controller.getState().selection).toEqual([]);
+        s.click([7, 3]);
+        s.drag([1.5, 1.5], [4.5, 4.5], { meta: true, shift: true });
+
+        expect(s.controller.getState().selection).toEqual([
+            s.ref('zone', 'Z2'),
+            s.ref('zone', 'Z1'),
+        ]);
+    });
+
+    it('treats a ⌘-click with no drag as a plain click', () => {
+        const s = scene();
+
+        s.click([3, 3], { meta: true });
+        expect(s.controller.getState().selection).toEqual([s.ref('zone', 'Z1')]);
+        s.click([7, 3], { meta: true, shift: true });
+        expect(s.controller.getState().selection).toEqual([
+            s.ref('zone', 'Z1'),
+            s.ref('zone', 'Z2'),
+        ]);
+        s.click([15, 5], { meta: true });
+        expect(s.controller.getState().selection).toEqual([]);
+    });
+});

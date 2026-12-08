@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // URL, TextDecoder and import.meta.url, as in browsers (and Node): the build drops Node's types.
+        "lib": ["ES2023", "DOM"],
+        "types": ["node"]
+    },
+    "include": ["src", "scripts"]
+}

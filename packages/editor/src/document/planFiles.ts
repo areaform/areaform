@@ -86,10 +86,14 @@ export function describeLoadError(error: LoadError): string {
             return 'The plan has no Levels; it needs at least one.';
         case 'invalid-grid':
             return 'The grid step must be a number above 0.';
+        case 'invalid-accent':
+            return 'The brand colour must be written as #rrggbb, such as #2f6fdb.';
         case 'invalid-level':
             return `The Level “${error.id}” needs an elevation that is a number and a ceiling height above 0.`;
         case 'invalid-underlay':
             return `The image Underlay “${error.id}” has a position, scale or opacity that is not a usable number.`;
+        case 'invalid-object':
+            return `The Object “${error.id}” needs a Type, a position that is a number, and a rotation from 0 up to 360 degrees.`;
         case 'invalid-viewpoint':
             return `The Viewpoint “${error.id}” has a number out of range (a tilt from 0 to 90°, a distance above 0).`;
         case 'too-few-stops':

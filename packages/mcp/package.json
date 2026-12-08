@@ -44,6 +44,7 @@
     },
     "dependencies": {
         "@areaform/core": "workspace:*",
+        "@areaform/objects": "workspace:*",
         "@areaform/render-2d": "workspace:*",
         "@areaform/render-3d": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.1",

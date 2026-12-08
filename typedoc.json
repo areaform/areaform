@@ -8,6 +8,7 @@
         "packages/render-3d",
         "packages/view",
         "packages/wayfinding",
+        "packages/objects",
         "packages/editor",
         "packages/mcp"
     ],

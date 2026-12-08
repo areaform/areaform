@@ -2,7 +2,7 @@
 
 What changed in each release of the Areaform packages. Each package's own `CHANGELOG.md` (in `packages/<name>/`, and on npm) lists its changes in detail.
 
-The packages are at 0.x: a minor version (0.2.0) can change the API, a patch (0.1.1) does not. `@areaform/core`, `render-2d`, `render-3d`, `view`, `wayfinding` and `editor` always share one version; `@areaform/mcp` has its own.
+The packages are at 0.x: a minor version (0.2.0) can change the API, a patch (0.1.1) does not. `@areaform/core`, `render-2d`, `render-3d`, `view`, `wayfinding`, `objects` and `editor` always share one version; `@areaform/mcp` has its own.
 
 ## 0.3.0
 

@@ -8,6 +8,7 @@ import {
     type Connection,
     type Id,
     type Level,
+    type PlacedObject,
     type Underlay,
     type Viewpoint,
 } from '../model.ts';
@@ -21,6 +22,7 @@ export type InvariantError =
     | { code: 'no-levels' }
     /** A Grid Step that is not a positive number. */
     | { code: 'invalid-grid' }
+    | { code: 'invalid-accent' }
     /** Non-finite elevation, or a ceiling height that is not positive. */
     | { code: 'invalid-level'; id: Id }
     | { code: 'invalid-underlay'; id: Id }
@@ -29,6 +31,8 @@ export type InvariantError =
      * of 0 or less, or a negative time; also an `index` outside its Level's list.
      */
     | { code: 'invalid-viewpoint'; id: Id }
+    /** An Object with no Type, a position that is not finite, or a rotation outside 0 to 360°. */
+    | { code: 'invalid-object'; id: Id }
     | { code: 'too-few-stops'; id: Id }
     | { code: 'duplicate-stop'; id: Id; levelId: Id }
     /** A self-intersecting, degenerate or non-finite ring in an Outline, Zone, Obstacle or Stop. */
@@ -88,11 +92,17 @@ export function checkInvariants(doc: AreaformDocument): InvariantError[] {
             if (!isValidViewpoint(viewpoint))
                 errors.push({ code: 'invalid-viewpoint', id: viewpoint.id });
         }
+        for (const object of level.objects ?? []) {
+            claim(object.id);
+            if (!isValidObject(object)) errors.push({ code: 'invalid-object', id: object.id });
+        }
     }
     if (doc.levels.length === 0) errors.push({ code: 'no-levels' });
     if (!(doc.grid.step > 0) || !Number.isFinite(doc.grid.step))
         errors.push({ code: 'invalid-grid' });
     if (doc.languages && !validLanguages(doc.languages)) errors.push({ code: 'invalid-languages' });
+    if (doc.accent !== undefined && !/^#[0-9a-f]{6}$/i.test(doc.accent))
+        errors.push({ code: 'invalid-accent' });
     const categoryIds = new Set<string>();
     for (const category of doc.categories ?? []) {
         if (
@@ -110,6 +120,17 @@ export function checkInvariants(doc: AreaformDocument): InvariantError[] {
     }
 
     return errors;
+}
+
+function isValidObject(object: PlacedObject): boolean {
+    return (
+        typeof object.type === 'string' &&
+        object.type.trim() !== '' &&
+        object.position.every(Number.isFinite) &&
+        Number.isFinite(object.rotation) &&
+        object.rotation >= 0 &&
+        object.rotation < 360
+    );
 }
 
 function checkWalls(level: Level): InvariantError[] {

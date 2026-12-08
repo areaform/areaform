@@ -3,6 +3,7 @@
 // Document reloaded from JSON diffs as unchanged.
 import type { ElementRef } from '../elements.ts';
 import type {
+    PlacedObject,
     Connection,
     AreaformDocument,
     Id,
@@ -23,7 +24,7 @@ export type LevelProps = Omit<Level, ElementListKey>;
 
 /** The Element lists of a Level. */
 export type ElementListKey =
-    'wallNodes' | 'walls' | 'openings' | 'zones' | 'obstacles' | 'underlays';
+    'wallNodes' | 'walls' | 'openings' | 'zones' | 'obstacles' | 'underlays' | 'objects';
 
 /** Each Level Element kind (as in an `ElementRef`) and its type. */
 export interface ElementValues {
@@ -32,6 +33,7 @@ export interface ElementValues {
     opening: Opening;
     zone: Zone;
     obstacle: Obstacle;
+    object: PlacedObject;
     underlay: Underlay;
 }
 
@@ -64,6 +66,7 @@ const LISTS = [
     ['zone', 'zones'],
     ['obstacle', 'obstacles'],
     ['underlay', 'underlays'],
+    ['object', 'objects'],
 ] as const;
 
 /**
@@ -128,15 +131,15 @@ function diffElements(prev: Level, next: Level, result: DocumentDiff): void {
     const levelId = next.id;
     for (const [kind, key] of LISTS) {
         if (prev[key] === next[key]) continue;
-        const before = new Map<Id, unknown>(prev[key].map((e) => [e.id, e]));
-        const after = new Set<Id>(next[key].map((e) => e.id));
-        for (const element of next[key]) {
+        const before = new Map<Id, unknown>((prev[key] ?? []).map((e) => [e.id, e]));
+        const after = new Set<Id>((next[key] ?? []).map((e) => e.id));
+        for (const element of next[key] ?? []) {
             const old = before.get(element.id);
             const entry = { ref: { kind, id: element.id, levelId }, value: element } as DiffEntry;
             if (old === undefined) result.added.push(entry);
             else if (old !== element && !equal(old, element)) result.updated.push(entry);
         }
-        for (const element of prev[key]) {
+        for (const element of prev[key] ?? []) {
             if (!after.has(element.id)) result.removed.push({ kind, id: element.id, levelId });
         }
     }
@@ -144,7 +147,7 @@ function diffElements(prev: Level, next: Level, result: DocumentDiff): void {
 
 function elementsOf(level: Level): DiffEntry[] {
     return LISTS.flatMap(([kind, key]) =>
-        level[key].map(
+        (level[key] ?? []).map(
             (element) =>
                 ({ ref: { kind, id: element.id, levelId: level.id }, value: element }) as DiffEntry,
         ),

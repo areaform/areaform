@@ -245,6 +245,9 @@ importers:
       '@areaform/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@areaform/objects':
+        specifier: workspace:*
+        version: link:../../packages/objects
       '@areaform/render-2d':
         specifier: workspace:*
         version: link:../../packages/render-2d
@@ -297,6 +300,9 @@ importers:
       '@areaform/core':
         specifier: workspace:*
         version: link:../core
+      '@areaform/objects':
+        specifier: workspace:*
+        version: link:../objects
       '@areaform/render-2d':
         specifier: workspace:*
         version: link:../render-2d
@@ -331,6 +337,9 @@ importers:
       '@areaform/core':
         specifier: workspace:*
         version: link:../core
+      '@areaform/objects':
+        specifier: workspace:*
+        version: link:../objects
       '@areaform/render-2d':
         specifier: workspace:*
         version: link:../render-2d
@@ -354,11 +363,23 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/objects:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      vitest:
+        specifier: ^5.0.5
+        version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/render-2d:
     dependencies:
       '@areaform/core':
         specifier: workspace:*
         version: link:../core
+      '@areaform/objects':
+        specifier: workspace:*
+        version: link:../objects
       pixi.js:
         specifier: ^8.22.0
         version: 8.22.0
@@ -372,6 +393,9 @@ importers:
       '@areaform/core':
         specifier: workspace:*
         version: link:../core
+      '@areaform/objects':
+        specifier: workspace:*
+        version: link:../objects
       '@areaform/render-2d':
         specifier: workspace:*
         version: link:../render-2d
