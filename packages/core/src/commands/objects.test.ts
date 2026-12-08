@@ -1,0 +1,325 @@
+import { describe, expect, it } from 'vitest';
+import {
+    createEditor,
+    createSpace,
+    diagnose,
+    diff,
+    fromJSON,
+    MAX_OBJECTS_PER_LEVEL,
+    objectFront,
+    objectRing,
+    objectZone,
+    toJSON,
+    type Command,
+    type Diagnostic,
+    type ObjectTypeInfo,
+    type PlacedObject,
+} from '../index.ts';
+
+/** A 20 × 10 office; Commands are applied in turn and must all be accepted. */
+function office(...commands: ((levelId: string) => Command)[]) {
+    const editor = createEditor(createSpace({ name: 'Office', kind: 'office', size: [20, 10] }));
+    const levelId = editor.getDocument().levels[0]!.id;
+    for (const command of commands) {
+        const result = editor.exec(command(levelId));
+        if (!result.ok) throw new Error(JSON.stringify(result.errors));
+    }
+    return {
+        editor,
+        levelId,
+        doc: () => editor.getDocument(),
+        objects: () => editor.getDocument().levels[0]!.objects,
+    };
+}
+
+const place =
+    (object: Partial<PlacedObject> & { id: string }) =>
+    (levelId: string): Command => ({
+        type: 'object.add',
+        levelId,
+        object: { type: 'desk-1.6m', position: [5, 5], rotation: 0, ...object },
+    });
+
+const TYPES: Record<string, ObjectTypeInfo> = {
+    'desk-1.6m': { footprint: [1.6, 0.8] },
+    'shelf-1.2m': { footprint: [1.2, 0.4] },
+    'chair-office': { footprint: [0.54, 0.57], tucks: true },
+};
+const problems = (doc: ReturnType<ReturnType<typeof office>['doc']>): Diagnostic[] =>
+    diagnose(doc, { objectTypes: (type) => TYPES[type] }).filter(
+        (d) => d.code.startsWith('object') || d.code === 'too-many-objects',
+    );
+
+describe('Object Commands', () => {
+    it('places, moves, turns and removes an Object; a Level with none drops the list', () => {
+        const { editor, levelId, objects } = office(place({ id: 'D1' }));
+        expect(objects()).toEqual([{ id: 'D1', type: 'desk-1.6m', position: [5, 5], rotation: 0 }]);
+        editor.exec({
+            type: 'object.update',
+            levelId,
+            objectId: 'D1',
+            changes: { position: [6, 5], rotation: 90 },
+        });
+        expect(objects()![0]).toMatchObject({ position: [6, 5], rotation: 90 });
+        editor.exec({ type: 'object.delete', levelId, objectId: 'D1' });
+        expect(editor.getDocument().levels[0]).not.toHaveProperty('objects');
+        editor.undo();
+        expect(objects()).toHaveLength(1);
+    });
+
+    it('gives an Object an id when none is given, and rejects one it does not have', () => {
+        const { editor, levelId, objects } = office();
+        editor.exec({
+            type: 'object.add',
+            levelId,
+            object: { type: 'shelf-1.2m', position: [1, 1], rotation: 180 },
+        });
+        expect(objects()![0]!.id).toEqual(expect.any(String));
+        expect(editor.exec({ type: 'object.delete', levelId, objectId: 'nope' }).ok).toBe(false);
+    });
+
+    it('refuses an Object with no Type, a position or rotation off the numbers', () => {
+        const { editor, levelId } = office();
+        const add = (object: Partial<PlacedObject>) =>
+            editor.exec({
+                type: 'object.add',
+                levelId,
+                object: {
+                    type: 'desk-1.6m',
+                    position: [1, 1],
+                    rotation: 0,
+                    ...object,
+                } as PlacedObject,
+            }).ok;
+        expect(add({ type: ' ' })).toBe(false);
+        expect(add({ position: [Number.NaN, 1] })).toBe(false);
+        expect(add({ rotation: Number.NaN })).toBe(false);
+        expect(add({ rotation: Number.POSITIVE_INFINITY })).toBe(false);
+        expect(add({})).toBe(true);
+    });
+
+    it('keeps a rotation in degrees within 0 to 360, to a tenth', () => {
+        const { editor, levelId, objects } = office(place({ id: 'D1' }));
+        const turn = (rotation: number) => {
+            editor.exec({ type: 'object.update', levelId, objectId: 'D1', changes: { rotation } });
+            return objects()![0]!.rotation;
+        };
+        expect(turn(67.98)).toBe(68);
+        expect(turn(67.24)).toBe(67.2);
+        expect(turn(-90)).toBe(270);
+        expect(turn(450)).toBe(90);
+        expect(turn(359.97)).toBe(0);
+        // A saved rotation outside the range is refused on load, as any broken value is.
+        const { doc } = office(place({ id: 'D1' }));
+        const json = JSON.parse(toJSON(doc()));
+        json.levels[0].objects[0].rotation = 360;
+        expect(fromJSON(JSON.stringify(json)).ok).toBe(false);
+    });
+
+    it('copies Objects with a Level, with new ids', () => {
+        const { editor, levelId, doc } = office(place({ id: 'D1' }));
+        editor.exec({ type: 'level.duplicate', levelId });
+        const copy = doc().levels[1]!.objects!;
+        expect(copy).toHaveLength(1);
+        expect(copy[0]!.id).not.toBe('D1');
+        expect(copy[0]).toMatchObject({ type: 'desk-1.6m', position: [5, 5] });
+    });
+
+    it('saves and loads Objects, keeps an unknown Type, and a repair drops a broken Object', () => {
+        const { doc } = office(place({ id: 'D1' }), place({ id: 'Q1', type: 'sofa-9m' }));
+        const loaded = fromJSON(toJSON(doc()));
+        expect(loaded.ok && loaded.doc.levels[0]!.objects!.map((o) => o.type)).toEqual([
+            'desk-1.6m',
+            'sofa-9m',
+        ]);
+        const json = JSON.parse(toJSON(doc()));
+        json.levels[0].objects[0].rotation = -7;
+        expect(fromJSON(JSON.stringify(json)).ok).toBe(false);
+        const repaired = fromJSON(JSON.stringify(json), { repair: true });
+        expect(repaired.ok && repaired.doc.levels[0]!.objects!.map((o) => o.id)).toEqual(['Q1']);
+    });
+
+    it('reports added, changed and removed Objects in a diff', () => {
+        const { editor, levelId, doc } = office(place({ id: 'D1' }));
+        const before = doc();
+        editor.exec({ type: 'object.update', levelId, objectId: 'D1', changes: { rotation: 180 } });
+        editor.exec({
+            type: 'object.add',
+            levelId,
+            object: { id: 'D2', type: 'desk-1.6m', position: [9, 5], rotation: 0 },
+        });
+        const changes = diff(before, doc());
+        expect(changes.updated.map((e) => e.ref)).toEqual([{ kind: 'object', id: 'D1', levelId }]);
+        expect(changes.added.map((e) => e.ref)).toEqual([{ kind: 'object', id: 'D2', levelId }]);
+    });
+});
+
+describe('where an Object stands', () => {
+    it('turns its footprint by its rotation, front south at 0, then east, north, west', () => {
+        const desk: PlacedObject = { id: 'D', type: 'desk-1.6m', position: [5, 5], rotation: 0 };
+        expect(objectRing(desk, [1.6, 0.8])).toEqual([
+            [4.2, 4.6],
+            [5.8, 4.6],
+            [5.8, 5.4],
+            [4.2, 5.4],
+        ]);
+        expect(objectRing({ ...desk, rotation: 90 }, [1.6, 0.8])).toEqual([
+            [5.4, 4.2],
+            [5.4, 5.8],
+            [4.6, 5.8],
+            [4.6, 4.2],
+        ]);
+        expect([0, 90, 180, 270].map(objectFront)).toEqual([
+            [0, -1],
+            [1, 0],
+            [0, 1],
+            [-1, 0],
+        ]);
+        const [x, y] = objectFront(45);
+        expect([x, y].map((v) => Number(v.toFixed(6)))).toEqual([0.707107, -0.707107]);
+        // At 45° the corners lie on the axes through its centre.
+        const square = objectRing({ ...desk, rotation: 45 }, [1, 1]);
+        expect(square.map(([x]) => Number(x.toFixed(6)))).toEqual([5, 5.707107, 5, 4.292893]);
+    });
+
+    it('reports turned Objects by their own shape, not the box round them', () => {
+        // Two 1 m squares turned 45°, side by side on a diagonal: their boxes overlap, they do not.
+        const square = (id: string, position: [number, number]) => (levelId: string) =>
+            ({
+                type: 'object.add',
+                levelId,
+                object: { id, type: 'square', position, rotation: 45 },
+            }) as Command;
+        const overlaps = (gap: number) => {
+            const { doc } = office(square('A', [5, 5]), square('B', [5 + gap, 5 + gap]));
+            return diagnose(doc(), { objectTypes: () => ({ footprint: [1, 1] }) }).filter(
+                (d) => d.code === 'object-overlap',
+            ).length;
+        };
+        // Facing edges x + y = ±0.707 from each centre: apart once the step passes 0.707.
+        expect(overlaps(0.75)).toBe(0);
+        expect(overlaps(0.6)).toBe(1);
+    });
+
+    it('stands in the topmost Zone holding its centre', () => {
+        const { doc } = office(
+            (levelId) => ({
+                type: 'zone.add',
+                levelId,
+                zone: {
+                    id: 'Z',
+                    shape: {
+                        outer: [
+                            [0, 0],
+                            [10, 0],
+                            [10, 10],
+                            [0, 10],
+                        ],
+                    },
+                },
+            }),
+            place({ id: 'D1' }),
+        );
+        const level = doc().levels[0]!;
+        expect(objectZone(level, level.objects![0]!)?.id).toBe('Z');
+    });
+});
+
+describe('Object Problems', () => {
+    it('finds an Object off the floor', () => {
+        const { doc } = office(
+            place({ id: 'D1', position: [19.5, 5] }),
+            place({ id: 'D2', position: [10, 5] }),
+        );
+        expect(problems(doc())).toEqual([
+            {
+                code: 'object-off-floor',
+                ref: { kind: 'object', id: 'D1', levelId: doc().levels[0]!.id },
+            },
+        ]);
+    });
+
+    it('lets shelves stand end to end and a chair under a desk, but not two desks over each other', () => {
+        const { doc } = office(
+            place({ id: 'S1', type: 'shelf-1.2m', position: [3, 1] }),
+            place({ id: 'S2', type: 'shelf-1.2m', position: [4.2, 1] }),
+            place({ id: 'D1', position: [8, 5] }),
+            place({ id: 'C1', type: 'chair-office', position: [8, 4.8] }),
+            place({ id: 'D2', position: [8.5, 5.2] }),
+        );
+        expect(
+            problems(doc()).map((d) => [d.code, d.ref.id, 'other' in d ? d.other.id : null]),
+        ).toEqual([['object-overlap', 'D1', 'D2']]);
+    });
+
+    it('finds an Object overlapping a Wall, but not one standing against it', () => {
+        const { doc } = office(
+            (levelId) => ({
+                type: 'wall.add',
+                levelId,
+                id: 'W',
+                a: [0, 5],
+                b: [20, 5],
+                thickness: 0.2,
+            }),
+            place({ id: 'S1', type: 'shelf-1.2m', position: [3, 5.3] }),
+            place({ id: 'S2', type: 'shelf-1.2m', position: [8, 5.1] }),
+        );
+        const found = problems(doc());
+        expect(found.map((d) => d.ref.id)).toEqual(['S2']);
+        expect(found[0]).toMatchObject({
+            code: 'object-overlap',
+            other: { kind: 'wall', id: 'W' },
+        });
+    });
+
+    it('finds an Object in a Restricted Zone', () => {
+        const { doc } = office(
+            (levelId) => ({
+                type: 'zone.add',
+                levelId,
+                zone: {
+                    id: 'A',
+                    restricted: true,
+                    shape: {
+                        outer: [
+                            [0, 0],
+                            [20, 0],
+                            [20, 2],
+                            [0, 2],
+                        ],
+                    },
+                },
+            }),
+            place({ id: 'D1', position: [5, 1] }),
+        );
+        expect(problems(doc())[0]).toMatchObject({
+            code: 'object-in-restricted',
+            other: { kind: 'zone', id: 'A' },
+        });
+    });
+
+    it('draws an unknown Type as a 0.6 m box, and warns past 3,000 Objects on a Level', () => {
+        const { doc } = office(place({ id: 'Q1', type: 'sofa-9m', position: [19.75, 5] }));
+        expect(problems(doc()).map((d) => d.code)).toEqual(['object-off-floor']);
+        const level = doc().levels[0]!;
+        const many = Array.from({ length: MAX_OBJECTS_PER_LEVEL + 1 }, (_, i): PlacedObject => ({
+            id: `P${i}`,
+            type: 'plant',
+            position: [0.5 + (i % 30) * 0.6, 0.5 + Math.floor(i / 30) * 0.08],
+            rotation: 0,
+        }));
+        const crowded = { ...doc(), levels: [{ ...level, objects: many }] };
+        expect(
+            diagnose(crowded, { objectTypes: () => ({ footprint: [0.05, 0.05] }) }).filter(
+                (d) => d.code === 'too-many-objects',
+            ),
+        ).toEqual([
+            {
+                code: 'too-many-objects',
+                ref: { kind: 'level', id: level.id },
+                count: MAX_OBJECTS_PER_LEVEL + 1,
+            },
+        ]);
+    });
+});

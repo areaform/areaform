@@ -1,0 +1,8 @@
+The models in this folder (*.glb, and the scripts that build them) are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+You may use, share and adapt them for any purpose, commercial included, as long as you credit
+their author: "Object models by Areaform (areaform.app), CC BY 4.0".
+
+The code of @areaform/objects outside this folder is MIT-licensed; see ../LICENSE.

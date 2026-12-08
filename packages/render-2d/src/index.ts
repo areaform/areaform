@@ -17,6 +17,7 @@ export {
 export {
     buildScene,
     zoneLabelBoxes,
+    type Halo,
     type SceneItem,
     type AssetResolver,
     type SceneOptions,
@@ -43,7 +44,9 @@ export { categoryIconBodies, categoryIconIds, categoryIcons } from './icons/cate
 export { iconCollection, iconSvg } from './icons/collection.ts';
 export { containIn, loadSvgImage } from './icons/svgImage.ts';
 export {
+    blend,
     darker,
+    drawnZoneColor,
     defaultTheme,
     mergeStyles,
     themeWithCategories,
@@ -60,7 +63,7 @@ export {
     type RulerTick,
     type RulerTicks,
 } from './rulers.ts';
-export { hitTest } from './hitTest.ts';
+export { hitTest, objectAt } from './hitTest.ts';
 export { cooperativeTouch, wheelGoesToPage, type GestureHint, type Gestures } from './gestures.ts';
 export {
     createRenderer,

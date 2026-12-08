@@ -114,6 +114,7 @@ function repairOne(doc: AreaformDocument, error: InvariantError): AreaformDocume
         case 'degenerate-wall':
         case 'invalid-underlay':
         case 'invalid-viewpoint':
+        case 'invalid-object':
         case 'invalid-opening':
             return removeLast(doc, error.id);
         case 'too-few-stops':
@@ -145,6 +146,12 @@ function repairOne(doc: AreaformDocument, error: InvariantError): AreaformDocume
             const others: AreaformDocument = { ...doc };
             delete others.categories;
             return rest.length > 0 ? { ...others, categories: rest } : others;
+        }
+        case 'invalid-accent': {
+            // Not a colour: the plan keeps Areaform's own accent.
+            const rest: AreaformDocument = { ...doc };
+            delete rest.accent;
+            return rest;
         }
         case 'invalid-level':
         case 'invalid-grid':
@@ -183,7 +190,14 @@ function removeLast(doc: AreaformDocument, id: Id): AreaformDocument | null {
     const lists = ['wallNodes', 'walls', 'openings', 'zones', 'obstacles', 'underlays'] as const;
     for (let i = doc.levels.length - 1; i >= 0; i--) {
         const level = doc.levels[i]!;
-        // A Level's Viewpoints come after its Elements, as the Invariants claim their ids.
+        // A Level's Objects and Viewpoints come after its Elements, as the Invariants claim their
+        // ids: the Objects last.
+        if (level.objects?.some(isTarget)) {
+            const objects = withoutLast(level.objects, isTarget);
+            const updated: Level = { ...level, objects };
+            if (objects.length === 0) delete updated.objects;
+            return { ...doc, levels: doc.levels.map((l, j) => (j === i ? updated : l)) };
+        }
         if (level.viewpoints?.some(isTarget)) {
             const updated: Level = {
                 ...level,

@@ -1,0 +1,47 @@
+{
+    "name": "@areaform/objects",
+    "version": "0.3.0",
+    "license": "MIT AND CC-BY-4.0",
+    "description": "Areaform's built-in catalogue of Objects: low-poly furniture and pot plants for plans in 3D",
+    "homepage": "https://github.com/areaform/areaform/tree/main/packages/objects#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/areaform/areaform.git",
+        "directory": "packages/objects"
+    },
+    "bugs": {
+        "url": "https://github.com/areaform/areaform/issues"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": "./src/index.ts",
+        "./models/*": "./models/*"
+    },
+    "files": [
+        "dist",
+        "models/*.glb",
+        "models/LICENSE",
+        "LICENSE",
+        "CHANGELOG.md"
+    ],
+    "publishConfig": {
+        "exports": {
+            ".": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            },
+            "./models/*": "./models/*"
+        }
+    },
+    "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc -p tsconfig.json",
+        "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+        "footprints": "node scripts/footprints.ts"
+    },
+    "devDependencies": {
+        "@types/node": "^24.19.2",
+        "vitest": "^5.0.5"
+    }
+}

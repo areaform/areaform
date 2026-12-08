@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
     buildScene,
     defaultTheme,
+    drawnZoneColor,
     zoneLabelBoxes,
     type Box,
     type SceneItem,
@@ -538,6 +539,40 @@ describe('walls and openings', () => {
         expect(inside('P')).toBeUndefined();
     });
 
+    it('marks a free Opening, drawn as a narrow gap, and not one in a Wall', () => {
+        const { doc, G } = expo(
+            (G) => ({
+                type: 'wall.add',
+                levelId: G,
+                id: 'W',
+                a: [0, 5],
+                b: [10, 5],
+                thickness: 0.2,
+            }),
+            (G) => ({
+                type: 'opening.add',
+                levelId: G,
+                opening: { id: 'D', kind: 'door', width: 1, host: 'wall', wallId: 'W', offset: 3 },
+            }),
+            (G) => ({
+                type: 'opening.add',
+                levelId: G,
+                opening: {
+                    id: 'F',
+                    kind: 'entrance',
+                    width: 2,
+                    host: 'free',
+                    position: [0, 12],
+                    angle: Math.PI / 2,
+                },
+            }),
+        );
+        const scene = buildScene(doc, G, { zoom: 20 });
+
+        expect(byRef(scene, 'F')[0]).toMatchObject({ type: 'opening', free: true });
+        expect(byRef(scene, 'D')[0]).not.toHaveProperty('free');
+    });
+
     it('draws emergency exits in their own colour', () => {
         const { doc, G } = expo((G) => ({
             type: 'opening.add',
@@ -610,5 +645,160 @@ describe('walls and openings', () => {
         ]);
         expect(images({ zoom: 10 })).toMatchObject([{ src: 'source.png' }]);
         expect(doc.levels[0]!.underlays[0]!.src).toBe('source.png');
+    });
+});
+
+describe('objects', () => {
+    const object =
+        (id: string, type: string, position: Vec2, rotation = 0) =>
+        (levelId: string): Command => ({
+            type: 'object.add',
+            levelId,
+            object: { id, type, position, rotation },
+        });
+    const objectsOf = (items: SceneItem[]) =>
+        items.filter((i): i is Extract<SceneItem, { type: 'object' }> => i.type === 'object');
+
+    it('draws footprints over the Zones and under the Walls', () => {
+        const { doc, G } = expo(
+            booth('A', 10, 10),
+            object('desk', 'desk-1.6m', [11.5, 11.5]),
+            (G) => ({ type: 'wall.add', levelId: G, a: [0, 0], b: [10, 0], thickness: 0.2 }),
+        );
+        const items = buildScene(doc, G, { zoom: 40 });
+        const at = (kind: string) => items.findIndex((i) => i.ref.kind === kind);
+        expect(at('object')).toBeGreaterThan(at('zone'));
+        expect(at('object')).toBeLessThan(at('wall'));
+    });
+
+    it('turns the footprint by its rotation and marks the front in the Editor', () => {
+        const { doc, G } = expo(object('desk', 'desk-1.6m', [5, 5], 67.5));
+        const [item] = objectsOf(buildScene(doc, G, { zoom: 40, objects: 'edit' }));
+        expect(item!.size).toEqual([1.6, 0.8]);
+        expect(item!.angle).toBeCloseTo((67.5 * Math.PI) / 180);
+        expect(item!.front).toBe(true);
+        expect(item!.style.fill).toBe(defaultTheme.object.fill);
+    });
+
+    it('draws faint footprints without a front for visitors, and none when off', () => {
+        const { doc, G } = expo(object('desk', 'desk-1.6m', [5, 5]));
+        const [faint] = objectsOf(buildScene(doc, G, { zoom: 40 }));
+        expect(faint!.front).toBeUndefined();
+        expect(faint!.style).toEqual(defaultTheme.objectFaint);
+        expect(objectsOf(buildScene(doc, G, { zoom: 40, objects: 'off' }))).toEqual([]);
+    });
+
+    it('draws a pot plant round, an unknown Type as a plain box', () => {
+        const { doc, G } = expo(
+            object('plant', 'plant-pot', [5, 5]),
+            object('mystery', 'no-such-type', [8, 5]),
+        );
+        const [plant, mystery] = objectsOf(buildScene(doc, G, { zoom: 40, objects: 'edit' }));
+        expect(plant!.round).toBe(true);
+        expect(plant!.front).toBeUndefined();
+        expect(mystery!.round).toBeUndefined();
+        expect(mystery!.size).toEqual([0.6, 0.6]);
+    });
+
+    it('puts chairs under desks, so a desk covers a chair pushed under it', () => {
+        const { doc, G } = expo(
+            object('desk', 'desk-1.6m', [5, 5]),
+            object('chair', 'chair-office', [5, 4.8]),
+        );
+        expect(objectsOf(buildScene(doc, G, { zoom: 40 })).map((i) => i.ref.id)).toEqual([
+            'chair',
+            'desk',
+        ]);
+    });
+
+    it('leaves out Objects in a Zone the host hides, and those too small to see', () => {
+        const { doc, G } = expo(
+            booth('A', 10, 10),
+            object('in', 'shelf-1.2m', [11.5, 11.5]),
+            object('out', 'shelf-1.2m', [5, 5]),
+        );
+        const hidden = buildScene(doc, G, {
+            zoom: 40,
+            styleResolver: (ref) => (ref.id === 'A' ? { opacity: 0 } : undefined),
+        });
+        expect(objectsOf(hidden).map((i) => i.ref.id)).toEqual(['out']);
+        expect(objectsOf(buildScene(doc, G, { zoom: 1 }))).toEqual([]);
+    });
+
+    it('fades Objects outside the focused Zones', () => {
+        const { doc, G } = expo(
+            booth('A', 10, 10),
+            object('in', 'shelf-1.2m', [11.5, 11.5]),
+            object('out', 'shelf-1.2m', [5, 5]),
+        );
+        const [inside, outside] = objectsOf(buildScene(doc, G, { zoom: 40, focus: ['A'] }));
+        expect(inside!.style.opacity).toBe(defaultTheme.objectFaint.opacity);
+        expect(outside!.style.opacity).toBeCloseTo(
+            defaultTheme.objectFaint.opacity! * defaultTheme.unfocusedLabelOpacity,
+        );
+    });
+
+    it('fades the front bar with its Object, whatever opacity the Theme gives Objects', () => {
+        const { doc, G } = expo(
+            booth('A', 10, 10),
+            object('in', 'shelf-1.2m', [11.5, 11.5]),
+            object('out', 'shelf-1.2m', [5, 5]),
+        );
+        const theme = { ...defaultTheme, object: { ...defaultTheme.object, opacity: 0.5 } };
+        const [inside, outside] = objectsOf(
+            buildScene(doc, G, { zoom: 40, objects: 'edit', focus: ['A'], theme }),
+        );
+        expect(inside!.frontStyle!.opacity).toBe(1);
+        expect(outside!.frontStyle!.opacity).toBe(defaultTheme.unfocusedLabelOpacity);
+    });
+});
+
+describe('name halo', () => {
+    const labelOf = (items: SceneItem[], id: string) =>
+        items.find((i) => i.type === 'label' && i.ref.id === id) as
+            Extract<SceneItem, { type: 'label' }> | undefined;
+
+    it("puts a halo round a name in its Zone's colour as drawn, the host's look included", () => {
+        const { doc, G } = expo(booth('A', 10, 10), booth('B', 20, 10));
+        const items = buildScene(doc, G, {
+            zoom: 40,
+            styleResolver: (ref) => (ref.id === 'B' ? { fill: '#ff0000' } : undefined),
+        });
+        expect(labelOf(items, 'A')!.halo).toEqual({
+            color: defaultTheme.categories.booth!.fill,
+            width: defaultTheme.labelHalo.width,
+        });
+        expect(labelOf(items, 'B')!.halo!.color).toBe('#ff0000');
+    });
+
+    it('lays a see-through Zone over the floor, and never changes the name’s own colour', () => {
+        const { doc, G } = expo(booth('A', 10, 10, { labelColor: '#ffffff' }));
+        const items = buildScene(doc, G, {
+            zoom: 40,
+            styleResolver: () => ({ fill: '#000000', opacity: 0.5 }),
+        });
+        const label = labelOf(items, 'A')!;
+        expect(label.style.fill).toBe('#ffffff');
+        // Half black over the floor's #f7f6f2.
+        expect(label.halo!.color).toBe('#7c7b79');
+    });
+
+    it("takes the Theme's colour when it gives one, and draws none at width 0", () => {
+        const { doc, G } = expo(booth('A', 10, 10));
+        const fixed = { ...defaultTheme, labelHalo: { width: 3, color: '#ffffff' } };
+        expect(labelOf(buildScene(doc, G, { zoom: 40, theme: fixed }), 'A')!.halo).toEqual({
+            color: '#ffffff',
+            width: 3,
+        });
+        const none = { ...defaultTheme, labelHalo: { width: 0 } };
+        expect(labelOf(buildScene(doc, G, { zoom: 40, theme: none }), 'A')!.halo).toBeUndefined();
+    });
+});
+
+describe('drawnZoneColor', () => {
+    it('is the fill over the floor at its opacity, or the floor without a fill', () => {
+        expect(drawnZoneColor({ fill: '#ff0000' }, '#ffffff')).toBe('#ff0000');
+        expect(drawnZoneColor({ fill: '#000000', opacity: 0.5 }, '#ffffff')).toBe('#808080');
+        expect(drawnZoneColor({}, '#f7f6f2')).toBe('#f7f6f2');
     });
 });

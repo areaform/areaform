@@ -18,7 +18,7 @@ export {
     type Transaction,
 } from './editor.ts';
 export { isViewpointTilt, type InvariantError } from './checks/invariants.ts';
-export { boundingBox, type Box } from './geometry/geometry.ts';
+export { boundingBox, ringWithinShape, type Box } from './geometry/geometry.ts';
 export {
     containsPoint,
     containsRing,
@@ -84,7 +84,22 @@ export {
     textIn,
     translationIn,
 } from './languages.ts';
-export { diagnose, type DiagnoseOptions, type Diagnostic } from './checks/diagnostics.ts';
+export {
+    diagnose,
+    type DiagnoseOptions,
+    type Diagnostic,
+    type ObjectTypeInfo,
+} from './checks/diagnostics.ts';
+export {
+    MAX_OBJECTS_PER_LEVEL,
+    objectFront,
+    objectsTakeZoneColour,
+    objectRing,
+    objectZone,
+    inObjectFrame,
+    normalRotation,
+    UNKNOWN_OBJECT_FOOTPRINT,
+} from './geometry/objects.ts';
 export {
     diff,
     type DiffEntry,

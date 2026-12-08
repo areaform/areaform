@@ -42,4 +42,14 @@ describe('space.update', () => {
 
         expect(result).toMatchObject({ ok: false, errors: [{ code: 'invalid-grid' }] });
     });
+
+    it("sets the owner's brand colour, and refuses one that is not #rrggbb", () => {
+        const editor = hall();
+
+        expect(editor.exec({ type: 'space.update', changes: { accent: '#c2410c' } }).ok).toBe(true);
+        expect(editor.getDocument().accent).toBe('#c2410c');
+        expect(editor.exec({ type: 'space.update', changes: { accent: 'orange' } }).ok).toBe(false);
+        expect(editor.exec({ type: 'space.update', changes: { accent: undefined } }).ok).toBe(true);
+        expect(editor.getDocument()).not.toHaveProperty('accent');
+    });
 });

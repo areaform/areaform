@@ -33,6 +33,7 @@ import { createPlaceTool, type PickedPlace } from '../tools/place.ts';
 import { createDoorTool } from '../tools/door.ts';
 import { createOutlineTool, type OutlineMode } from '../tools/outline.ts';
 import { createRulerTool } from '../tools/ruler.ts';
+import { createObjectTool } from '../tools/object.ts';
 import { createSelectTool } from '../tools/select.ts';
 import { connectionTool, obstacleTool, zoneTool, type ShapeMode } from '../tools/shape.ts';
 import type { Tool, ToolContext } from '../tools/tool.ts';
@@ -47,6 +48,8 @@ export type ToolName =
     | 'outline'
     | 'connection'
     | 'ruler'
+    /** Objects only (ADR-0040): places the Type picked with `setObjectType`, or edits Objects. */
+    | 'object'
     /** Entered with `startCalibration`, not `setTool`. */
     | 'calibrate'
     /** Entered with `startHerePick`, not `setTool`. */
@@ -67,6 +70,8 @@ export interface PointerInput {
     shift?: boolean;
     /** Held: no snapping. */
     alt?: boolean;
+    /** ⌘ on macOS, Ctrl elsewhere, held: a drag in the Select tool draws a box from anywhere. */
+    meta?: boolean;
 }
 
 export interface KeyInput {
@@ -130,6 +135,8 @@ export interface ControllerState {
     openingKind: OpeningKind;
     /** The category the Zone tool gives new Zones; null for none. */
     zoneCategory: string | null;
+    /** The Object Type the Object tool places; null to pick and move the Objects already there. */
+    objectType: string | null;
     levelId: Id;
     selection: ElementRef[];
     hover: ElementRef | null;
@@ -192,6 +199,19 @@ export interface EditorController {
     setConnectionKind(kind: Connection['kind']): void;
     setOpeningKind(kind: OpeningKind): void;
     setZoneCategory(category: string | null): void;
+    /** Picks an Object Type to place, switching to the Object tool; null stops placing. */
+    setObjectType(type: string | null): void;
+    /**
+     * A catalogue card dragged over the plan: the ghost of `type` at `point`, or nothing while the
+     * pointer is off the plan (null). Switches to the Object tool.
+     */
+    dragObject(type: string, point: Vec2 | null): void;
+    /**
+     * The dragged card let go: one Object of `type` placed at `point` and selected, or nothing when
+     * dropped off the plan (null) or cancelled. The Type picked before the drag, if any, is picked
+     * again: a drag places one, it does not keep placing.
+     */
+    dropObject(type: string, point: Vec2 | null): void;
     select(refs: ElementRef[]): void;
     setLevel(levelId: Id): void;
     /** Current camera zoom (px per metre), so pixel tolerances can be turned into metres. */
@@ -296,6 +316,7 @@ export function createEditorController(
         connectionKind: 'stairs',
         openingKind: 'door',
         zoneCategory: presetFor(editor.getDocument().kind, options.presets).zoneCategory ?? null,
+        objectType: null,
         levelId: options.levelId,
         selection: [],
         hover: null,
@@ -402,7 +423,7 @@ export function createEditorController(
         setCursor: (cursor) => {
             if (cursor !== state.cursor) setState({ cursor });
         },
-        select: (selection) => setState({ selection }),
+        select: (selection) => setState({ selection: selectable(selection) }),
         selection: () => state.selection,
         setHover(hover) {
             const same = hover && state.hover ? sameRef(hover, state.hover) : hover === state.hover;
@@ -458,6 +479,9 @@ export function createEditorController(
         return true;
     };
 
+    /** The Type picked when a catalogue card began to be dragged; undefined when none is. */
+    let draggedFrom: string | null | undefined;
+
     /** Whoever waits for `pickPlace`, until the place tool ends. */
     let placeDone: ((place: PickedPlace | null) => void) | null = null;
     let calibrating: Id | null = null;
@@ -480,6 +504,12 @@ export function createEditorController(
             }),
         connection: () => connectionTool(context, state.shapeMode, () => state.connectionKind),
         ruler: () => createRulerTool(context),
+        object: () =>
+            createObjectTool(
+                context,
+                () => state.objectType,
+                () => setState({ objectType: null }),
+            ),
         calibrate: () => createCalibrateTool(context, calibrating!),
         here: () => createHereTool(context),
         place: () =>
@@ -491,9 +521,22 @@ export function createEditorController(
     };
     let tool: Tool = tools.select();
 
+    /** The Object tool works on Objects only: anything else selected is let go (ADR-0040). */
+    function selectable(selection: ElementRef[], toolName: ToolName = state.tool) {
+        return toolName === 'object' ? selection.filter((r) => r.kind === 'object') : selection;
+    }
+
     function switchTool(name: ToolName) {
         tool.cancel();
-        setState({ tool: name, overlay: [], message: null, cursor: null });
+        setState({
+            selection: selectable(state.selection, name),
+            tool: name,
+            overlay: [],
+            message: null,
+            cursor: null,
+            // Placing stops with the tool: coming back, it starts by picking, not placing.
+            ...(name !== 'object' && { objectType: null }),
+        });
         tool = tools[name]();
         tool.refresh?.();
     }
@@ -583,7 +626,29 @@ export function createEditorController(
         setZoneCategory(category) {
             setState({ zoneCategory: category });
         },
-        select: (selection) => setState({ selection }),
+        setObjectType(type) {
+            setState({ objectType: type });
+            if (state.tool !== 'object') switchTool('object');
+            else tool.refresh?.();
+        },
+        dragObject(type, point) {
+            if (draggedFrom === undefined) draggedFrom = state.objectType;
+            if (state.tool !== 'object') switchTool('object');
+            if (state.objectType !== type) setState({ objectType: type });
+            if (point) tool.pointerMove({ point });
+            else tool.cancel();
+        },
+        dropObject(type, point) {
+            if (point) {
+                if (state.objectType !== type) setState({ objectType: type });
+                tool.pointerDown({ point });
+                tool.pointerUp({ point });
+            }
+            tool.cancel();
+            setState({ objectType: draggedFrom ?? null });
+            draggedFrom = undefined;
+        },
+        select: (selection) => setState({ selection: selectable(selection) }),
         setLevel(levelId) {
             tool.cancel();
             setState({ levelId, selection: [], hover: null, overlay: [], cursor: null });

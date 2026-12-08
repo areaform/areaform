@@ -62,6 +62,10 @@
                 "bearing": { "type": "number" }
             }
         },
+        "accent": {
+            "description": "The owner's brand colour, `#rrggbb`: the View's accent (pressed buttons, the route, Objects outside any Zone) when the page sets no `--af-accent`. Areaform's own when absent.",
+            "type": "string"
+        },
         "categories": {
             "description": "The owner's own Zone Categories, read before the built-in ones of the Space Kind: one with a built-in category's id renames or recolours it.",
             "type": "array",
@@ -188,6 +192,11 @@
                     "description": "Cameras saved on this Level for the 3D view, in the order a camera tour flies through them.",
                     "type": "array",
                     "items": { "$ref": "#/$defs/viewpoint" }
+                },
+                "objects": {
+                    "description": "Furniture and pot plants standing on this Level's floor, for looks only: they never change routes.",
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/object" }
                 }
             }
         },
@@ -305,6 +314,10 @@
                     "type": "string",
                     "description": "Colour of the label text, a CSS colour; the renderer decides when absent."
                 },
+                "objectColor": {
+                    "type": "string",
+                    "description": "Colour of the accent parts of the Objects standing in the Zone, a CSS colour; the brand colour, the Zone's own in a shopping centre, exhibition or self-storage, or a neutral grey when absent."
+                },
                 "category": {
                     "type": "string",
                     "description": "Zone Category, such as `booth` or `aisle`: the owner's own vocabulary, used for the default look."
@@ -383,6 +396,29 @@
                 "size": {
                     "$ref": "#/$defs/vec2",
                     "description": "Image size in pixels, recorded when the image is added."
+                }
+            }
+        },
+        "object": {
+            "description": "An Object: a thing from the built-in catalogue (`@areaform/objects`) standing on a Level's floor, such as a shelf or a desk. Its size comes from its Type; a Type a reader does not know is drawn as a plain box.",
+            "type": "object",
+            "required": ["id", "type", "position", "rotation"],
+            "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Its Object Type's id in the catalogue, such as `shelf-1.2m` or `chair-office`."
+                },
+                "position": {
+                    "$ref": "#/$defs/vec2",
+                    "description": "The centre of its footprint."
+                },
+                "rotation": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 360,
+                    "description": "Degrees counter-clockwise, seen from above: at 0 its front faces south (down the plan, -Y); 90 east, 180 north, 270 west. Written to a tenth of a degree."
                 }
             }
         },

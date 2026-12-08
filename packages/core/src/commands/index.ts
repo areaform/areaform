@@ -1,6 +1,7 @@
 import type { AreaformDocument } from '../model.ts';
 import { applyConnectionCommand, type ConnectionCommand } from './connections.ts';
 import { applyLevelCommand, type LevelCommand } from './levels.ts';
+import { applyObjectCommand, type ObjectCommand } from './objects.ts';
 import { applyObstacleCommand, type ObstacleCommand } from './obstacles.ts';
 import { applyOpeningCommand, type OpeningCommand } from './openings.ts';
 import { applySpaceCommand, type SpaceCommand } from './space.ts';
@@ -42,6 +43,7 @@ export type {
 } from './openings.ts';
 export type { ZoneAdd, ZoneChanges, ZoneCommand, ZoneDelete, ZoneUpdate } from './zones.ts';
 export type { ObstacleAdd, ObstacleCommand, ObstacleDelete, ObstacleUpdate } from './obstacles.ts';
+export type { ObjectAdd, ObjectCommand, ObjectDelete, ObjectUpdate } from './objects.ts';
 export type {
     UnderlayAdd,
     UnderlayCalibrate,
@@ -77,6 +79,7 @@ export type Command =
     | OpeningCommand
     | ZoneCommand
     | ObstacleCommand
+    | ObjectCommand
     | UnderlayCommand
     | ViewpointCommand
     | ConnectionCommand
@@ -115,6 +118,9 @@ const handlers: {
     'obstacle.add': applyObstacleCommand,
     'obstacle.update': applyObstacleCommand,
     'obstacle.delete': applyObstacleCommand,
+    'object.add': applyObjectCommand,
+    'object.update': applyObjectCommand,
+    'object.delete': applyObjectCommand,
     'underlay.add': applyUnderlayCommand,
     'underlay.update': applyUnderlayCommand,
     'underlay.calibrate': applyUnderlayCommand,

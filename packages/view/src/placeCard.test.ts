@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPlaceCard } from './placeCard.ts';
+import type { Zone } from '@areaform/core';
+import { cardAnchor, createPlaceCard } from './placeCard.ts';
 
 const UNIT = { id: 'unit-g12', levelId: 'ground' };
 
@@ -43,5 +44,37 @@ describe("the place card's buttons from other Plugins", () => {
         expect(card.hosted()).toBe(true);
         directions = false;
         expect(card.hosted()).toBe(false);
+    });
+});
+
+describe('where a place card over a Zone points', () => {
+    const box = (x0: number, y0: number, x1: number, y1: number): Zone => ({
+        id: 'box-14',
+        shape: {
+            outer: [
+                [x0, y0],
+                [x1, y0],
+                [x1, y1],
+                [x0, y1],
+            ],
+        },
+    });
+    // 100 px to the metre, no turn: easy to read.
+    const toScreen = ([x, y]: [number, number]) => [x * 100, y * 100] as [number, number];
+
+    it("stands at a shallow Zone's top edge, leaving its name in sight", () => {
+        expect(cardAnchor(box(0, 2, 2, 2.4), toScreen, 50)).toEqual([100, 200]);
+    });
+
+    it('stands just above the name in a tall Zone', () => {
+        expect(cardAnchor(box(0, 1, 2, 5), toScreen, 50)).toEqual([100, 244]);
+    });
+
+    it('comes down, never below the name, when the top of the plan leaves the card no room', () => {
+        expect(cardAnchor(box(0, 0, 2, 0.4), toScreen, 80)).toEqual([100, 20]);
+    });
+
+    it('has none for a Zone off screen', () => {
+        expect(cardAnchor(box(0, 0, 2, 0.4), () => null, 80)).toBeNull();
     });
 });

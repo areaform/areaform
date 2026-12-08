@@ -53,6 +53,12 @@ export interface AreaformDocument {
      * category's id renames or recolours it. Absent when the Space has none.
      */
     categories?: Category[];
+    /**
+     * The owner's brand colour, `#rrggbb` (ADR-0033): what the View's `--af-accent` is when the
+     * page sets none, for pressed buttons, the route and the accent parts of Objects outside any
+     * Zone. Areaform's own when absent.
+     */
+    accent?: string;
     levels: Level[];
     connections: Connection[];
     meta?: Record<string, unknown>;
@@ -90,6 +96,26 @@ export interface Level {
     underlays: Underlay[];
     /** The cameras saved on this Level, in the order a tour flies through them (ADR-0025). */
     viewpoints?: Viewpoint[];
+    /** Furniture and pot plants standing on this Level's floor, for looks only (ADR-0040). */
+    objects?: PlacedObject[];
+}
+
+/**
+ * An Object: a thing from the built-in catalogue standing on a Level's floor, such as a shelf or
+ * a desk (ADR-0040). For looks only: it never changes routes.
+ */
+export interface PlacedObject {
+    id: Id;
+    /** Its Object Type's id in the catalogue (`@areaform/objects`), such as `shelf-1.2m`. */
+    type: string;
+    /** The centre of its footprint, plan metres. */
+    position: Vec2;
+    /**
+     * Degrees counter-clockwise, seen from above, from 0 up to (not including) 360: at 0 its front
+     * faces south, down the 2D plan; 90 east, 180 north, 270 west. Commands keep it to a tenth of
+     * a degree (ADR-0040 update 2026-12-08).
+     */
+    rotation: number;
 }
 
 /**
@@ -194,6 +220,11 @@ export interface Zone {
     labelSize?: number;
     /** Colour of the label text (a CSS colour); the renderer's Theme decides when absent. */
     labelColor?: string;
+    /**
+     * The colour of the accent parts of the Objects standing in it (a CSS colour, ADR-0040): ahead
+     * of the brand colour, or of the Zone's own in Kinds with tenants. The usual rule when absent.
+     */
+    objectColor?: string;
     category?: string;
     restricted?: boolean;
     /** Walk-around Zone: visitors' routes go around it, not through it (ADR-0017). */

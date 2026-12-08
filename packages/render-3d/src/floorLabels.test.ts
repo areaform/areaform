@@ -120,6 +120,9 @@ describe('buildLevelLabels', () => {
         expect(picture).toMatchObject({ svg: logo, logo: true, height: 1 });
         // Width over height: 3 to 1.
         expect(picture!.width).toBeCloseTo(3);
+        // A logo keeps its own colours: no halo round it; the name gets one.
+        expect(picture!.halo).toBeUndefined();
+        expect(name!.halo).toBe(true);
     });
 
     it('fades a name by the opacity a resolver gives it, in its colours’ alpha', () => {
@@ -201,6 +204,17 @@ describe('labelQuads', () => {
         expect([...q!.sizes]).toEqual([0.5, 0.5, 0.5, 0.5]);
         expect([...q!.colors.slice(0, 4)].map((v) => +v.toFixed(5))).toEqual([0.1, 0.2, 0.3, 1]);
         expect([...q!.indices]).toEqual([0, 3, 2, 0, 2, 1]);
+    });
+
+    it("names each label's Zone for its halo, and leaves the halo blank until coloured", () => {
+        const labels = [label({ id: 'A', halo: true }), label({ id: 'lift' })];
+        const bitmaps = labels.map((l) => labelBitmap(l, 256));
+        const { places, pages } = packAtlas(bitmaps, 256);
+
+        const [q] = labelQuads(labels, bitmaps, places, pages, 256, color);
+
+        expect(q!.haloIds).toEqual(['A', undefined]);
+        expect([...q!.halos].every((v) => v === 0)).toBe(true);
     });
 
     it('maps the top of each quad to the top row of its bitmap on the page', () => {

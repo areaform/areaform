@@ -12,6 +12,17 @@ Text is laid out by the browser: each label's lines are drawn with `fillText` in
 
 What to draw is decided in a pure layer, `buildLevelLabels` (Level and a measuring function in, lines, size, anchor and floor rectangle out), tested without WebGL like `buildLevelMeshes`; the Three.js adapter only bakes and uploads. Hosts can turn labels off with `Renderer3DOptions.labels` and style them with `Theme3D.label`, which falls back to the 2D Theme's `label`.
 
+## Update 2026-12-08: name halo
+
+Furniture ([ADR-0040](0040-objects-from-a-built-in-catalogue.md)) puts lines and boxes under the names: a desk's edge runs through "Meeting 4A" in 2D, and in 3D a desk standing on a name hides part of it. So every Zone name and category icon gets a **halo**, a band about 2.5 px wide on screen around each letter, in both views:
+
+- **Its colour is the Zone's fill as drawn at that moment**: the category's colour, the Zone's Style, the host's runtime look (a booth's status), or the pale grey of a Zone out of focus; the floor's colour for a Zone with no fill. On the bare floor it cannot be seen; it only wipes out what crosses the text. It fades with its name. Host logos keep their own colours and get none.
+- **It never changes the customer's colours.** A name coloured like its Zone (white on white) stays as they set it; the halo does not switch to a contrasting colour, and the Editor shows no warning.
+- **In 3D it is drawn by the same distance field**, a few lines in the shader, so it costs no textures or memory. Names are drawn over furniture, so an Object never hides a word; Walls and Obstacles still hide names by depth as before.
+- **Always on**, with no switch on the snippet. Hosts change it through the Theme only: `labelHalo` in the 2D Theme and `Theme3D`, its width in pixels (0 turns it off) and an optional colour to use instead of the Zone's.
+
+Considered and rejected: a background box behind each name (readable, but thirty boxes look like an app's interface laid over the plan and cover more furniture than a halo); a dark outline round the letters (heavy and cartoonish); a halo that turns dark or light by contrast (it would override colours a customer chose on purpose); furniture going see-through under a name (costly, and it looks like a fault).
+
 ## Considered Options
 
 - **Information on click only.** No clutter, but a visitor cannot find a name they cannot see, and the 3D view stays coloured blocks.

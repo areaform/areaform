@@ -1,5 +1,6 @@
 import type { Command } from '@areaform/core';
 import { iconCollection } from '@areaform/render-2d';
+import { OBJECT_TYPES } from '@areaform/objects';
 
 /** Stands for the Level id `create_draft` returns. */
 export const LEVEL = '<levelId>';
@@ -110,6 +111,14 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
+        note: `Furniture or a pot plant standing on the floor, for looks only: it never changes routes. type is one of the built-in catalogue's (width × depth × height, metres, at rotation 0): ${OBJECT_TYPES.map((t) => `${t.id} ${t.footprint[0]}×${t.footprint[1]}×${t.height}`).join(', ')}. position is the centre of its footprint; rotation is degrees counter-clockwise, any angle (kept within 0 to 360, to a tenth): at 0 its front (a desk's knee side, a shelf's open side, a counter's customer side) faces −Y, 90 +X, 180 +Y, 270 −X, so a shelf against a Wall faces away from it; along a slanted Wall, use the Wall's angle. Keep about 1 m clear in front of doors and 1.2 m walkways. object.update moves or turns one, object.delete removes it.`,
+        command: {
+            type: 'object.add',
+            levelId: LEVEL,
+            object: { id: 'desk-1', type: 'desk-1.6m', position: [6, 4], rotation: 0 },
+        },
+    },
+    {
         note: "Changes to a Zone's fields (label, category, restricted, walkAround, innerSpace, shape, …); innerSpace: { space, fit? } names another Space shown inside the Zone, such as a shop's own plan in a mall's unit, with fit { x, y, rotation } placing its coordinates in this one (rotation in radians); set it only when the person names that Space. opening.update, obstacle.update and wall.update (thickness) work the same way with their own id field.",
         command: {
             type: 'zone.update',
@@ -133,6 +142,10 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
                 categories: [{ id: 'bakery', label: 'Bakery', color: '#f6e4d4', icon: 'coffee' }],
             },
         },
+    },
+    {
+        note: "The owner's brand colour, #rrggbb: what visitors see on pressed buttons, the route and Objects outside any Zone. Set it only when the person gives one; undefined goes back to Areaform's own.",
+        command: { type: 'space.update', changes: { accent: '#c2410c' } },
     },
     {
         note: "One text in one Content Language: target is { kind: 'zone', levelId, zoneId }, { kind: 'level', levelId }, { kind: 'connection', connectionId }, { kind: 'category', categoryId } or { kind: 'space' }. In the default language it sets the label or name itself; an empty text removes a translation.",

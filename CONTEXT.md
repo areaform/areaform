@@ -126,16 +126,20 @@ _Avoid_: Blocking zone, Solid zone, Obstacle (an Obstacle is a physical thing, n
 A physical element on a Level that blocks movement — a column, a non-connection shaft (ventilation, utilities), a void. Elevator and stair footprints are Stops, not Obstacles.
 _Avoid_: Blocker, Dead zone
 
-### Reserved (not in the MVP)
+### Furnishing
 
 **Object**:
-A physical thing placed on a Level — a shelf, desk, stand, café counter — as an instance of a reusable type. Distinct from a Zone: a Zone is an area, an Object is a thing that may sit inside one. Reserved for the next stage; nothing in the MVP may be called an Object.
-_Avoid_: Item, Furniture, Asset, Element
+A physical thing placed on a Level's floor, inside its Outline — a shelf, desk, counter, pot plant — as an instance of an Object Type, at a position with a rotation in degrees (any angle, so it can stand along a slanted Wall). For looks only: it never changes routes ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md)). Distinct from a Zone: a Zone is an area, an Object is a thing that may stand inside one; and from an Obstacle, which blocks movement.
+_Avoid_: Item, Furniture, Asset, Prop, Decor
+
+**Object Type**:
+A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
+_Avoid_: Model, Template, Kind, Category
 
 ### Authoring
 
 **Element**:
-Anything on a Level that can be selected and clicked: Wall, Wall Node, Opening, Zone, Obstacle, Stop, Underlay. The Outline is not an Element.
+Anything on a Level that can be selected and clicked: Wall, Wall Node, Opening, Zone, Obstacle, Stop, Object, Underlay. The Outline is not an Element.
 _Avoid_: Item, Object, Entity, Shape
 
 **Grid Step**:
@@ -213,6 +217,10 @@ _Avoid_: Autoplay, Idle mode, Attract mode (an **Idle reset** is a separate thin
 **Cooperative gestures**:
 A View on a scrolling page lets a plain wheel and a one-finger swipe scroll the page, and moves the plan only with ⌘/Ctrl + wheel, a pinch or two fingers. The opposite is greedy, where the plan takes every gesture.
 _Avoid_: Scroll lock, Click to activate
+
+**Brand colour**:
+The owner's own colour for a Space, stored in the Document as `accent` and set in **This Space** ([ADR-0033](docs/adr/0033-brand-colours-through-the-af-variables.md)). Visitors see it on pressed buttons, the route and the furniture's accent parts; a host page's `--af-accent` beats it. The Editor's own buttons keep Areaform's blue.
+_Avoid_: Theme colour, primary colour
 
 **Style Override**:
 A host-supplied look for an Element at runtime (e.g. booth status colours), layered over the Document's own style. Never saved, never undoable.

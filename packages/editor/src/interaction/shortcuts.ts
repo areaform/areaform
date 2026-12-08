@@ -65,6 +65,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
     tool('obstacle', 'O'),
     tool('connection', 'C'),
     tool('outline', 'E'),
+    tool('object', 'I'),
     tool('ruler', 'M'),
 
     { label: 'toolbar.undo', group: 'edit', keys: [['mod', 'Z']], action: 'undo' },
@@ -84,7 +85,9 @@ export const SHORTCUTS: readonly Shortcut[] = [
             { label: 'shortcut.select', gesture: [['click']] },
             { label: 'shortcut.toggleSelect', gesture: [['shift', 'click']] },
             { label: 'shortcut.boxSelect', gesture: [['drag']] },
+            { label: 'shortcut.boxSelectAnywhere', gesture: [['mod', 'drag']] },
             { label: 'shortcut.move', gesture: [['drag']] },
+            { label: 'shortcut.moveZoneAlone', gesture: [['alt', 'drag']] },
             {
                 label: 'shortcut.delete',
                 keys: [['Delete'], ['Backspace']],

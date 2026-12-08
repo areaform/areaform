@@ -23,6 +23,7 @@ import {
     type Calibration,
     type ImageType,
 } from './source.ts';
+import { objectType } from '@areaform/objects';
 
 export interface DraftOptions {
     name: string;
@@ -181,7 +182,7 @@ export function createDraftSession({
         return {
             ok: true,
             applied: commands.length,
-            diagnostics: diagnose(current().getDocument()),
+            diagnostics: diagnose(current().getDocument(), { objectTypes: objectType }),
             ...(droppedFlags.length > 0 && { droppedFlags }),
         };
     };
@@ -269,7 +270,7 @@ export function createDraftSession({
 
         apply,
         document: () => current().getDocument(),
-        diagnostics: () => diagnose(current().getDocument()),
+        diagnostics: () => diagnose(current().getDocument(), { objectTypes: objectType }),
         preset: () => presetFor(current().getDocument().kind),
 
         calibrate(p1, p2, distance, size) {

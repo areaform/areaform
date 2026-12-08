@@ -11,6 +11,7 @@ const KIND_NAMES: Record<ElementRef['kind'], string> = {
     zone: 'Zone',
     obstacle: 'Obstacle',
     underlay: 'Underlay',
+    object: 'Object',
 };
 
 /** What the reviewer sees for a flag: the kind, and the Zone's label or the Level's name. */

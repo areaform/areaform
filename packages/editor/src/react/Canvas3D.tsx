@@ -12,7 +12,7 @@ import {
     createRenderer3D,
     type Camera3D,
     type Renderer3D,
-    type Theme3D,
+    type Theme3DOptions,
 } from '@areaform/render-3d';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from './i18n.ts';
@@ -21,11 +21,15 @@ export interface Canvas3DProps {
     doc: AreaformDocument;
     levelId: Id;
     theme?: Theme | undefined;
-    theme3d?: Partial<Theme3D> | undefined;
+    theme3d?: Theme3DOptions | undefined;
     doorHeight?: number | undefined;
     labels?: boolean | undefined;
     cutaway?: boolean | undefined;
     shadows?: boolean | undefined;
+    plinths?: boolean | undefined;
+    objects?: boolean | undefined;
+    /** Where Object models are, when not the `@areaform/objects` package's own. */
+    objectModels?: string | URL | undefined;
     maxPixelRatio?: number | undefined;
     labelResolver?: LabelResolver | undefined;
     contentLanguage?: string | undefined;
@@ -62,6 +66,9 @@ export function Canvas3D(props: Canvas3DProps) {
             labels,
             cutaway,
             shadows,
+            plinths,
+            objects,
+            objectModels,
             maxPixelRatio,
             labelResolver,
             contentLanguage,
@@ -75,6 +82,9 @@ export function Canvas3D(props: Canvas3DProps) {
             ...(labels !== undefined && { labels }),
             ...(cutaway !== undefined && { cutaway }),
             ...(shadows !== undefined && { shadows }),
+            ...(plinths !== undefined && { plinths }),
+            ...(objects !== undefined && { objects }),
+            ...(objectModels !== undefined && { objectModels }),
             ...(contentLanguage !== undefined && { contentLanguage }),
             ...(maxPixelRatio !== undefined && { maxPixelRatio }),
             ...(labelResolver && { labelResolver }),

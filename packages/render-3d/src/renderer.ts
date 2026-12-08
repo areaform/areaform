@@ -11,7 +11,7 @@ import type {
     StyleResolver,
     Theme,
 } from '@areaform/render-2d';
-import type { Theme3D } from './theme3d.ts';
+import type { Theme3DOptions } from './theme3d.ts';
 import type { FlightPath } from './tour.ts';
 import type { Camera3D, ViewPreset } from './view.ts';
 
@@ -21,7 +21,7 @@ export interface Renderer3DOptions {
     /** The 2D Theme, for the colours of Zones, Obstacles and Openings. */
     theme?: Theme;
     /** What only the 3D view has a look for; merged over `defaultTheme3D`. */
-    theme3d?: Partial<Theme3D>;
+    theme3d?: Theme3DOptions;
     /** Height of the top of doors and passages, metres (default 2.1). */
     doorHeight?: number;
     /** Zone names painted on the floor, laid out as in 2D (default `true`). Stop icons show either way. */
@@ -42,6 +42,21 @@ export interface Renderer3DOptions {
      * standing on it (default `true`). Built with the meshes: it costs nothing per frame.
      */
     shadows?: boolean;
+    /**
+     * Walk-around Zones (booths, shops, stalls) stand a few centimetres above the floor, so they
+     * read as blocks from afar (default `true`). 2D does not change.
+     */
+    plinths?: boolean;
+    /**
+     * Furniture and pot plants (a Level's `objects`, ADR-0040) in 3D, growing up from the floor
+     * as the camera comes close enough to read names (default `true`). 2D does not change.
+     */
+    objects?: boolean;
+    /**
+     * Where Object models are: `<objectModels><type>.glb`. By default the `@areaform/objects`
+     * package's own `models/` folder, next to the code; a host may serve copies of its own.
+     */
+    objectModels?: string | URL;
     /**
      * The sharpest the canvas is drawn, in device pixels per CSS pixel (default 2). Phones with
      * screens of 3 draw less than half the pixels; lower it (e.g. to 1) for weak devices.

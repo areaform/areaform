@@ -7,6 +7,8 @@ that applies to it:
   packages/view          MIT                      packages/view/LICENSE
   packages/wayfinding    MIT                      packages/wayfinding/LICENSE
   packages/mcp           MIT                      packages/mcp/LICENSE
+  packages/objects       MIT; its models          packages/objects/LICENSE,
+                         CC BY 4.0                packages/objects/models/LICENSE
   packages/editor        Business Source License  packages/editor/LICENSE
                          1.1 with an Additional
                          Use Grant; each version

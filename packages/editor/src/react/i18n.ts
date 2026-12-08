@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
+import type { Language, ObjectType } from '@areaform/objects';
 import { createTranslator, english, type Messages, type Translator } from '../i18n/index.ts';
 
 /** The interface language inside the components; English when nothing provides one. */
@@ -33,4 +34,16 @@ export function useTranslator({
                 : createTranslator(locale ?? outer.locale, messages),
         [outer, locale, messages],
     );
+}
+
+const languageOf = (i18n: Translator) => i18n.locale.split('-')[0]!.toLowerCase() as Language;
+
+/** An Object Type's name in the interface language, or in English for any other language. */
+export function objectTypeName(type: ObjectType, i18n: Translator): string {
+    return type.name[languageOf(i18n)] ?? type.name.en;
+}
+
+/** What an Object Type is for, in the interface language, or in English for any other. */
+export function objectTypeDescription(type: ObjectType, i18n: Translator): string {
+    return type.description[languageOf(i18n)] ?? type.description.en;
 }

@@ -36,6 +36,7 @@
     },
     "dependencies": {
         "@areaform/core": "workspace:*",
+        "@areaform/objects": "workspace:*",
         "@areaform/render-2d": "workspace:*",
         "earcut": "^3.2.4"
     },

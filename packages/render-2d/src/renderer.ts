@@ -94,6 +94,11 @@ export interface RendererOptions {
     rulers?: Rulers | null;
     /** Mark the origin, 0/0, with X and Y arrows (default off). */
     origin?: boolean;
+    /**
+     * Draw furniture, a Level's `objects` (default on, ADR-0040): footprints with their fronts
+     * marked when `interaction` is `edit`, a faint shade on the floor for visitors.
+     */
+    objects?: boolean;
 }
 
 export interface Renderer {
@@ -126,6 +131,8 @@ export interface Renderer {
     setRulers(rulers: Rulers | null): void;
     /** Shows or hides the origin mark: a cross at 0/0 with X → and Y ↑ arrows, shared by all Levels. */
     setOrigin(on: boolean): void;
+    /** Shows or hides furniture, a Level's `objects`. */
+    setObjects(on: boolean): void;
     getCamera(): Camera;
     setCamera(camera: Camera): void;
     /** Fits the current Level's Outline on screen, right of the inset. */

@@ -1,11 +1,12 @@
 // Zones in 3D, apart from the rest of the Level: their look changes at runtime (a host's Style
 // Overrides, a highlight), and rebuilding only them leaves the Walls and the baked labels alone.
 // Pure, like meshes.ts.
-import type { ElementRef, Level, Ring } from '@areaform/core';
+import type { ElementRef, Level, Ring, Zone } from '@areaform/core';
 import { mergeStyles, type StyleResolver, type Theme } from '@areaform/render-2d';
 import { MeshBuilder, ZONE_LIFT, type ColorParser, type MeshData } from './meshes.ts';
+import { PLINTH_SIDE, zoneBase } from './plinths.ts';
 
-/** Zone outlines float this far above the floor: over Zones and thresholds, under names. */
+/** Zone outlines float this far above the floor (or a plinth): over Zones and thresholds, under names. */
 export const OUTLINE_LIFT = 0.013;
 
 /**
@@ -30,13 +31,49 @@ export interface ZoneLayer {
     outlines: OutlineData[];
 }
 
-export interface ZoneLayerOptions {
+/** What changes a Zone's look at runtime, over its own: as in 2D. */
+export interface ZoneLookOptions {
     theme: Theme;
-    color: ColorParser;
     styleResolver?: StyleResolver;
     highlight?: ElementRef[];
     /** Zones brought forward by id, the others pale, as in 2D (ADR-0038); none when empty. */
     focus?: readonly string[];
+}
+
+export interface ZoneLayerOptions extends ZoneLookOptions {
+    color: ColorParser;
+    /** Walk-around Zones stand on plinths (default on). */
+    plinths?: boolean;
+}
+
+/** A Zone's own look, as in 2D: the Theme, its category, `restricted`, then its own style. */
+export function zoneStyle(zone: Zone, theme: Theme) {
+    return mergeStyles(
+        theme.zone,
+        zone.category !== undefined ? theme.categories[zone.category] : undefined,
+        zone.restricted ? theme.restricted : undefined,
+        zone.style,
+    );
+}
+
+/**
+ * Each Zone's look on the Level as drawn: its own (`zoneStyle`), then the host's Style Override,
+ * focus and the highlight. Zones and the Objects standing in them read the same one.
+ */
+export function zoneLooks(level: Level, options: ZoneLookOptions) {
+    const { theme } = options;
+    const highlighted = new Set((options.highlight ?? []).map(refKey));
+    const focused = new Set(options.focus ?? []);
+    return (zone: Zone) => {
+        const ref: ElementRef = { kind: 'zone', id: zone.id, levelId: level.id };
+        const highlight = highlighted.has(refKey(ref));
+        const runtime = mergeStyles(
+            options.styleResolver?.(ref, zone),
+            focused.size === 0 ? undefined : focused.has(zone.id) ? theme.focus : theme.unfocused,
+            highlight ? theme.highlight : undefined,
+        );
+        return { style: mergeStyles(zoneStyle(zone, theme), runtime), highlight };
+    };
 }
 
 const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? ref.levelId : ''}`;
@@ -48,9 +85,8 @@ const refKey = (ref: ElementRef) => `${ref.kind}:${ref.id}:${'levelId' in ref ? 
  * over earlier ones on a shared edge, as in 2D.
  */
 export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLayer {
-    const { theme, color } = options;
-    const highlighted = new Set((options.highlight ?? []).map(refKey));
-    const focused = new Set(options.focus ?? []);
+    const { color } = options;
+    const lookOf = zoneLooks(level, options);
     const opaque = new MeshBuilder();
     const transparent = new MeshBuilder();
     const lines = new Map<
@@ -59,24 +95,16 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
     >();
 
     for (const zone of level.zones) {
-        const ref: ElementRef = { kind: 'zone', id: zone.id, levelId: level.id };
-        const highlight = highlighted.has(refKey(ref));
-        const runtime = mergeStyles(
-            options.styleResolver?.(ref, zone),
-            focused.size === 0 ? undefined : focused.has(zone.id) ? theme.focus : theme.unfocused,
-            highlight ? theme.highlight : undefined,
-        );
-        const style = mergeStyles(
-            theme.zone,
-            zone.category !== undefined ? theme.categories[zone.category] : undefined,
-            zone.restricted ? theme.restricted : undefined,
-            zone.style,
-            runtime,
-        );
+        const { style, highlight } = lookOf(zone);
         const opacity = style.opacity ?? 1;
         if (opacity <= 0) continue;
         const target = opacity < 1 ? transparent : opaque;
-        target.cap(zone.shape, ZONE_LIFT, [...color(style.fill ?? '#dbe7f5'), opacity], 'up');
+        const fill = color(style.fill ?? '#dbe7f5');
+        const base = zoneBase(zone, options.plinths !== false);
+        if (base > 0) {
+            const side = fill.map((c) => c * PLINTH_SIDE) as typeof fill;
+            target.prism(zone.shape, 0, base + ZONE_LIFT, [...side, opacity], [...fill, opacity]);
+        } else target.cap(zone.shape, ZONE_LIFT, [...fill, opacity], 'up');
 
         const width = style.strokeWidth ?? 1;
         if (style.stroke === undefined || width <= 0) continue;
@@ -85,7 +113,7 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
         if (!group) lines.set(key, (group = { width, opacity, highlight, points: [] }));
         const rgb = color(style.stroke);
         for (const ring of [zone.shape.outer, ...(zone.shape.holes ?? [])])
-            pushRing(group.points, ring, rgb);
+            pushRing(group.points, ring, rgb, base + OUTLINE_LIFT);
     }
 
     const outlines = [...lines.values()].map(({ points, ...look }): OutlineData => {
@@ -101,11 +129,11 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
     return { opaque: opaque.build(), transparent: transparent.build(), outlines };
 }
 
-/** A closed ring as segments, each point as x, y, z, r, g, b. */
-function pushRing(out: number[], ring: Ring, [r, g, b]: [number, number, number]) {
+/** A closed ring as segments at height `y`, each point as x, y, z, r, g, b. */
+function pushRing(out: number[], ring: Ring, [r, g, b]: [number, number, number], y: number) {
     for (let i = 0; i < ring.length; i++) {
         const p = ring[i]!;
         const q = ring[(i + 1) % ring.length]!;
-        out.push(p[0], OUTLINE_LIFT, -p[1], r, g, b, q[0], OUTLINE_LIFT, -q[1], r, g, b);
+        out.push(p[0], y, -p[1], r, g, b, q[0], y, -q[1], r, g, b);
     }
 }

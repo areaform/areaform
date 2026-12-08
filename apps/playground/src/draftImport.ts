@@ -31,8 +31,9 @@ export function flagTargetExists(doc: AreaformDocument, { ref }: ImportFlag): bo
         zone: level?.zones,
         obstacle: level?.obstacles,
         underlay: level?.underlays,
+        object: level?.objects,
     };
-    return lists[ref.kind]?.some((e) => e.id === ref.id) ?? false;
+    return (lists[ref.kind] as { id: string }[] | undefined)?.some((e) => e.id === ref.id) ?? false;
 }
 
 /**
