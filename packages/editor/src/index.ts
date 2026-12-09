@@ -9,6 +9,7 @@ export {
     type ControllerState,
     type EditorController,
     type ExtendOffer,
+    type FurnishState,
     type KeyInput,
     type PendingDelete,
     type PickableTool,

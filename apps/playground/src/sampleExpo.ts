@@ -8,6 +8,7 @@ import {
     type TextTarget,
     type Vec2,
 } from '@areaform/core';
+import { furnishPlan } from '@areaform/objects';
 
 const rect = (x: number, y: number, w: number, h: number): Ring => [
     [x, y],
@@ -268,5 +269,6 @@ export function sampleExpo(): AreaformDocument {
         for (const [i, language] of (['pl', 'uk', 'ru'] as const).entries())
             run({ type: 'text.set', target, language, text: texts[i]! });
 
-    return editor.getDocument();
+    // Furnished by the rules the Editor's Furnish button uses (ADR-0040 update: Furnish).
+    return furnishPlan(editor.getDocument());
 }

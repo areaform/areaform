@@ -133,7 +133,7 @@ function dist(p: Vec2, q: Vec2): number {
 }
 
 /** The point of segment a–b closest to p. */
-function project(p: Vec2, a: Vec2, b: Vec2): Vec2 {
+export function project(p: Vec2, a: Vec2, b: Vec2): Vec2 {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const lengthSq = dx * dx + dy * dy;

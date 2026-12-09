@@ -2377,6 +2377,1874 @@
                     "flight": 4,
                     "pause": 2.5
                 }
+            ],
+            "objects": [
+                {
+                    "id": "b4-z3-1",
+                    "type": "desk-1.6m",
+                    "position": [36.1911338797814, 35.16503415300545],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z3-2",
+                    "type": "chair-office",
+                    "position": [36.1911338797814, 35.61503415300545],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z3-3",
+                    "type": "cabinet-0.8m",
+                    "position": [35.410168562731755, 37.98000426405926],
+                    "rotation": 67.9
+                },
+                {
+                    "id": "b4-z3-4",
+                    "type": "plant-pot",
+                    "position": [38.39, 31.91],
+                    "rotation": 180
+                },
+                {
+                    "id": "b1-z2-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [24.10000000000001, 51.00000000000002],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z2-2",
+                    "type": "chair-office",
+                    "position": [24.46704053732588, 49.988228660240125],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z2-3",
+                    "type": "chair-office",
+                    "position": [23.132347674322716, 50.528779269756406],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z2-4",
+                    "type": "chair-office",
+                    "position": [24.76734643150159, 50.72972469524188],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z2-5",
+                    "type": "chair-office",
+                    "position": [23.432653568498427, 51.270275304758165],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z2-6",
+                    "type": "chair-office",
+                    "position": [25.0676523256773, 51.47122073024364],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z2-7",
+                    "type": "chair-office",
+                    "position": [23.73295946267414, 52.01177133975992],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z3-1",
+                    "type": "desk-1.6m",
+                    "position": [26.954090883131094, 59.149754555935814],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z3-2",
+                    "type": "chair-office",
+                    "position": [26.536818126653582, 59.31822843136361],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z3-3",
+                    "type": "cabinet-0.8m",
+                    "position": [25.646162026246284, 62.463820937133676],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z3-4",
+                    "type": "plant-pot",
+                    "position": [28.920624526825204, 55.42683534729433],
+                    "rotation": 180
+                },
+                {
+                    "id": "b1-z1-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [20.784999999999982, 42.80499999999998],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z1-2",
+                    "type": "chair-office",
+                    "position": [21.15286430385421, 41.793527877818725],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z1-3",
+                    "type": "chair-office",
+                    "position": [19.817731711495036, 42.33299146400437],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z1-4",
+                    "type": "chair-office",
+                    "position": [21.45256629617957, 42.535268206907155],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z1-5",
+                    "type": "chair-office",
+                    "position": [20.117433703820396, 43.0747317930928],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z1-6",
+                    "type": "chair-office",
+                    "position": [21.75226828850493, 43.277008535995584],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z1-7",
+                    "type": "chair-office",
+                    "position": [20.417135696145756, 43.81647212218123],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z1-8",
+                    "type": "plant-pot",
+                    "position": [19.345837932986488, 46.546222813727745],
+                    "rotation": 0
+                },
+                {
+                    "id": "b1-z4-1",
+                    "type": "desk-1.6m",
+                    "position": [30.38415292070947, 67.6399081177978],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-z4-2",
+                    "type": "chair-office",
+                    "position": [29.966949956507637, 67.80855475032037],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z4-3",
+                    "type": "cabinet-0.8m",
+                    "position": [29.23660390797677, 71.35177534549207],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-z4-4",
+                    "type": "plant-pot",
+                    "position": [32.15250207235555, 63.42621575471596],
+                    "rotation": 180
+                },
+                {
+                    "id": "b2-z4-1",
+                    "type": "desk-1.6m",
+                    "position": [50.18587583303581, 67.38983696630038],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-z4-2",
+                    "type": "chair-office",
+                    "position": [50.60311114520098, 67.5584035533882],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-z4-3",
+                    "type": "cabinet-0.8m",
+                    "position": [50.879999999999995, 71.59],
+                    "rotation": 0
+                },
+                {
+                    "id": "b2-z4-4",
+                    "type": "plant-pot",
+                    "position": [48.51843477972423, 62.926530085057365],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-z3-1",
+                    "type": "desk-1.6m",
+                    "position": [54.02084979798807, 57.89990139202887],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-z3-2",
+                    "type": "chair-office",
+                    "position": [54.43805582072467, 58.06854045806135],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-z3-3",
+                    "type": "cabinet-0.8m",
+                    "position": [54.709999999999994, 62.2],
+                    "rotation": 0
+                },
+                {
+                    "id": "b2-z3-4",
+                    "type": "plant-pot",
+                    "position": [52.359603214281215, 53.427060667667355],
+                    "rotation": 112
+                },
+                {
+                    "id": "b4-corridor-1",
+                    "type": "plant-pot",
+                    "position": [34.780017667844525, 28.91],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-corridor-2",
+                    "type": "plant-pot",
+                    "position": [36.58001766784452, 28.91],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-corridor-3",
+                    "type": "plant-pot",
+                    "position": [43.767, 28.91],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-corridor-4",
+                    "type": "plant-pot",
+                    "position": [45.567, 28.91],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-corridor-5",
+                    "type": "plant-pot",
+                    "position": [48.53274764828071, 29.08511252019883],
+                    "rotation": 292
+                },
+                {
+                    "id": "b4-corridor-6",
+                    "type": "plant-pot",
+                    "position": [47.82204484150178, 30.847185594857354],
+                    "rotation": 292
+                },
+                {
+                    "id": "b4-corridor-7",
+                    "type": "plant-pot",
+                    "position": [45.726, 31.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-8",
+                    "type": "plant-pot",
+                    "position": [43.926, 31.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-9",
+                    "type": "plant-pot",
+                    "position": [41.13, 38.21],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-10",
+                    "type": "plant-pot",
+                    "position": [39.23, 38.21],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-11",
+                    "type": "plant-pot",
+                    "position": [36.451798586572444, 31.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-12",
+                    "type": "plant-pot",
+                    "position": [34.65179858657245, 31.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-corridor-13",
+                    "type": "plant-pot",
+                    "position": [32.53075595717199, 30.850093424410936],
+                    "rotation": 68
+                },
+                {
+                    "id": "b4-corridor-14",
+                    "type": "plant-pot",
+                    "position": [31.82005315039305, 29.088020349752412],
+                    "rotation": 68
+                },
+                {
+                    "id": "b4-corridor-15",
+                    "type": "plant-pot",
+                    "position": [39.010000000000005, 31.290000000000003],
+                    "rotation": 90
+                },
+                {
+                    "id": "b4-corridor-16",
+                    "type": "plant-pot",
+                    "position": [41.39, 31.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b3-z3-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [13.485000000000001, 23.499999999999996],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z3-2",
+                    "type": "chair-office",
+                    "position": [13.853489667542625, 22.488755536522284],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-z3-3",
+                    "type": "chair-office",
+                    "position": [12.518023758327745, 23.027393453238954],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z3-4",
+                    "type": "chair-office",
+                    "position": [14.15273295460744, 23.230681041641663],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-z3-5",
+                    "type": "chair-office",
+                    "position": [12.817267045392562, 23.76931895835833],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z3-6",
+                    "type": "chair-office",
+                    "position": [14.451976241672257, 23.97260654676104],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-z3-7",
+                    "type": "chair-office",
+                    "position": [13.116510332457377, 24.51124446347771],
+                    "rotation": 68
+                },
+                {
+                    "id": "b5-z3-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [66.985, 23.499999999999993],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z3-2",
+                    "type": "chair-office",
+                    "position": [67.95197624167226, 23.02739345323895],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z3-3",
+                    "type": "chair-office",
+                    "position": [66.61651033245738, 22.48875553652228],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z3-4",
+                    "type": "chair-office",
+                    "position": [67.65273295460744, 23.769318958358326],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z3-5",
+                    "type": "chair-office",
+                    "position": [66.31726704539255, 23.23068104164166],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z3-6",
+                    "type": "chair-office",
+                    "position": [67.35348966754262, 24.511244463477706],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z3-7",
+                    "type": "chair-office",
+                    "position": [66.01802375832774, 23.972606546761035],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z3-8",
+                    "type": "plant-pot",
+                    "position": [65.08940854376229, 19.426728112650792],
+                    "rotation": 112
+                },
+                {
+                    "id": "b4-z1-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [34.94310875842157, 24.957353224254106],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z1-2",
+                    "type": "chair-office",
+                    "position": [34.143108758421576, 24.237353224254107],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z1-3",
+                    "type": "chair-office",
+                    "position": [34.143108758421576, 25.677353224254105],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z1-4",
+                    "type": "chair-office",
+                    "position": [34.94310875842157, 24.237353224254107],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z1-5",
+                    "type": "chair-office",
+                    "position": [34.94310875842157, 25.677353224254105],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z1-6",
+                    "type": "chair-office",
+                    "position": [35.74310875842157, 24.237353224254107],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z1-7",
+                    "type": "chair-office",
+                    "position": [35.74310875842157, 25.677353224254105],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z1-8",
+                    "type": "plant-pot",
+                    "position": [31.560808338681916, 28.13997424460789],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z2-1",
+                    "type": "table-meeting-2.4m",
+                    "position": [45.40186057692306, 24.957504807692317],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z2-2",
+                    "type": "chair-office",
+                    "position": [44.601860576923066, 24.237504807692318],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z2-3",
+                    "type": "chair-office",
+                    "position": [44.601860576923066, 25.677504807692316],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z2-4",
+                    "type": "chair-office",
+                    "position": [45.40186057692306, 24.237504807692318],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z2-5",
+                    "type": "chair-office",
+                    "position": [45.40186057692306, 25.677504807692316],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z2-6",
+                    "type": "chair-office",
+                    "position": [46.20186057692306, 24.237504807692318],
+                    "rotation": 180
+                },
+                {
+                    "id": "b4-z2-7",
+                    "type": "chair-office",
+                    "position": [46.20186057692306, 25.677504807692316],
+                    "rotation": 0
+                },
+                {
+                    "id": "b4-z2-8",
+                    "type": "plant-pot",
+                    "position": [40.480000000000004, 28.290000000000003],
+                    "rotation": 0
+                },
+                {
+                    "id": "b3-z1-1",
+                    "type": "desk-1.6m",
+                    "position": [5.55401467360406, 4.899565663168048],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-z1-2",
+                    "type": "chair-office",
+                    "position": [5.136656181408627, 5.067827034232102],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z1-3",
+                    "type": "cabinet-0.8m",
+                    "position": [11.11, 9.2],
+                    "rotation": 0
+                },
+                {
+                    "id": "b3-z1-4",
+                    "type": "plant-pot",
+                    "position": [4.208249595083765, 9.045568847455703],
+                    "rotation": 0
+                },
+                {
+                    "id": "b3-z2-1",
+                    "type": "desk-1.6m",
+                    "position": [9.38915020201191, 14.399901392028871],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-z2-2",
+                    "type": "chair-office",
+                    "position": [8.97194417927531, 14.56854045806135],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [7.877157864488384, 18.471335226607682],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-z2-4",
+                    "type": "plant-pot",
+                    "position": [11.537287161148733, 9.92831761065146],
+                    "rotation": 180
+                },
+                {
+                    "id": "b5-z1-1",
+                    "type": "desk-1.6m",
+                    "position": [74.91598532639591, 4.899565663168051],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z1-2",
+                    "type": "chair-office",
+                    "position": [75.33334381859135, 5.067827034232105],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z1-3",
+                    "type": "cabinet-0.8m",
+                    "position": [79.79441542858163, 0.6198279081465798],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z1-4",
+                    "type": "plant-pot",
+                    "position": [72.75602428371086, 0.5153129480644858],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z2-1",
+                    "type": "desk-1.6m",
+                    "position": [71.08084979798808, 14.399901392028868],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-z2-2",
+                    "type": "chair-office",
+                    "position": [71.49805582072469, 14.568540458061348],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-z2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [72.26, 18.7],
+                    "rotation": 0
+                },
+                {
+                    "id": "b5-z2-4",
+                    "type": "plant-pot",
+                    "position": [68.93271283885127, 9.928317610651462],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-corridor-1",
+                    "type": "plant-pot",
+                    "position": [69.92905918604345, 5.468472977771002],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-2",
+                    "type": "plant-pot",
+                    "position": [66.76914774555792, 13.299243059054396],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-3",
+                    "type": "plant-pot",
+                    "position": [66.09557519913238, 14.968464441825965],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-4",
+                    "type": "plant-pot",
+                    "position": [63.03632543364022, 22.54977866090689],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-5",
+                    "type": "plant-pot",
+                    "position": [62.36275288721469, 24.219000043678456],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-6",
+                    "type": "plant-pot",
+                    "position": [59.079792111665355, 32.35470621880108],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-7",
+                    "type": "plant-pot",
+                    "position": [58.40621956523982, 34.02392760157264],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-corridor-8",
+                    "type": "plant-pot",
+                    "position": [55.95, 38.21],
+                    "rotation": 0
+                },
+                {
+                    "id": "b5-corridor-9",
+                    "type": "plant-pot",
+                    "position": [68.08783630316272, 4.343551742559102],
+                    "rotation": 112
+                },
+                {
+                    "id": "b3-corridor-1",
+                    "type": "plant-pot",
+                    "position": [24.46, 38.21],
+                    "rotation": 0
+                },
+                {
+                    "id": "b3-corridor-2",
+                    "type": "plant-pot",
+                    "position": [10.540940813956551, 5.468472977770995],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-3",
+                    "type": "plant-pot",
+                    "position": [14.374424800867605, 14.968464441825956],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-4",
+                    "type": "plant-pot",
+                    "position": [13.700852254442072, 13.299243059054392],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-5",
+                    "type": "plant-pot",
+                    "position": [18.107247112785313, 24.219000043678456],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-6",
+                    "type": "plant-pot",
+                    "position": [17.43367456635978, 22.54977866090689],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-7",
+                    "type": "plant-pot",
+                    "position": [22.06378043476018, 34.02392760157264],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-8",
+                    "type": "plant-pot",
+                    "position": [21.390207888334647, 32.35470621880107],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-corridor-9",
+                    "type": "plant-pot",
+                    "position": [23.86755241126458, 38.09396541532155],
+                    "rotation": 0
+                },
+                {
+                    "id": "b1-open-1",
+                    "type": "desk-1.6m",
+                    "position": [34.435744939824566, 63.259391200654456],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-2",
+                    "type": "chair-office",
+                    "position": [34.018545410257694, 63.428046329628295],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-3",
+                    "type": "desk-1.6m",
+                    "position": [33.836082259028686, 61.77601509552781],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-4",
+                    "type": "chair-office",
+                    "position": [33.418882729461814, 61.94467022450165],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-5",
+                    "type": "desk-1.6m",
+                    "position": [30.238106174253417, 52.87575846476793],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-6",
+                    "type": "chair-office",
+                    "position": [29.82090664468655, 53.044413593741766],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-7",
+                    "type": "desk-1.6m",
+                    "position": [29.63844349345754, 51.39238235964128],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-8",
+                    "type": "chair-office",
+                    "position": [29.22124396389067, 51.56103748861512],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-9",
+                    "type": "desk-1.6m",
+                    "position": [28.139286791467843, 47.683942096824666],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-10",
+                    "type": "chair-office",
+                    "position": [27.722087261900974, 47.852597225798505],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-11",
+                    "type": "desk-1.6m",
+                    "position": [27.539624110671966, 46.20056599169802],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-12",
+                    "type": "chair-office",
+                    "position": [27.122424581105097, 46.36922112067186],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-13",
+                    "type": "desk-1.6m",
+                    "position": [35.07190025086625, 56.96194676499379],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-14",
+                    "type": "chair-office",
+                    "position": [34.65470072129938, 57.13060189396763],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-15",
+                    "type": "desk-1.6m",
+                    "position": [34.47223757007037, 55.478570659867145],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-16",
+                    "type": "chair-office",
+                    "position": [34.0550380405035, 55.647225788840984],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-17",
+                    "type": "desk-1.6m",
+                    "position": [32.97308086808067, 51.77013039705053],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-18",
+                    "type": "chair-office",
+                    "position": [32.5558813385138, 51.93878552602437],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-19",
+                    "type": "desk-1.6m",
+                    "position": [32.3734181872848, 50.286754291923884],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-20",
+                    "type": "chair-office",
+                    "position": [31.95621865771793, 50.45540942089772],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-21",
+                    "type": "desk-1.6m",
+                    "position": [30.874261485295097, 46.57831402910726],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-22",
+                    "type": "chair-office",
+                    "position": [30.45706195572823, 46.7469691580811],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-23",
+                    "type": "desk-1.6m",
+                    "position": [30.27459880449922, 45.094937923980616],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-24",
+                    "type": "chair-office",
+                    "position": [29.85739927493235, 45.263593052954455],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-25",
+                    "type": "desk-1.6m",
+                    "position": [28.775442102509523, 41.386497661164],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-26",
+                    "type": "chair-office",
+                    "position": [28.358242572942654, 41.55515279013784],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-27",
+                    "type": "desk-1.6m",
+                    "position": [28.175779421713642, 39.90312155603735],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-28",
+                    "type": "chair-office",
+                    "position": [27.758579892146773, 40.07177668501119],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-29",
+                    "type": "desk-1.6m",
+                    "position": [37.806874944693504, 55.856318697276386],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-30",
+                    "type": "chair-office",
+                    "position": [37.38967541512663, 56.024973826250225],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-31",
+                    "type": "desk-1.6m",
+                    "position": [37.207212263897624, 54.37294259214974],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-32",
+                    "type": "chair-office",
+                    "position": [36.79001273433075, 54.54159772112358],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-33",
+                    "type": "desk-1.6m",
+                    "position": [35.708055561907926, 50.664502329333125],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-34",
+                    "type": "chair-office",
+                    "position": [35.290856032341054, 50.833157458306964],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-35",
+                    "type": "desk-1.6m",
+                    "position": [35.10839288111205, 49.18112622420648],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-36",
+                    "type": "chair-office",
+                    "position": [34.69119335154518, 49.34978135318032],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-37",
+                    "type": "desk-1.6m",
+                    "position": [33.609236179122355, 45.472685961389864],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-38",
+                    "type": "chair-office",
+                    "position": [33.19203664955548, 45.6413410903637],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-39",
+                    "type": "desk-1.6m",
+                    "position": [33.009573498326475, 43.98930985626322],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-40",
+                    "type": "chair-office",
+                    "position": [32.5923739687596, 44.15796498523706],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-41",
+                    "type": "desk-1.6m",
+                    "position": [38.44303025573518, 49.55887426161573],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-42",
+                    "type": "chair-office",
+                    "position": [38.02583072616831, 49.72752939058957],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-43",
+                    "type": "desk-1.6m",
+                    "position": [37.84336757493931, 48.07549815648908],
+                    "rotation": 248
+                },
+                {
+                    "id": "b1-open-44",
+                    "type": "chair-office",
+                    "position": [37.426168045372435, 48.24415328546292],
+                    "rotation": 68
+                },
+                {
+                    "id": "b1-open-45",
+                    "type": "plant-pot",
+                    "position": [36.25, 62.65],
+                    "rotation": 0
+                },
+                {
+                    "id": "b2-open-1",
+                    "type": "desk-1.6m",
+                    "position": [54.91419527211361, 41.00874962375475],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-2",
+                    "type": "chair-office",
+                    "position": [55.33139480168048, 41.17740475272859],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-3",
+                    "type": "desk-1.6m",
+                    "position": [54.31453259131773, 42.4921257288814],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-4",
+                    "type": "chair-office",
+                    "position": [54.7317321208846, 42.66078085785524],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-5",
+                    "type": "desk-1.6m",
+                    "position": [52.81537588932803, 46.200565991698014],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-6",
+                    "type": "chair-office",
+                    "position": [53.2325754188949, 46.36922112067185],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-7",
+                    "type": "desk-1.6m",
+                    "position": [52.21571320853216, 47.68394209682466],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-8",
+                    "type": "chair-office",
+                    "position": [52.63291273809903, 47.8525972257985],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-9",
+                    "type": "desk-1.6m",
+                    "position": [50.71655650654246, 51.392382359641275],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-10",
+                    "type": "chair-office",
+                    "position": [51.13375603610933, 51.56103748861511],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-11",
+                    "type": "desk-1.6m",
+                    "position": [50.11689382574658, 52.87575846476793],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-12",
+                    "type": "chair-office",
+                    "position": [50.53409335531345, 53.044413593741766],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-13",
+                    "type": "desk-1.6m",
+                    "position": [48.61773712375688, 56.58419872758454],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-14",
+                    "type": "chair-office",
+                    "position": [49.034936653323754, 56.75285385655838],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-15",
+                    "type": "desk-1.6m",
+                    "position": [48.01807444296101, 58.06757483271119],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-16",
+                    "type": "chair-office",
+                    "position": [48.43527397252788, 58.23622996168503],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-17",
+                    "type": "desk-1.6m",
+                    "position": [46.51891774097131, 61.776015095527804],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-18",
+                    "type": "chair-office",
+                    "position": [46.93611727053818, 61.94467022450164],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-19",
+                    "type": "desk-1.6m",
+                    "position": [45.91925506017543, 63.25939120065445],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-20",
+                    "type": "chair-office",
+                    "position": [46.3364545897423, 63.42804632962829],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-21",
+                    "type": "desk-1.6m",
+                    "position": [52.179220578286355, 39.90312155603735],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-22",
+                    "type": "chair-office",
+                    "position": [52.59642010785323, 40.07177668501119],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-23",
+                    "type": "desk-1.6m",
+                    "position": [51.579557897490474, 41.386497661164],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-24",
+                    "type": "chair-office",
+                    "position": [51.99675742705735, 41.55515279013784],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-25",
+                    "type": "desk-1.6m",
+                    "position": [50.08040119550078, 45.094937923980616],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-26",
+                    "type": "chair-office",
+                    "position": [50.49760072506765, 45.263593052954455],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-27",
+                    "type": "desk-1.6m",
+                    "position": [49.4807385147049, 46.57831402910726],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-28",
+                    "type": "chair-office",
+                    "position": [49.897938044271775, 46.7469691580811],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-29",
+                    "type": "desk-1.6m",
+                    "position": [47.981581812715206, 50.28675429192388],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-30",
+                    "type": "chair-office",
+                    "position": [48.39878134228208, 50.455409420897716],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-31",
+                    "type": "desk-1.6m",
+                    "position": [47.381919131919325, 51.77013039705052],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-32",
+                    "type": "chair-office",
+                    "position": [47.7991186614862, 51.93878552602436],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-33",
+                    "type": "desk-1.6m",
+                    "position": [45.88276242992963, 55.47857065986714],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-34",
+                    "type": "chair-office",
+                    "position": [46.2999619594965, 55.64722578884098],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-35",
+                    "type": "desk-1.6m",
+                    "position": [45.283099749133754, 56.96194676499378],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-36",
+                    "type": "chair-office",
+                    "position": [45.700299278700626, 57.13060189396762],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-37",
+                    "type": "desk-1.6m",
+                    "position": [47.34542650167352, 43.98930985626321],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-38",
+                    "type": "chair-office",
+                    "position": [47.762626031240394, 44.15796498523705],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-39",
+                    "type": "desk-1.6m",
+                    "position": [46.74576382087764, 45.47268596138986],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-40",
+                    "type": "chair-office",
+                    "position": [47.162963350444514, 45.641341090363696],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-41",
+                    "type": "desk-1.6m",
+                    "position": [45.24660711888795, 49.18112622420647],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-42",
+                    "type": "chair-office",
+                    "position": [45.66380664845482, 49.34978135318031],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-43",
+                    "type": "desk-1.6m",
+                    "position": [44.64694443809207, 50.664502329333125],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-44",
+                    "type": "chair-office",
+                    "position": [45.06414396765894, 50.833157458306964],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-45",
+                    "type": "desk-1.6m",
+                    "position": [43.14778773610237, 54.37294259214974],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-46",
+                    "type": "chair-office",
+                    "position": [43.564987265669245, 54.54159772112358],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-47",
+                    "type": "desk-1.6m",
+                    "position": [42.5481250553065, 55.856318697276386],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-48",
+                    "type": "chair-office",
+                    "position": [42.96532458487337, 56.024973826250225],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-49",
+                    "type": "desk-1.6m",
+                    "position": [42.5116324250607, 48.075498156489076],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-50",
+                    "type": "chair-office",
+                    "position": [42.92883195462757, 48.244153285462914],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-51",
+                    "type": "desk-1.6m",
+                    "position": [41.911969744264816, 49.55887426161572],
+                    "rotation": 112
+                },
+                {
+                    "id": "b2-open-52",
+                    "type": "chair-office",
+                    "position": [42.32916927383169, 49.72752939058956],
+                    "rotation": 292
+                },
+                {
+                    "id": "b2-open-53",
+                    "type": "plant-pot",
+                    "position": [43.99, 62.65],
+                    "rotation": 90
+                },
+                {
+                    "id": "b2-open-54",
+                    "type": "plant-pot",
+                    "position": [45.488583912859454, 39.16538950795086],
+                    "rotation": 112.9
+                },
+                {
+                    "id": "b3-open-1",
+                    "type": "desk-1.6m",
+                    "position": [29.054811048429173, 32.86969319001954],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-2",
+                    "type": "chair-office",
+                    "position": [28.637505327779557, 33.03808539741972],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-3",
+                    "type": "desk-1.6m",
+                    "position": [28.456083199895193, 31.385939516598686],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-4",
+                    "type": "chair-office",
+                    "position": [28.038777479245578, 31.554331723998867],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-5",
+                    "type": "desk-1.6m",
+                    "position": [26.95926357856025, 27.676555333046558],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-6",
+                    "type": "chair-office",
+                    "position": [26.541957857910635, 27.84494754044674],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-7",
+                    "type": "desk-1.6m",
+                    "position": [26.36053573002627, 26.192801659625705],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-8",
+                    "type": "chair-office",
+                    "position": [25.943230009376656, 26.361193867025886],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-9",
+                    "type": "desk-1.6m",
+                    "position": [24.863716108691328, 22.483417476073576],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-10",
+                    "type": "chair-office",
+                    "position": [24.446410388041713, 22.651809683473758],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-11",
+                    "type": "desk-1.6m",
+                    "position": [24.26498826015735, 20.999663802652723],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-12",
+                    "type": "chair-office",
+                    "position": [23.847682539507733, 21.168056010052904],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-13",
+                    "type": "desk-1.6m",
+                    "position": [22.768168638822402, 17.29027961910059],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-14",
+                    "type": "chair-office",
+                    "position": [22.350862918172787, 17.458671826500773],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-15",
+                    "type": "desk-1.6m",
+                    "position": [22.169440790288427, 15.806525945679738],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-16",
+                    "type": "chair-office",
+                    "position": [21.75213506963881, 15.97491815307992],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-17",
+                    "type": "desk-1.6m",
+                    "position": [20.67262116895348, 12.097141762127604],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-18",
+                    "type": "chair-office",
+                    "position": [20.255315448303865, 12.265533969527786],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-19",
+                    "type": "desk-1.6m",
+                    "position": [20.073893320419504, 10.61338808870675],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-20",
+                    "type": "chair-office",
+                    "position": [19.65658759976989, 10.781780296106932],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-21",
+                    "type": "desk-1.6m",
+                    "position": [18.57707369908456, 6.904003905154626],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-22",
+                    "type": "chair-office",
+                    "position": [18.159767978434946, 7.072396112554808],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-23",
+                    "type": "desk-1.6m",
+                    "position": [17.978345850550582, 5.420250231733773],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-24",
+                    "type": "chair-office",
+                    "position": [17.561040129900967, 5.588642439133954],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-25",
+                    "type": "desk-1.6m",
+                    "position": [33.886029353667794, 36.958926576258],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-26",
+                    "type": "chair-office",
+                    "position": [33.46872363301818, 37.12731878365818],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-27",
+                    "type": "desk-1.6m",
+                    "position": [33.28730150513381, 35.475172902837144],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-28",
+                    "type": "chair-office",
+                    "position": [32.869995784484196, 35.643565110237326],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-29",
+                    "type": "desk-1.6m",
+                    "position": [29.694934413929946, 26.572650862312038],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-30",
+                    "type": "chair-office",
+                    "position": [29.27762869328033, 26.74104306971222],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-31",
+                    "type": "desk-1.6m",
+                    "position": [29.096206565395967, 25.08889718889118],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-32",
+                    "type": "chair-office",
+                    "position": [28.67890084474635, 25.257289396291362],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-33",
+                    "type": "desk-1.6m",
+                    "position": [27.599386944061024, 21.379513005339053],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-34",
+                    "type": "chair-office",
+                    "position": [27.18208122341141, 21.547905212739234],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-35",
+                    "type": "desk-1.6m",
+                    "position": [27.00065909552705, 19.8957593319182],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-36",
+                    "type": "chair-office",
+                    "position": [26.583353374877433, 20.06415153931838],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-37",
+                    "type": "desk-1.6m",
+                    "position": [25.5038394741921, 16.186375148366068],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-38",
+                    "type": "chair-office",
+                    "position": [25.086533753542486, 16.35476735576625],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-39",
+                    "type": "desk-1.6m",
+                    "position": [24.905111625658122, 14.702621474945214],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-40",
+                    "type": "chair-office",
+                    "position": [24.487805905008507, 14.871013682345396],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-41",
+                    "type": "desk-1.6m",
+                    "position": [23.40829200432318, 10.993237291393083],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-42",
+                    "type": "chair-office",
+                    "position": [22.990986283673564, 11.161629498793264],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-43",
+                    "type": "desk-1.6m",
+                    "position": [22.8095641557892, 9.50948361797223],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-44",
+                    "type": "chair-office",
+                    "position": [22.392258435139585, 9.67787582537241],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-45",
+                    "type": "desk-1.6m",
+                    "position": [21.312744534454257, 5.800099434420105],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-46",
+                    "type": "chair-office",
+                    "position": [20.895438813804642, 5.968491641820286],
+                    "rotation": 68
+                },
+                {
+                    "id": "b3-open-47",
+                    "type": "desk-1.6m",
+                    "position": [20.714016685920278, 4.316345760999251],
+                    "rotation": 248
+                },
+                {
+                    "id": "b3-open-48",
+                    "type": "chair-office",
+                    "position": [20.296710965270663, 4.484737968399433],
+                    "rotation": 68
+                },
+                {
+                    "id": "b5-open-1",
+                    "type": "desk-1.6m",
+                    "position": [62.483952537334744, 5.439336190895997],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-2",
+                    "type": "chair-office",
+                    "position": [62.90125825798436, 5.607728398296178],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-3",
+                    "type": "desk-1.6m",
+                    "position": [61.88522468880077, 6.92308986431685],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-4",
+                    "type": "chair-office",
+                    "position": [62.302530409450384, 7.0914820717170315],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-5",
+                    "type": "desk-1.6m",
+                    "position": [60.388405067465825, 10.63247404786898],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-6",
+                    "type": "chair-office",
+                    "position": [60.80571078811544, 10.800866255269161],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-7",
+                    "type": "desk-1.6m",
+                    "position": [59.78967721893184, 12.116227721289832],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-8",
+                    "type": "chair-office",
+                    "position": [60.20698293958146, 12.284619928690013],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-9",
+                    "type": "desk-1.6m",
+                    "position": [58.2928575975969, 15.825611904841962],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-10",
+                    "type": "chair-office",
+                    "position": [58.710163318246515, 15.994004112242143],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-11",
+                    "type": "desk-1.6m",
+                    "position": [57.694129749062924, 17.309365578262813],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-12",
+                    "type": "chair-office",
+                    "position": [58.11143546971254, 17.477757785662995],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-13",
+                    "type": "desk-1.6m",
+                    "position": [56.19731012772798, 21.01874976181495],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-14",
+                    "type": "chair-office",
+                    "position": [56.614615848377596, 21.18714196921513],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-15",
+                    "type": "desk-1.6m",
+                    "position": [55.598582279194, 22.5025034352358],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-16",
+                    "type": "chair-office",
+                    "position": [56.01588799984361, 22.67089564263598],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-17",
+                    "type": "desk-1.6m",
+                    "position": [54.101762657859055, 26.211887618787934],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-18",
+                    "type": "chair-office",
+                    "position": [54.51906837850867, 26.380279826188115],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-19",
+                    "type": "desk-1.6m",
+                    "position": [53.50303480932508, 27.695641292208784],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-20",
+                    "type": "chair-office",
+                    "position": [53.920340529974695, 27.864033499608965],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-21",
+                    "type": "desk-1.6m",
+                    "position": [52.006215187990136, 31.405025475760908],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-22",
+                    "type": "chair-office",
+                    "position": [52.42352090863975, 31.57341768316109],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-23",
+                    "type": "desk-1.6m",
+                    "position": [51.407487339456154, 32.888779149181765],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-24",
+                    "type": "chair-office",
+                    "position": [51.82479306010577, 33.05717135658195],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-25",
+                    "type": "desk-1.6m",
+                    "position": [59.74828170196505, 4.335431720161475],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-26",
+                    "type": "chair-office",
+                    "position": [60.165587422614664, 4.5038239275616565],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-27",
+                    "type": "desk-1.6m",
+                    "position": [59.14955385343107, 5.819185393582329],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-28",
+                    "type": "chair-office",
+                    "position": [59.56685957408069, 5.98757760098251],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-29",
+                    "type": "desk-1.6m",
+                    "position": [57.65273423209612, 9.528569577134459],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-30",
+                    "type": "chair-office",
+                    "position": [58.07003995274574, 9.69696178453464],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-31",
+                    "type": "desk-1.6m",
+                    "position": [57.05400638356215, 11.01232325055531],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-32",
+                    "type": "chair-office",
+                    "position": [57.47131210421176, 11.180715457955491],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-33",
+                    "type": "desk-1.6m",
+                    "position": [55.557186762227204, 14.72170743410744],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-34",
+                    "type": "chair-office",
+                    "position": [55.97449248287682, 14.890099641507621],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-35",
+                    "type": "desk-1.6m",
+                    "position": [54.95845891369323, 16.205461107528293],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-36",
+                    "type": "chair-office",
+                    "position": [55.37576463434284, 16.373853314928475],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-37",
+                    "type": "desk-1.6m",
+                    "position": [53.46163929235828, 19.914845291080425],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-38",
+                    "type": "chair-office",
+                    "position": [53.87894501300789, 20.083237498480607],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-39",
+                    "type": "desk-1.6m",
+                    "position": [52.8629114438243, 21.39859896450128],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-40",
+                    "type": "chair-office",
+                    "position": [53.28021716447392, 21.56699117190146],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-41",
+                    "type": "desk-1.6m",
+                    "position": [51.36609182248936, 25.10798314805341],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-42",
+                    "type": "chair-office",
+                    "position": [51.783397543138975, 25.27637535545359],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-43",
+                    "type": "desk-1.6m",
+                    "position": [50.76736397395538, 26.591736821474264],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-44",
+                    "type": "chair-office",
+                    "position": [51.184669694605, 26.760129028874445],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-45",
+                    "type": "desk-1.6m",
+                    "position": [47.174996882751515, 35.49425886199937],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-46",
+                    "type": "chair-office",
+                    "position": [47.59230260340113, 35.66265106939955],
+                    "rotation": 292
+                },
+                {
+                    "id": "b5-open-47",
+                    "type": "desk-1.6m",
+                    "position": [46.57626903421753, 36.97801253542023],
+                    "rotation": 112
+                },
+                {
+                    "id": "b5-open-48",
+                    "type": "chair-office",
+                    "position": [46.99357475486715, 37.14640474282041],
+                    "rotation": 292
+                }
             ]
         },
         {

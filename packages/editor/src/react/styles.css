@@ -363,6 +363,21 @@
     gap: 8px;
 }
 
+/* Furnish in a Zone's Properties: what is proposed, the rows' direction, then the actions, under
+   its label across the whole panel, since its buttons do not fit the value column. */
+.af-furnish {
+    display: grid;
+    gap: 8px;
+}
+
+.af-props dd.af-furnish {
+    grid-column: 1 / -1;
+}
+
+.af-furnish p {
+    margin: 0;
+}
+
 .af-danger {
     color: #ffffff;
     background: var(--af-danger);

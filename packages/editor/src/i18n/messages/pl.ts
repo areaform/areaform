@@ -463,4 +463,25 @@ export const pl: EditorMessages = {
     'page.copyCamera': 'Kopiuj kamerę',
     'page.copyCameraTitle':
         'Skopiuj obecny widok 3D dla flyTo na swojej stronie, bez zapisywania punktu',
+    'furnish.title': 'Umeblowanie',
+    'furnish.hint':
+        'Wypełnia strefę meblami według jej kategorii; najpierw pokazuje propozycję do sprawdzenia',
+    'furnish.start': 'Umebluj',
+    'furnish.none': 'Dla tej kategorii nie ma jeszcze reguły umeblowania',
+    'furnish.along': 'Rzędy wzdłuż',
+    'furnish.longest': 'Najdłuższego boku',
+    'furnish.pickedSide': 'Wybranego boku',
+    'furnish.pick': 'Wybierz bok',
+    'furnish.pickSide': 'Kliknij bok strefy, wzdłuż którego mają biec rzędy; Esc przerywa.',
+    'furnish.proposed': 'Propozycja: {{objects}}',
+    'furnish.empty': 'Nic się nie mieści w tej strefie',
+    'furnish.shuffle': 'Inny układ',
+    'furnish.shuffleTitle': 'Inny układ według tych samych reguł',
+    'furnish.apply': 'Zastosuj',
+    'furnish.replaceTitle': 'Zastąpić meble?',
+    'furnish.replaceText':
+        'W strefie {{zone}} jest już {{objects}}. Umeblowanie je usunie i doda nowy układ.',
+    'furnish.replaceTextUnnamed':
+        'Strefa ma już {{objects}}. Umeblowanie je usunie i doda nowy układ.',
+    'furnish.replace': 'Zastąp',
 };
