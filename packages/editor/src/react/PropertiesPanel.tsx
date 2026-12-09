@@ -40,6 +40,7 @@ import { CommitInput } from './CommitInput.tsx';
 import { HereValue, type HereLink } from './HereValue.tsx';
 import type { InnerSpaceSource } from '../document/innerSpaces.ts';
 import { InsidePanel } from './InsidePanel.tsx';
+import { FurnishPanel } from './FurnishPanel.tsx';
 import { Picture } from './CataloguePanel.tsx';
 import { objectTypeName, useI18n } from './i18n.ts';
 import { LengthCaption, LengthInput, useUnits } from './LengthInput.tsx';
@@ -102,6 +103,7 @@ export function PropertiesPanel({
         return zone ? (
             <ZoneProperties
                 editor={editor}
+                controller={controller}
                 preset={withOwnCategories(presetFor(doc.kind, presets), doc)}
                 presets={presets}
                 levelId={levelId}
@@ -427,6 +429,7 @@ const NEUTRAL_OBJECT_COLOUR = '#c9c7c0';
 
 function ZoneProperties({
     editor,
+    controller,
     preset,
     presets,
     levelId,
@@ -438,6 +441,7 @@ function ZoneProperties({
     onReshape,
 }: {
     editor: Editor;
+    controller: EditorController | null;
     preset: Preset;
     presets: Record<string, Preset> | undefined;
     levelId: string;
@@ -530,6 +534,8 @@ function ZoneProperties({
                 presets={presets}
                 source={innerSpaces}
             />
+            {/* Furniture for the Zone's Category, proposed on the plan (ADR-0040 update: Furnish). */}
+            <FurnishPanel controller={controller} doc={doc} zone={zone} />
             <dt>{i18n.t('props.fill')}</dt>
             <dd>
                 <input

@@ -462,4 +462,25 @@ export const uk: EditorMessages = {
     'page.copyCamera': 'Копіювати камеру',
     'page.copyCameraTitle':
         'Скопіювати поточний 3D-вигляд для flyTo на вашій сторінці, не зберігаючи точку',
+    'furnish.title': 'Розстановка',
+    'furnish.hint':
+        'Заповнює зону меблями за її категорією; спершу показує пропозицію для перевірки',
+    'furnish.start': 'Обставити',
+    'furnish.none': 'Для цієї категорії ще немає правила розстановки',
+    'furnish.along': 'Ряди вздовж',
+    'furnish.longest': 'Найдовшої сторони',
+    'furnish.pickedSide': 'Вибраної сторони',
+    'furnish.pick': 'Вибрати сторону',
+    'furnish.pickSide': 'Клацніть сторону зони, уздовж якої підуть ряди; Esc зупиняє.',
+    'furnish.proposed': 'Пропозиція: {{objects}}',
+    'furnish.empty': 'У цю зону нічого не вміщується',
+    'furnish.shuffle': 'Інакше',
+    'furnish.shuffleTitle': 'Інша розстановка за тими самими правилами',
+    'furnish.apply': 'Застосувати',
+    'furnish.replaceTitle': 'Замінити меблі?',
+    'furnish.replaceText':
+        'У зоні {{zone}} уже є {{objects}}. Розстановка їх прибере й додасть нові.',
+    'furnish.replaceTextUnnamed':
+        'У зоні вже є {{objects}}. Розстановка їх прибере й додасть нові.',
+    'furnish.replace': 'Замінити',
 };

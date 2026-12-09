@@ -1,0 +1,264 @@
+{
+    "$schema": "https://areaform.app/schema/v1/document.json",
+    "schemaVersion": 1,
+    "id": "volt",
+    "name": "Volt",
+    "kind": "store",
+    "units": "m",
+    "grid": {
+        "step": 0.5,
+        "snap": true
+    },
+    "levels": [
+        {
+            "id": "volt-floor",
+            "name": "Shop floor",
+            "ordinal": 0,
+            "elevation": 0,
+            "height": 3.5,
+            "outline": {
+                "outer": [
+                    [0, 0],
+                    [5.05, 0],
+                    [5.05, 14.85],
+                    [0, 14.85]
+                ]
+            },
+            "wallNodes": [
+                {
+                    "id": "2dc80264-6efd-4272-abfb-a06acc9699ae",
+                    "position": [0, 0]
+                },
+                {
+                    "id": "3cd443aa-536a-44cc-9413-a764486a129f",
+                    "position": [5.05, 0]
+                },
+                {
+                    "id": "6f8d0de8-c015-4712-9d00-9ae6d174ad22",
+                    "position": [5.05, 14.85]
+                },
+                {
+                    "id": "9d0b8011-ab2c-4a52-8284-83b84c95a875",
+                    "position": [0, 14.85]
+                }
+            ],
+            "walls": [
+                {
+                    "id": "6ede0423-3df8-4f77-8721-f20289deed99",
+                    "a": "2dc80264-6efd-4272-abfb-a06acc9699ae",
+                    "b": "3cd443aa-536a-44cc-9413-a764486a129f",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "d6d31830-d630-4f80-9c1a-5b0cabad1486",
+                    "a": "3cd443aa-536a-44cc-9413-a764486a129f",
+                    "b": "6f8d0de8-c015-4712-9d00-9ae6d174ad22",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "1ebb91a1-154f-4302-b857-b52e5fd3e90a",
+                    "a": "6f8d0de8-c015-4712-9d00-9ae6d174ad22",
+                    "b": "9d0b8011-ab2c-4a52-8284-83b84c95a875",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "14974de4-2395-4b5b-b115-67d037e5e3ca",
+                    "a": "9d0b8011-ab2c-4a52-8284-83b84c95a875",
+                    "b": "2dc80264-6efd-4272-abfb-a06acc9699ae",
+                    "thickness": 0.15
+                }
+            ],
+            "openings": [
+                {
+                    "id": "volt-entrance",
+                    "kind": "entrance",
+                    "width": 1.6,
+                    "host": "wall",
+                    "wallId": "6ede0423-3df8-4f77-8721-f20289deed99",
+                    "offset": 2.525
+                }
+            ],
+            "zones": [
+                {
+                    "id": "phones",
+                    "shape": {
+                        "outer": [
+                            [0.1, 0.8],
+                            [1.7, 0.8],
+                            [1.7, 4.6],
+                            [0.1, 4.6]
+                        ]
+                    },
+                    "label": "Phones",
+                    "category": "department",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "laptops",
+                    "shape": {
+                        "outer": [
+                            [0.1, 5.2],
+                            [1.7, 5.2],
+                            [1.7, 10.6],
+                            [0.1, 10.6]
+                        ]
+                    },
+                    "label": "Laptops",
+                    "category": "department",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "tills",
+                    "shape": {
+                        "outer": [
+                            [3.35, 0.8],
+                            [4.95, 0.8],
+                            [4.95, 2.6],
+                            [3.35, 2.6]
+                        ]
+                    },
+                    "label": "Tills",
+                    "category": "checkout",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "watches",
+                    "shape": {
+                        "outer": [
+                            [3.35, 3.2],
+                            [4.95, 3.2],
+                            [4.95, 6.4],
+                            [3.35, 6.4]
+                        ]
+                    },
+                    "label": "Watches",
+                    "category": "department",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "audio",
+                    "shape": {
+                        "outer": [
+                            [3.35, 7],
+                            [4.95, 7],
+                            [4.95, 10.6],
+                            [3.35, 10.6]
+                        ]
+                    },
+                    "label": "Audio",
+                    "category": "department",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "service-desk",
+                    "shape": {
+                        "outer": [
+                            [0.1, 12.2],
+                            [4.95, 12.2],
+                            [4.95, 14.75],
+                            [0.1, 14.75]
+                        ]
+                    },
+                    "label": "Service desk",
+                    "category": "department",
+                    "walkAround": true,
+                    "labelSize": 0.45
+                }
+            ],
+            "obstacles": [],
+            "underlays": [],
+            "objects": [
+                {
+                    "id": "tills-1",
+                    "type": "counter-1.6m",
+                    "position": [4.15, 1.7000000000000002],
+                    "rotation": 90
+                },
+                {
+                    "id": "watches-1",
+                    "type": "shelf-island-1.2m",
+                    "position": [4.150000000000001, 4.200000000000003],
+                    "rotation": 270
+                },
+                {
+                    "id": "watches-2",
+                    "type": "shelf-island-1.2m",
+                    "position": [4.150000000000001, 5.400000000000002],
+                    "rotation": 270
+                },
+                {
+                    "id": "audio-1",
+                    "type": "shelf-island-1.2m",
+                    "position": [4.1499999999999995, 8.2],
+                    "rotation": 270
+                },
+                {
+                    "id": "audio-2",
+                    "type": "shelf-island-1.2m",
+                    "position": [4.1499999999999995, 9.399999999999999],
+                    "rotation": 270
+                },
+                {
+                    "id": "phones-1",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.8999999999999999, 2.0999999999999996],
+                    "rotation": 270
+                },
+                {
+                    "id": "phones-2",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.8999999999999999, 3.3],
+                    "rotation": 270
+                },
+                {
+                    "id": "laptops-1",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.8999999999999998, 6.1000000000000005],
+                    "rotation": 270
+                },
+                {
+                    "id": "laptops-2",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.8999999999999999, 7.300000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "laptops-3",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.8999999999999999, 8.5],
+                    "rotation": 270
+                },
+                {
+                    "id": "laptops-4",
+                    "type": "shelf-island-1.2m",
+                    "position": [0.9, 9.7],
+                    "rotation": 270
+                },
+                {
+                    "id": "service-desk-1",
+                    "type": "shelf-island-1.2m",
+                    "position": [1.3250000000000004, 13.474999999999998],
+                    "rotation": 180
+                },
+                {
+                    "id": "service-desk-2",
+                    "type": "shelf-island-1.2m",
+                    "position": [2.5250000000000004, 13.474999999999998],
+                    "rotation": 180
+                },
+                {
+                    "id": "service-desk-3",
+                    "type": "shelf-island-1.2m",
+                    "position": [3.7250000000000005, 13.474999999999998],
+                    "rotation": 180
+                }
+            ]
+        }
+    ],
+    "connections": []
+}

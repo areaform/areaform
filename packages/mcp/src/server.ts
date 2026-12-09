@@ -23,6 +23,7 @@ import { loadSourceImage, type ImageDownload } from './sourceImage.ts';
 import { matchZones, type MatchField, type SetField } from './matchZones.ts';
 import { openDraft } from './open.ts';
 import { frameViewpoint } from './frameViewpoint.ts';
+import { furnishZonePlan } from './furnishZone.ts';
 
 const json = (value: unknown, isError = false): CallToolResult => ({
     content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
@@ -54,6 +55,8 @@ To make a camera tour for the 3D view (the Viewpoints of a Level, flown through 
 1. For each view the person asks for ("the entrance from outside, then the café, then the whole hall from above"), frame_viewpoint with the Zones or the point to show, the compass bearing the camera looks towards and the tilt from straight down; it returns the Viewpoint and its viewpoint.add Command.
 2. apply_commands with those Commands, in tour order. Name each one as the person would.
 3. render_preview: each camera shows as a numbered mark with a wedge towards a crossed target. Check the order and the directions, then save_document.
+
+To furnish a plan (furniture and pot plants, for looks in 3D): furnish_zone one Zone at a time, for the Zones the person names or every Zone whose Category has a rule; ask before replacing Objects already there. render_preview, then save_document.
 
 The Draft lives only in this server process: save it before ending.`;
 
@@ -448,6 +451,63 @@ export function createServer(
                 }),
             ),
         ),
+    );
+
+    server.registerTool(
+        'furnish_zone',
+        {
+            description:
+                'Fill one Zone with Objects (furniture and pot plants) by the same fixed rules as ' +
+                "the Editor's Furnish button: what its Category gets (desks for open-space, a " +
+                'table and chairs for meeting-room, shelves for a shop, tables for dining, a ' +
+                'counter for a booth, plants for corridors), rows along its longest side, walkways ' +
+                'and doors kept clear, nothing that would be a Problem. Applies it as one undo ' +
+                'step and returns what was added with the Diagnostics; with dryRun, only says what ' +
+                'it would add. A Zone that already holds Objects is refused until the person ' +
+                'agrees to replace them (replace: true); Zones inside it keep theirs. Not for a ' +
+                'Restricted Zone or a Category without a rule. Check the result with render_preview.',
+            inputSchema: {
+                levelId: z.string(),
+                zoneId: z.string(),
+                side: z
+                    .number()
+                    .int()
+                    .min(0)
+                    .optional()
+                    .describe(
+                        "Which side of the Zone's outline the rows run along: side i runs from " +
+                            'point i to point i+1. Default: the longest side',
+                    ),
+                variant: z
+                    .number()
+                    .int()
+                    .min(0)
+                    .default(0)
+                    .describe(
+                        'Another mix of the rule’s variants, as Shuffle gives; same number, same layout',
+                    ),
+                replace: z
+                    .boolean()
+                    .default(false)
+                    .describe('Replace the Objects the Zone holds; only once the person agreed'),
+                dryRun: z.boolean().default(false).describe('Only say what it would add'),
+            },
+        },
+        guarded(({ levelId, zoneId, side, variant, replace, dryRun }) => {
+            const plan = furnishZonePlan(session.document(), {
+                levelId,
+                zoneId,
+                variant,
+                replace,
+                ...(side !== undefined && { side }),
+            });
+            const summary = { rule: plan.rule, adds: plan.adds, replaces: plan.replaces };
+            if (dryRun) return json(summary);
+            const result = session.apply(plan.commands);
+            return result.ok
+                ? json({ ...summary, diagnostics: result.diagnostics })
+                : json(result, true);
+        }),
     );
 
     server.registerTool(

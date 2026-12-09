@@ -1,4 +1,5 @@
 import { diagnose } from '@areaform/core';
+import { objectType } from '@areaform/objects';
 import { describe, expect, it } from 'vitest';
 import { importFlags } from './draftImport.ts';
 import { sampleOffice } from './sampleOffice.ts';
@@ -19,7 +20,8 @@ describe('the Office demo', () => {
             'stairs',
             'stairs',
         ]);
-        expect(diagnose(doc)).toEqual([]);
+        // With the catalogue, so its furniture is measured by its own footprints.
+        expect(diagnose(doc, { objectTypes: objectType })).toEqual([]);
     });
 
     it('has no Import Flags left to review', () => {

@@ -110,6 +110,14 @@ The agent can also make the camera tour that the 3D view flies through ([ADR-002
 
 The tour plays on a client's page with `data-motion="tour"` on the snippet, and in the Editor with **Play tour**.
 
+## Furnishing
+
+The agent can furnish a plan for the 3D view with the same rules as the Editor's **Furnish** button ([ADR-0040](../adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-09-furnish)): _"Furnish the meeting rooms and the open space."_
+
+1. **`furnish_zone(levelId, zoneId)`** fills one Zone with Objects for its Category: desks, a meeting table, shelves, café tables, a booth's counter, plants in corridors. The rows run along the Zone's longest side, or along `side` (side `i` runs from point `i` of the outline to the next). Doors, walkways and open sides stay clear, and nothing it adds is a Problem. It is applied as one undo step and returns what was added with the Diagnostics. `variant` gives another layout by the same rules, as Shuffle does, and `dryRun` only says what it would add.
+2. A Zone that already holds Objects is refused until the person agrees to replace them; then call again with `replace: true`. Only the Zone's own Objects go: the Zones inside it keep theirs. A Restricted Zone, or a Category with no rule, is refused with the reason.
+3. **`render_preview`** to check, then **`save_document`**.
+
 ## The Figma convention
 
 `figma_extract` matches each layer's name at its start, ignoring case. Groups and frames whose names match nothing are walked into. A recognised layer's own children are read only for labels.

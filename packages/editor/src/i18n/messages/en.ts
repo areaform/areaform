@@ -442,4 +442,24 @@ export const en = {
     'page.copyCamera': 'Copy camera',
     'page.copyCameraTitle':
         'Copy the 3D view as it is now for flyTo on your page, without saving a viewpoint',
+    'furnish.title': 'Furnish',
+    'furnish.hint': 'Fills this zone with furniture for its category, shown first for you to check',
+    'furnish.start': 'Furnish',
+    'furnish.none': 'No furniture rule for this category yet',
+    'furnish.along': 'Rows along',
+    'furnish.longest': 'Longest side',
+    'furnish.pickedSide': 'Picked side',
+    'furnish.pick': 'Pick a side',
+    'furnish.pickSide': 'Click a side of the zone for the rows to follow; Esc stops.',
+    'furnish.proposed': 'Proposed: {{objects}}',
+    'furnish.empty': 'Nothing fits in this zone',
+    'furnish.shuffle': 'Shuffle',
+    'furnish.shuffleTitle': 'Another layout by the same rules',
+    'furnish.apply': 'Apply',
+    'furnish.replaceTitle': 'Replace the furniture?',
+    'furnish.replaceText':
+        '{{zone}} already holds {{objects}}. Furnish removes them and adds the new layout.',
+    'furnish.replaceTextUnnamed':
+        'The zone already holds {{objects}}. Furnish removes them and adds the new layout.',
+    'furnish.replace': 'Replace',
 } as const;
