@@ -18,7 +18,15 @@ export {
     type Transaction,
 } from './editor.ts';
 export { isViewpointTilt, type InvariantError } from './checks/invariants.ts';
-export { boundingBox, ringWithinShape, type Box } from './geometry/geometry.ts';
+export {
+    boundingBox,
+    locateInShape,
+    ringsOverlap,
+    ringWithinShape,
+    signedArea,
+    type Box,
+    type Location,
+} from './geometry/geometry.ts';
 export {
     containsPoint,
     containsRing,

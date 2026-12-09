@@ -1,0 +1,24 @@
+{
+    "name": "@areaform/samples",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Writes the demo plans in samples/ for the apps' plan scripts, keeping the ids they already have",
+    "type": "module",
+    "exports": {
+        ".": "./src/keepIds.ts",
+        "./write-sample": "./src/writeSample.ts"
+    },
+    "scripts": {
+        "test": "vitest run",
+        "typecheck": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "@areaform/core": "workspace:*",
+        "prettier": "^3.9.10"
+    },
+    "devDependencies": {
+        "@types/node": "^24.19.2",
+        "typescript": "~6.0.3",
+        "vitest": "^5.0.5"
+    }
+}

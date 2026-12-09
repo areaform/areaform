@@ -31,3 +31,4 @@ export {
     type ObjectPictureOptions,
     type ObjectPictures,
 } from './objectPictures.ts';
+export { createObjectViewer, type ObjectViewer, type ObjectViewerOptions } from './objectViewer.ts';

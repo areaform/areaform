@@ -261,6 +261,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@areaform/samples':
+        specifier: workspace:*
+        version: link:../../packages/samples
       '@playwright/test':
         specifier: ^1.64.1
         version: 1.64.1
@@ -364,6 +367,10 @@ importers:
         version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/objects:
+    dependencies:
+      '@areaform/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@types/node':
         specifier: ^24.19.2
@@ -409,6 +416,25 @@ importers:
       three:
         specifier: ^0.186.1
         version: 0.186.1
+      vitest:
+        specifier: ^5.0.5
+        version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/samples:
+    dependencies:
+      '@areaform/core':
+        specifier: workspace:*
+        version: link:../core
+      prettier:
+        specifier: ^3.9.10
+        version: 3.9.10
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
       vitest:
         specifier: ^5.0.5
         version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))

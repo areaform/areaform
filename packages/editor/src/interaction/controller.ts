@@ -1,4 +1,11 @@
 import { newId } from '@areaform/core';
+import {
+    furnishCommands,
+    furnishZone,
+    ringSide,
+    sideDirection,
+    type FurnishProposal,
+} from '@areaform/objects';
 import type {
     Command,
     Connection,
@@ -30,6 +37,8 @@ import { snap, type SnapResult } from './snap.ts';
 import { createCalibrateTool } from '../tools/calibrate.ts';
 import { createHereTool } from '../tools/here.ts';
 import { createPlaceTool, type PickedPlace } from '../tools/place.ts';
+import { createFurnishSideTool } from '../tools/furnishSide.ts';
+import { furnishOverlay } from '../tools/furnishOverlay.ts';
 import { createDoorTool } from '../tools/door.ts';
 import { createOutlineTool, type OutlineMode } from '../tools/outline.ts';
 import { createRulerTool } from '../tools/ruler.ts';
@@ -55,14 +64,16 @@ export type ToolName =
     /** Entered with `startHerePick`, not `setTool`. */
     | 'here'
     /** Entered with `pickPlace`, not `setTool`. */
-    | 'place';
+    | 'place'
+    /** Entered with `pickFurnishSide`, not `setTool`. */
+    | 'furnish-side';
 
 /** A tool the user picks: every tool but `calibrate` and `here`. */
-export type PickableTool = Exclude<ToolName, 'calibrate' | 'here' | 'place'>;
+export type PickableTool = Exclude<ToolName, 'calibrate' | 'here' | 'place' | 'furnish-side'>;
 
 /** Whether a tool is entered for one job from a button, never from the toolbar. */
 export const isOneJobTool = (tool: ToolName): tool is Exclude<ToolName, PickableTool> =>
-    tool === 'calibrate' || tool === 'here' || tool === 'place';
+    tool === 'calibrate' || tool === 'here' || tool === 'place' || tool === 'furnish-side';
 
 /** A pointer event already converted to plan coordinates (metres, Y-up). */
 export interface PointerInput {
@@ -105,6 +116,24 @@ export interface Calibration {
 export interface HerePick {
     point: Vec2 | null;
     for: 'visitors' | 'page';
+}
+
+/**
+ * Furnish in progress on one Zone (ADR-0040 update: Furnish): what its proposal is made from, and
+ * what it would do. The proposal itself is drawn as ghost footprints in the overlay.
+ */
+export interface FurnishState {
+    levelId: Id;
+    zoneId: Id;
+    /** The side of the Zone the rows run along, by its index in the outline; null for the longest. */
+    side: number | null;
+    /** Which mix of the rule's variants: Shuffle moves to the next. */
+    variant: number;
+    /** How many Objects the proposal adds, and how many of the Zone's own it replaces. */
+    objects: number;
+    replaces: number;
+    /** Apply was pressed on a Zone that holds Objects: asking before replacing them. */
+    confirm: boolean;
 }
 
 /** After duplicating a Level: its Connections could stop on the copy too (Q32). */
@@ -154,6 +183,8 @@ export interface ControllerState {
     herePick: HerePick | null;
     /** Offer to extend Connections to a just-duplicated Level; kept until done or moot. */
     extendOffer: ExtendOffer | null;
+    /** Furnish shown on a Zone, until applied or cancelled. */
+    furnish: FurnishState | null;
     /** A short hint for the user, e.g. why a tool did nothing. Cleared by the next tool action. */
     message: string | null;
     /** The view shown: in 3D, the keys that pick a tool wait for 2D. */
@@ -273,6 +304,23 @@ export interface EditorController {
      */
     pickPlace(): Promise<PickedPlace | null>;
     /**
+     * Shows a Furnish proposal for a Zone of the current Level, as ghost footprints: its rule's
+     * Objects with rows along its longest side. Nothing when its Category has no rule.
+     */
+    startFurnish(zoneId: Id): void;
+    /** Another mix of the rule's variants. */
+    shuffleFurnish(): void;
+    /** Rows along a side of the Zone, by its index in the outline; null for the longest. */
+    setFurnishSide(side: number | null): void;
+    /** The next click on a side of the Zone sets the rows' direction. */
+    pickFurnishSide(): void;
+    /**
+     * Adds the proposal in one step to undo. When the Zone holds Objects, the first call only
+     * asks (`furnish.confirm`); `replace` confirms replacing them.
+     */
+    applyFurnish(replace?: boolean): void;
+    cancelFurnish(): void;
+    /**
      * Completes calibration once two points are marked: `distance` is the real metres between
      * them. With `straighten`, the image also turns so the marked line is exactly horizontal or
      * vertical, whichever is nearer.
@@ -328,6 +376,7 @@ export function createEditorController(
         calibration: null,
         herePick: null,
         extendOffer: null,
+        furnish: null,
         message: null,
         view: '2d',
         shortcutsOpen: false,
@@ -347,13 +396,15 @@ export function createEditorController(
     // The overlay is the tool's own items plus the dimension layer; tools only set the former.
     let toolOverlay: OverlayItem[] = [];
     let dimensionLayer: OverlayItem[] = [];
+    /** The Furnish proposal's ghost footprints, under the tool's own items. */
+    let furnishLayer: OverlayItem[] = [];
     let visibleArea: Box | null = null;
 
     const setState = (patch: Partial<ControllerState>) => {
         const prev = state;
         if (patch.overlay) {
             toolOverlay = patch.overlay;
-            patch = { ...patch, overlay: [...toolOverlay, ...dimensionLayer] };
+            patch = { ...patch, overlay: [...furnishLayer, ...toolOverlay, ...dimensionLayer] };
         }
         state = { ...state, ...patch };
         for (const listener of listeners) listener(state);
@@ -363,7 +414,68 @@ export function createEditorController(
         if (!sameRefs(state.selection, prev.selection)) emit('selectionChange', state.selection);
         if (state.shortcutsOpen !== prev.shortcutsOpen)
             emit('shortcutsChange', state.shortcutsOpen);
+        // Furnish belongs to its Zone: selecting anything else ends it.
+        const furnished = state.furnish;
+        if (furnished && 'selection' in patch) {
+            const [only, ...more] = state.selection;
+            if (more.length > 0 || only?.kind !== 'zone' || only.id !== furnished.zoneId)
+                endFurnish();
+        }
     };
+
+    // Furnish (ADR-0040 update: Furnish): the proposal shown, kept out of the state.
+    let proposal: FurnishProposal | null = null;
+    let applyingFurnish = false;
+
+    /** A Zone of a Level of the Document as it is now. */
+    const zoneOn = (levelId: Id | undefined, zoneId: Id | undefined) =>
+        editor
+            .getDocument()
+            .levels.find((l) => l.id === levelId)
+            ?.zones.find((z) => z.id === zoneId);
+    const furnishedZone = () => zoneOn(state.furnish?.levelId, state.furnish?.zoneId);
+
+    const drawFurnish = () => {
+        const zone = furnishedZone();
+        const side = state.furnish?.side ?? null;
+        furnishLayer = furnishOverlay(
+            proposal?.objects ?? [],
+            zone && side !== null ? ringSide(zone.shape.outer, side) : undefined,
+        );
+        setState({ overlay: toolOverlay });
+    };
+
+    /** Makes the proposal for `next` and shows it; ends Furnish when there is none. */
+    const proposeFurnish = (
+        next: Pick<FurnishState, 'levelId' | 'zoneId' | 'side' | 'variant'>,
+    ) => {
+        const zone = zoneOn(next.levelId, next.zoneId);
+        const made =
+            zone &&
+            furnishZone(editor.getDocument(), next.levelId, next.zoneId, {
+                variant: next.variant,
+                ...(next.side !== null && { direction: sideDirection(zone, next.side) }),
+            });
+        if (!made) return endFurnish();
+        proposal = made;
+        setState({
+            furnish: {
+                ...next,
+                objects: made.objects.length,
+                replaces: made.replaces.length,
+                confirm: false,
+            },
+        });
+        drawFurnish();
+    };
+
+    function endFurnish() {
+        if (!state.furnish && !proposal) return;
+        proposal = null;
+        furnishLayer = [];
+        setState({ furnish: null, overlay: toolOverlay });
+        if (state.tool === 'furnish-side') switchTool('select');
+    }
 
     const updateDimensions = () => {
         const shown = editor.getDocument().levels.find((l) => l.id === state.levelId);
@@ -518,6 +630,14 @@ export function createEditorController(
                 placeDone = null;
                 resolve?.(place);
             }),
+        'furnish-side': () =>
+            createFurnishSideTool(
+                context,
+                () => furnishedZone()?.shape.outer,
+                (side) => {
+                    if (side !== null && state.furnish) proposeFurnish({ ...state.furnish, side });
+                },
+            ),
     };
     let tool: Tool = tools.select();
 
@@ -552,6 +672,8 @@ export function createEditorController(
         }
         if (state.extendOffer && extendableConnections(doc, state.extendOffer).length === 0)
             setState({ extendOffer: null });
+        // The plan changed under a Furnish proposal (an undo, a moved Wall): propose again.
+        if (state.furnish && !applyingFurnish) proposeFurnish(state.furnish);
         updateDimensions();
     });
 
@@ -650,6 +772,7 @@ export function createEditorController(
         },
         select: (selection) => setState({ selection: selectable(selection) }),
         setLevel(levelId) {
+            endFurnish();
             tool.cancel();
             setState({ levelId, selection: [], hover: null, overlay: [], cursor: null });
             // A one-job tool belongs to the Level it was started on.
@@ -706,7 +829,10 @@ export function createEditorController(
             return run(shortcut.action);
         },
         setView(view) {
-            if (view !== state.view) setState({ view });
+            if (view === state.view) return;
+            // Furnish is shown on the 2D plan only.
+            if (view === '3d') endFurnish();
+            setState({ view });
         },
         openShortcuts() {
             if (!state.shortcutsOpen) setState({ shortcutsOpen: true });
@@ -780,6 +906,42 @@ export function createEditorController(
                 switchTool('place');
                 setState({ message: state.i18n.t('place.press') });
             });
+        },
+        startFurnish(zoneId) {
+            proposeFurnish({ levelId: state.levelId, zoneId, side: null, variant: 0 });
+        },
+        shuffleFurnish() {
+            if (state.furnish)
+                proposeFurnish({ ...state.furnish, variant: state.furnish.variant + 1 });
+        },
+        setFurnishSide(side) {
+            if (state.furnish) proposeFurnish({ ...state.furnish, side });
+        },
+        pickFurnishSide() {
+            if (!state.furnish) return;
+            switchTool('furnish-side');
+            setState({ message: state.i18n.t('furnish.pickSide') });
+        },
+        applyFurnish(replace = false) {
+            const furnished = state.furnish;
+            if (!furnished || !proposal) return;
+            if (proposal.replaces.length > 0 && !replace) {
+                setState({ furnish: { ...furnished, confirm: true } });
+                return;
+            }
+            applyingFurnish = true;
+            const done = editor.exec({
+                type: 'batch',
+                commands: furnishCommands(furnished.levelId, proposal),
+            }).ok;
+            applyingFurnish = false;
+            if (done) endFurnish();
+        },
+        cancelFurnish() {
+            const furnished = state.furnish;
+            // From the question about replacing, back to the proposal; otherwise, away.
+            if (furnished?.confirm) setState({ furnish: { ...furnished, confirm: false } });
+            else endFurnish();
         },
         startHerePick(purpose = 'visitors') {
             switchTool('here');

@@ -461,4 +461,25 @@ export const ru: EditorMessages = {
     'page.copyCamera': 'Копировать камеру',
     'page.copyCameraTitle':
         'Скопировать текущий 3D-вид для flyTo на вашей странице, не сохраняя точку',
+    'furnish.title': 'Расстановка',
+    'furnish.hint':
+        'Заполняет зону мебелью по её категории; сначала показывает предложение для проверки',
+    'furnish.start': 'Расставить',
+    'furnish.none': 'Для этой категории пока нет правила расстановки',
+    'furnish.along': 'Ряды вдоль',
+    'furnish.longest': 'Самой длинной стороны',
+    'furnish.pickedSide': 'Выбранной стороны',
+    'furnish.pick': 'Выбрать сторону',
+    'furnish.pickSide': 'Щёлкните сторону зоны, вдоль которой пойдут ряды; Esc — отмена.',
+    'furnish.proposed': 'Предложено: {{objects}}',
+    'furnish.empty': 'В эту зону ничего не помещается',
+    'furnish.shuffle': 'Иначе',
+    'furnish.shuffleTitle': 'Другая расстановка по тем же правилам',
+    'furnish.apply': 'Применить',
+    'furnish.replaceTitle': 'Заменить мебель?',
+    'furnish.replaceText':
+        'В зоне {{zone}} уже есть {{objects}}. Расстановка их уберёт и добавит новые.',
+    'furnish.replaceTextUnnamed':
+        'В зоне уже есть {{objects}}. Расстановка их уберёт и добавит новые.',
+    'furnish.replace': 'Заменить',
 };

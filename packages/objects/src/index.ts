@@ -19,3 +19,18 @@ export {
     modelSize,
     type ModelPart,
 } from './glb.ts';
+export {
+    AISLE,
+    DOOR_CLEAR,
+    furnishCommands,
+    furnishPlan,
+    furnishRule,
+    furnishZone,
+    longestSide,
+    ringSide,
+    sideDirection,
+    zoneObjects,
+    type FurnishOptions,
+    type FurnishProposal,
+    type FurnishRule,
+} from './furnish.ts';

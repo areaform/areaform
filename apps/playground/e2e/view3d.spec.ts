@@ -27,7 +27,9 @@ async function still3d(page: Page): Promise<Buffer> {
                 camera = next;
                 return settled;
             },
-            { intervals: [250], timeout: 20_000 },
+            // After an orbit, damping redraws for about 200 frames; with the furnished Expo each
+            // frame is slower in CI's software WebGL, past 20 s (2026-12-09).
+            { intervals: [250], timeout: 40_000 },
         )
         .toBe(true);
     let last = await canvas3d(page).screenshot();
@@ -392,8 +394,9 @@ test.describe('3D view on phones and weak devices', () => {
         test('one finger orbits and two fingers pinch to zoom, without selecting', async ({
             page,
         }) => {
-            // Three waits for a still 3D frame in software WebGL: over 30 s on a CI runner.
-            test.slow();
+            // Three waits for a still 3D frame in software WebGL, two after a gesture's damping: past
+            // test.slow()'s 90 s on a CI runner with the furnished Expo.
+            test.setTimeout(150_000);
             await open(page);
             await switchTo(page, '3D');
             const start = await still3d(page);
@@ -523,8 +526,9 @@ test('Wayfinding: in 3D the route is drawn in the scene, on the floor, and moves
     page,
 }) => {
     // Two waits for a still frame, one after an orbit whose damping redraws for about 200 frames:
-    // on CI's software WebGL that is about four times slower than locally, past 30 s.
-    test.slow();
+    // on CI's software WebGL that is about four times slower than locally, and with the furnished
+    // Expo past test.slow()'s 90 s.
+    test.setTimeout(150_000);
     await open(page, '&here=meeting');
     await clickAt(page, [34.5, 22.5]); // booth D-10
     await page.locator('.af-place-card').getByRole('button', { name: 'Directions' }).click();

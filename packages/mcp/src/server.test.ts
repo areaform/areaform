@@ -44,6 +44,7 @@ describe('createServer', () => {
             'flag',
             'render_preview',
             'frame_viewpoint',
+            'furnish_zone',
             'save_document',
             'save_geojson',
             'figma_extract',
@@ -446,6 +447,72 @@ describe('createServer', () => {
             expect((await refused.call('figma_extract', { url })).body).toEqual({
                 error: 'Could not read the frame: Figma answered 404: Not found',
             });
+        });
+    });
+
+    describe('furnish_zone', () => {
+        async function withRoom() {
+            const { call } = await connect();
+            const { body } = await call('create_draft', { name: 'HQ', kind: 'office' });
+            const levelId = (body.document as { levels: { id: string }[] }).levels[0]!.id;
+            await call('apply_commands', {
+                commands: [
+                    {
+                        type: 'zone.add',
+                        levelId,
+                        zone: {
+                            id: 'room',
+                            category: 'meeting-room',
+                            shape: {
+                                outer: [
+                                    [0, 0],
+                                    [8, 0],
+                                    [8, 6],
+                                    [0, 6],
+                                ],
+                            },
+                        },
+                    },
+                ],
+            });
+            return { call, levelId };
+        }
+
+        it('furnishes a Zone by its Category, in one step, with nothing a Problem', async () => {
+            const { call, levelId } = await withRoom();
+            const dry = await call('furnish_zone', { levelId, zoneId: 'room', dryRun: true });
+            expect(dry.body).toEqual({
+                rule: 'meeting-room',
+                adds: { 'table-meeting-2.4m': 1, 'chair-office': 6 },
+                replaces: [],
+            });
+            const done = await call('furnish_zone', { levelId, zoneId: 'room' });
+            expect(done.isError).toBe(false);
+            const diagnostics = done.body.diagnostics as { code: string }[];
+            expect(diagnostics.filter((d) => d.code.startsWith('object'))).toEqual([]);
+            const { body } = await call('get_document');
+            const level = (body as { levels: { objects?: unknown[] }[] }).levels[0]!;
+            expect(level.objects).toHaveLength(7);
+        });
+
+        it('asks before replacing, and refuses a Zone it has no rule for', async () => {
+            const { call, levelId } = await withRoom();
+            await call('furnish_zone', { levelId, zoneId: 'room' });
+            const again = await call('furnish_zone', { levelId, zoneId: 'room', variant: 1 });
+            expect(again.isError).toBe(true);
+            expect(again.body.error).toContain('Ask the person');
+            const replaced = await call('furnish_zone', { levelId, zoneId: 'room', replace: true });
+            expect((replaced.body.replaces as string[]).length).toBe(7);
+
+            await call('apply_commands', {
+                commands: [
+                    { type: 'zone.update', levelId, zoneId: 'room', changes: { category: 'wc' } },
+                ],
+            });
+            const wc = await call('furnish_zone', { levelId, zoneId: 'room' });
+            expect(wc.body.error).toContain('No Furnish rule for category "wc"');
+            const side = await call('furnish_zone', { levelId, zoneId: 'nope' });
+            expect(side.isError).toBe(true);
         });
     });
 

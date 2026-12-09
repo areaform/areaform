@@ -15,9 +15,10 @@ test('focus keeps the focused booths in colour and turns the others pale (ADR-00
     page,
 }) => {
     await open(page, '&focus=A-1');
-    // Near a corner of each booth, clear of its name: A-1 and the booth behind it, B-1.
-    await expect.poll(() => colourAt(page, [6.4, 6.4])).toEqual([255, 232, 168]);
-    await expect.poll(() => colourAt(page, [6.4, 9.4])).toEqual([239, 238, 234]);
+    // On bare floor in each booth, clear of its name and its furniture: A-1 and the booth behind
+    // it, B-1.
+    await expect.poll(() => colourAt(page, [8.7, 6.4])).toEqual([255, 232, 168]);
+    await expect.poll(() => colourAt(page, [6.4, 10.2])).toEqual([239, 238, 234]);
 });
 
 test('clicks and hovers report where on the canvas they happened', async ({ page }) => {
