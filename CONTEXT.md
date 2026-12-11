@@ -291,6 +291,50 @@ _Avoid_: Effective plan, Current plan
 A plan the owner gives an address free of charge, until a last day or with no end date: a friend, a demo, a pilot or a trial. Given to an address with no account yet, it waits and is claimed at that address's first sign-in.
 _Avoid_: Comp, Override, Trial (a trial is one reason for a Grant; Pro's card trial is Paddle's)
 
+**Change at renewal**:
+A change to a paid plan that takes something away (a lower plan, fewer places, monthly instead of yearly), asked for now and made at the renewal; until then nothing changes, and **Keep** takes it back. Paddle schedules no such change, so Areaform keeps it and sends it shortly before the renewal. One at a time: while one waits, or a cancellation does, no other change is taken.
+_Avoid_: Pending change (Pending is avoided), Scheduled change (that is Paddle's cancellation or pause), Downgrade (fewer places on the same plan is one too)
+
+**Checkout step**:
+What the web app tells the server as someone goes through Paddle's checkout: opened, closed (without paying), completed (paid, or a trial started) or failed. Kept with the Organisation for 2 years, with Paddle's webhooks.
+_Avoid_: Checkout event (an event is Paddle's webhook), Purchase
+
+**Completed the checkout**:
+An Organisation that opened the checkout and then completed it: the one meaning of "paid" on /admin and in the daily summary, trials included. A subscription linked by hand or found by Sync is not one.
+_Avoid_: Paid (a trial pays nothing yet), Converted
+
+**Buying funnel**:
+The steps on /admin from a plan's button to a checkout completed: clicked a plan's button (anonymous totals, per button), signed up, opened the checkout, completed it. Only the last is a share of the one above.
+_Avoid_: Sales funnel, Conversion
+
+**Sync from Paddle**:
+Reading an Organisation's subscriptions from Paddle's API again and keeping them as webhooks would: those it has, and those its own checkout made for its members' Paddle customers. For a webhook that was missed or failed; it copies only what Paddle says, so it needs no authenticator code.
+_Avoid_: Refresh, Import
+
+**Failed renewal**:
+A renewal Paddle could not charge: the subscription is past due, Paddle retries, and the plan stays. The owner is mailed then and 3 days before day 14; on day 14 the account moves to Free.
+_Avoid_: Dunning, Overdue, Unpaid subscription
+
+**Time over**:
+The days an Organisation has more published places than its plan shows: 30 days with every place still shown, for the owner to choose the places that stay. It ends once the plan has room or places are unpublished down to it.
+_Avoid_: Grace period, Over limit
+
+**Place that stays**:
+A published place chosen to stay shown after the time over, or, without a choice, one of the most recently published.
+_Avoid_: Kept place, Primary place
+
+**Hidden place**:
+A published place not shown after the time over: visitors see it as unpublished; it stays in the account, can be downloaded, and shows again by itself once the plan has room.
+_Avoid_: Unpublished (it keeps its published version), Suspended, Disabled
+
+**Sync all from Paddle**:
+The same for every subscription Paddle has, by the button on /admin's Paddle page or the nightly check at 03:00 in Warsaw. What it writes is what a webhook missed, so the nightly check tells Discord only when it repaired one, or found a running subscription no Organisation is linked to. Each run is kept as a Paddle event; the newest is the "last sync" next to the button.
+_Avoid_: Reconciliation, Cron job
+
+**Linking a subscription**:
+Naming the Organisation of a subscription made in Paddle's dashboard, such as a Business invoice, which names none. The owner does it on /admin with the authenticator code and a reason. The Organisation pays for it from then on; one it is moved away from pays for what it has left, Free when nothing.
+_Avoid_: Assigning, Attaching
+
 **Publish**:
 Making the current Document the one visitors see, kept as a Revision unless one already has its content. Showing an earlier Revision again is also a Publish.
 _Avoid_: Deploy, Save (saving keeps the Document; it does not change what visitors see)
