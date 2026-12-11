@@ -10,6 +10,7 @@ import {
     type OpeningKind,
     type Preset,
     type Vec2,
+    type Zone,
 } from '@areaform/core';
 import {
     screenToWorld,
@@ -642,6 +643,16 @@ export function AreaformEditor({
                                         link={hereLink}
                                     />
                                 )}
+                                {controller && state?.furnish?.confirm && (
+                                    <FurnishConfirm
+                                        replaces={state.furnish.replaces}
+                                        zone={level.zones.find(
+                                            (z) => z.id === state.furnish!.zoneId,
+                                        )}
+                                        controller={controller}
+                                        i18n={i18n}
+                                    />
+                                )}
                                 {controller && state?.pendingDelete && (
                                     <DeleteConfirm
                                         pending={state.pendingDelete}
@@ -1187,6 +1198,49 @@ function CalibrationPrompt({
             </label>
             <div className="af-buttons">
                 <button className="af-button" onClick={() => controller.setTool('select')}>
+                    {i18n.t('common.cancel')}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/** Before Furnish replaces the Objects a Zone already holds (ADR-0040 update: Furnish). */
+function FurnishConfirm({
+    replaces,
+    zone,
+    controller,
+    i18n,
+}: {
+    replaces: number;
+    zone: Zone | undefined;
+    controller: EditorController;
+    i18n: Translator;
+}) {
+    return (
+        <div className="af-modal" role="alertdialog" aria-labelledby="af-furnish-title">
+            <h2 id="af-furnish-title" className="af-heading">
+                {i18n.t('furnish.replaceTitle')}
+            </h2>
+            <p>
+                {zone?.label
+                    ? i18n.t('furnish.replaceText', {
+                          zone: zone.label,
+                          objects: i18n.t('count.object', { count: replaces }),
+                      })
+                    : i18n.t('furnish.replaceTextUnnamed', {
+                          objects: i18n.t('count.object', { count: replaces }),
+                      })}
+            </p>
+            <div className="af-buttons">
+                <button
+                    className="af-button af-primary"
+                    onClick={() => controller.applyFurnish(true)}
+                    autoFocus
+                >
+                    {i18n.t('furnish.replace')}
+                </button>
+                <button className="af-button" onClick={() => controller.cancelFurnish()}>
                     {i18n.t('common.cancel')}
                 </button>
             </div>

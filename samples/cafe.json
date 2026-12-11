@@ -1,0 +1,1125 @@
+{
+    "$schema": "https://areaform.app/schema/v1/document.json",
+    "schemaVersion": 1,
+    "id": "efbf0b17-8c01-4740-9c3a-5e3713d68be2",
+    "name": "Juniper Café",
+    "kind": "cafe",
+    "units": "m",
+    "grid": {
+        "step": 0.1,
+        "snap": true
+    },
+    "levels": [
+        {
+            "id": "731d20da-4ca8-4e60-a4ec-cee9929e0bd5",
+            "name": "Ground floor",
+            "ordinal": 0,
+            "elevation": 0,
+            "height": 3.2,
+            "outline": {
+                "outer": [
+                    [0, -4],
+                    [18, -4],
+                    [18, 11],
+                    [0, 11]
+                ]
+            },
+            "wallNodes": [
+                {
+                    "id": "4071225f-af6c-4823-a4f5-1ca35a9522c4",
+                    "position": [0, 0]
+                },
+                {
+                    "id": "cb53f8e8-eac1-48fa-bd48-8d1d570108d6",
+                    "position": [18, 0]
+                },
+                {
+                    "id": "41c9d772-0aaa-4d6b-9fca-1dbd8e32fafc",
+                    "position": [18, 11]
+                },
+                {
+                    "id": "2d49762b-6716-49bc-9ef2-9a0e55b88349",
+                    "position": [0, 11]
+                },
+                {
+                    "id": "ad2d3db4-a266-4d27-80c2-3366cfd54fa8",
+                    "position": [12, 7.5]
+                },
+                {
+                    "id": "b5a073ff-495f-40ee-a595-0d99332ed38f",
+                    "position": [18, 7.5]
+                },
+                {
+                    "id": "d9e1a453-918b-4036-ab36-825a05e794fd",
+                    "position": [12, 11]
+                },
+                {
+                    "id": "5866331b-5e56-48ab-8ce5-de6a51a1be4b",
+                    "position": [0, 8]
+                },
+                {
+                    "id": "4f6ac8df-12a3-4949-8eec-5d71aab31f00",
+                    "position": [2.8, 8]
+                },
+                {
+                    "id": "ea837e84-6ef0-426a-a6d3-ded76ad11bb0",
+                    "position": [2.8, 11]
+                },
+                {
+                    "id": "aabb7d44-cb15-4f14-bbcb-f2da47c02f83",
+                    "position": [16.3, 1]
+                },
+                {
+                    "id": "4d9bbc73-c056-4c6e-a19c-5876e53061ae",
+                    "position": [16.3, 5.4]
+                },
+                {
+                    "id": "ce8efb98-de95-4ae2-b014-c7e98276a0f8",
+                    "position": [3, 0]
+                },
+                {
+                    "id": "6deb0bbb-aebb-478b-b46f-649dbbf03d2a",
+                    "position": [3, -4]
+                },
+                {
+                    "id": "41634962-0c56-4e89-a90c-5fa0ceb27425",
+                    "position": [14, -4]
+                },
+                {
+                    "id": "4a3bb2d3-ba3e-4e24-83b1-9ce1697698fd",
+                    "position": [14, 0]
+                }
+            ],
+            "walls": [
+                {
+                    "id": "8a6df035-b9a5-4f84-82b0-aea31f33336d",
+                    "a": "4071225f-af6c-4823-a4f5-1ca35a9522c4",
+                    "b": "ce8efb98-de95-4ae2-b014-c7e98276a0f8",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "2b409dc7-0a37-4b6e-b288-e51b1c11ad4c",
+                    "a": "ce8efb98-de95-4ae2-b014-c7e98276a0f8",
+                    "b": "4a3bb2d3-ba3e-4e24-83b1-9ce1697698fd",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "f8a15a8a-e4cf-4a6c-8628-e35ba3285f9f",
+                    "a": "4a3bb2d3-ba3e-4e24-83b1-9ce1697698fd",
+                    "b": "cb53f8e8-eac1-48fa-bd48-8d1d570108d6",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "e68e05ea-b5d9-4242-90e1-f40db40933a1",
+                    "a": "cb53f8e8-eac1-48fa-bd48-8d1d570108d6",
+                    "b": "b5a073ff-495f-40ee-a595-0d99332ed38f",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "8606169f-049e-463c-81f8-185bee90d8a3",
+                    "a": "b5a073ff-495f-40ee-a595-0d99332ed38f",
+                    "b": "41c9d772-0aaa-4d6b-9fca-1dbd8e32fafc",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "b1ee7166-c717-4a6f-8fcf-7ebf0611aa28",
+                    "a": "41c9d772-0aaa-4d6b-9fca-1dbd8e32fafc",
+                    "b": "d9e1a453-918b-4036-ab36-825a05e794fd",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "6d3d18b4-5d2c-4c23-b61f-c5bca1ae6ff9",
+                    "a": "d9e1a453-918b-4036-ab36-825a05e794fd",
+                    "b": "ea837e84-6ef0-426a-a6d3-ded76ad11bb0",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "8de5cc03-e6f1-4506-b0f2-d1fdea12ef0e",
+                    "a": "ea837e84-6ef0-426a-a6d3-ded76ad11bb0",
+                    "b": "2d49762b-6716-49bc-9ef2-9a0e55b88349",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "82945520-16dd-468e-90b7-32cd2f906155",
+                    "a": "2d49762b-6716-49bc-9ef2-9a0e55b88349",
+                    "b": "5866331b-5e56-48ab-8ce5-de6a51a1be4b",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "fd8f9309-cb84-42ea-8a52-c7f0c5a934b9",
+                    "a": "5866331b-5e56-48ab-8ce5-de6a51a1be4b",
+                    "b": "4071225f-af6c-4823-a4f5-1ca35a9522c4",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "52d47824-e742-4632-9e00-2ffdef300070",
+                    "a": "ad2d3db4-a266-4d27-80c2-3366cfd54fa8",
+                    "b": "b5a073ff-495f-40ee-a595-0d99332ed38f",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "b0695260-7469-4d61-95a5-e5e425062217",
+                    "a": "ad2d3db4-a266-4d27-80c2-3366cfd54fa8",
+                    "b": "d9e1a453-918b-4036-ab36-825a05e794fd",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "56ffef3f-0962-4861-b081-9674a2f46bbc",
+                    "a": "5866331b-5e56-48ab-8ce5-de6a51a1be4b",
+                    "b": "4f6ac8df-12a3-4949-8eec-5d71aab31f00",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "f09355d8-2374-446c-bca0-bfac18d2de51",
+                    "a": "4f6ac8df-12a3-4949-8eec-5d71aab31f00",
+                    "b": "ea837e84-6ef0-426a-a6d3-ded76ad11bb0",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "e4d65a6d-5a2a-47e9-9706-e0d758737b92",
+                    "a": "aabb7d44-cb15-4f14-bbcb-f2da47c02f83",
+                    "b": "4d9bbc73-c056-4c6e-a19c-5876e53061ae",
+                    "thickness": 0.6,
+                    "height": 1.1
+                },
+                {
+                    "id": "5d449a13-275e-4c97-8d64-4e814618b6b6",
+                    "a": "ce8efb98-de95-4ae2-b014-c7e98276a0f8",
+                    "b": "6deb0bbb-aebb-478b-b46f-649dbbf03d2a",
+                    "thickness": 0.1,
+                    "height": 0.9
+                },
+                {
+                    "id": "3ae0a6e8-897a-4f70-b0ad-db313ea7da9d",
+                    "a": "6deb0bbb-aebb-478b-b46f-649dbbf03d2a",
+                    "b": "41634962-0c56-4e89-a90c-5fa0ceb27425",
+                    "thickness": 0.1,
+                    "height": 0.9
+                },
+                {
+                    "id": "ac5d462b-f139-400c-8851-ec3c0e4daae0",
+                    "a": "41634962-0c56-4e89-a90c-5fa0ceb27425",
+                    "b": "4a3bb2d3-ba3e-4e24-83b1-9ce1697698fd",
+                    "thickness": 0.1,
+                    "height": 0.9
+                }
+            ],
+            "openings": [
+                {
+                    "id": "entrance",
+                    "kind": "entrance",
+                    "width": 1.4,
+                    "host": "wall",
+                    "wallId": "8a6df035-b9a5-4f84-82b0-aea31f33336d",
+                    "offset": 1.5
+                },
+                {
+                    "id": "terrace-door",
+                    "kind": "door",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "2b409dc7-0a37-4b6e-b288-e51b1c11ad4c",
+                    "offset": 10.2
+                },
+                {
+                    "id": "kitchen-door",
+                    "kind": "door",
+                    "width": 0.9,
+                    "host": "wall",
+                    "wallId": "52d47824-e742-4632-9e00-2ffdef300070",
+                    "offset": 5.100000000000001
+                },
+                {
+                    "id": "wc-door",
+                    "kind": "door",
+                    "width": 0.8,
+                    "host": "wall",
+                    "wallId": "f09355d8-2374-446c-bca0-bfac18d2de51",
+                    "offset": 0.6999999999999993
+                },
+                {
+                    "id": "kitchen-exit",
+                    "kind": "emergency-exit",
+                    "width": 1,
+                    "host": "wall",
+                    "wallId": "b1ee7166-c717-4a6f-8fcf-7ebf0611aa28",
+                    "offset": 3
+                }
+            ],
+            "zones": [
+                {
+                    "id": "dining-room",
+                    "shape": {
+                        "outer": [
+                            [0.15, 0.15],
+                            [17.85, 0.15],
+                            [17.85, 7.4],
+                            [11.9, 7.4],
+                            [11.9, 10.85],
+                            [2.9, 10.85],
+                            [2.9, 7.9],
+                            [0.15, 7.9]
+                        ],
+                        "holes": [
+                            [
+                                [4, 2.1],
+                                [5.5, 2.1],
+                                [5.5, 0.6],
+                                [4, 0.6]
+                            ],
+                            [
+                                [6.2, 2.1],
+                                [7.7, 2.1],
+                                [7.7, 0.6],
+                                [6.2, 0.6]
+                            ],
+                            [
+                                [8.4, 2.1],
+                                [9.9, 2.1],
+                                [9.9, 0.6],
+                                [8.4, 0.6]
+                            ],
+                            [
+                                [10.6, 2.1],
+                                [12.1, 2.1],
+                                [12.1, 0.6],
+                                [10.6, 0.6]
+                            ],
+                            [
+                                [5.42, 4.58],
+                                [4.82, 3.98],
+                                [3.98, 3.98],
+                                [3.38, 4.58],
+                                [3.38, 5.42],
+                                [3.98, 6.02],
+                                [4.82, 6.02],
+                                [5.42, 5.42]
+                            ],
+                            [
+                                [8.32, 4.58],
+                                [7.72, 3.98],
+                                [6.88, 3.98],
+                                [6.28, 4.58],
+                                [6.28, 5.42],
+                                [6.88, 6.02],
+                                [7.72, 6.02],
+                                [8.32, 5.42]
+                            ],
+                            [
+                                [11.22, 4.58],
+                                [10.62, 3.98],
+                                [9.78, 3.98],
+                                [9.18, 4.58],
+                                [9.18, 5.42],
+                                [9.78, 6.02],
+                                [10.62, 6.02],
+                                [11.22, 5.42]
+                            ],
+                            [
+                                [14.12, 4.58],
+                                [13.52, 3.98],
+                                [12.68, 3.98],
+                                [12.08, 4.58],
+                                [12.08, 5.42],
+                                [12.68, 6.02],
+                                [13.52, 6.02],
+                                [14.12, 5.42]
+                            ],
+                            [
+                                [10.22, 8.78],
+                                [9.62, 8.18],
+                                [8.78, 8.18],
+                                [8.18, 8.78],
+                                [8.18, 9.62],
+                                [8.78, 10.22],
+                                [9.62, 10.22],
+                                [10.22, 9.62]
+                            ],
+                            [
+                                [4, 10.4],
+                                [7.2, 10.4],
+                                [7.2, 8.4],
+                                [4, 8.4]
+                            ],
+                            [
+                                [14.8, 5.4],
+                                [15.8, 5.4],
+                                [15.8, 1],
+                                [14.8, 1]
+                            ],
+                            [
+                                [16.6, 5.4],
+                                [17.85, 5.4],
+                                [17.85, 1],
+                                [16.6, 1]
+                            ],
+                            [
+                                [16, 5.4],
+                                [16.6, 5.4],
+                                [16.6, 1],
+                                [16, 1]
+                            ]
+                        ]
+                    },
+                    "label": "Dining room",
+                    "category": "dining-room",
+                    "labelAnchor": [1.5, 5],
+                    "labelSize": 0.35
+                },
+                {
+                    "id": "terrace",
+                    "shape": {
+                        "outer": [
+                            [3.05, -3.95],
+                            [13.95, -3.95],
+                            [13.95, -0.15000000000000036],
+                            [3.05, -0.15000000000000036]
+                        ],
+                        "holes": [
+                            [
+                                [7.52, -2.42],
+                                [6.92, -3.02],
+                                [6.08, -3.02],
+                                [5.48, -2.42],
+                                [5.48, -1.58],
+                                [6.08, -0.98],
+                                [6.92, -0.98],
+                                [7.52, -1.58]
+                            ],
+                            [
+                                [11.52, -2.42],
+                                [10.92, -3.02],
+                                [10.08, -3.02],
+                                [9.48, -2.42],
+                                [9.48, -1.58],
+                                [10.08, -0.98],
+                                [10.92, -0.98],
+                                [11.52, -1.58]
+                            ]
+                        ]
+                    },
+                    "label": "Terrace",
+                    "category": "terrace",
+                    "labelAnchor": [8.5, -3.4],
+                    "labelSize": 0.45
+                },
+                {
+                    "id": "kitchen",
+                    "shape": {
+                        "outer": [
+                            [12.1, 7.6],
+                            [17.85, 7.6],
+                            [17.85, 10.85],
+                            [12.1, 10.85]
+                        ]
+                    },
+                    "label": "Kitchen",
+                    "category": "kitchen"
+                },
+                {
+                    "id": "wc",
+                    "shape": {
+                        "outer": [
+                            [0.15, 8.1],
+                            [2.75, 8.1],
+                            [2.75, 10.85],
+                            [0.15, 10.85]
+                        ]
+                    },
+                    "label": "WC",
+                    "category": "wc"
+                },
+                {
+                    "id": "bar",
+                    "shape": {
+                        "outer": [
+                            [16.6, 1],
+                            [17.85, 1],
+                            [17.85, 5.4],
+                            [16.6, 5.4]
+                        ]
+                    },
+                    "label": "Bar",
+                    "category": "bar",
+                    "labelSize": 0.4
+                },
+                {
+                    "id": "table-1",
+                    "shape": {
+                        "outer": [
+                            [4, 0.6],
+                            [5.5, 0.6],
+                            [5.5, 2.1],
+                            [4, 2.1]
+                        ]
+                    },
+                    "label": "1",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 2,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-2",
+                    "shape": {
+                        "outer": [
+                            [6.2, 0.6],
+                            [7.7, 0.6],
+                            [7.7, 2.1],
+                            [6.2, 2.1]
+                        ]
+                    },
+                    "label": "2",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 2,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-3",
+                    "shape": {
+                        "outer": [
+                            [8.4, 0.6],
+                            [9.9, 0.6],
+                            [9.9, 2.1],
+                            [8.4, 2.1]
+                        ]
+                    },
+                    "label": "3",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 2,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-4",
+                    "shape": {
+                        "outer": [
+                            [10.6, 0.6],
+                            [12.1, 0.6],
+                            [12.1, 2.1],
+                            [10.6, 2.1]
+                        ]
+                    },
+                    "label": "4",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 2,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-5",
+                    "shape": {
+                        "outer": [
+                            [5.42, 5.42],
+                            [4.82, 6.02],
+                            [3.98, 6.02],
+                            [3.38, 5.42],
+                            [3.38, 4.58],
+                            [3.98, 3.98],
+                            [4.82, 3.98],
+                            [5.42, 4.58]
+                        ]
+                    },
+                    "label": "5",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-6",
+                    "shape": {
+                        "outer": [
+                            [8.32, 5.42],
+                            [7.72, 6.02],
+                            [6.88, 6.02],
+                            [6.28, 5.42],
+                            [6.28, 4.58],
+                            [6.88, 3.98],
+                            [7.72, 3.98],
+                            [8.32, 4.58]
+                        ]
+                    },
+                    "label": "6",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-7",
+                    "shape": {
+                        "outer": [
+                            [11.22, 5.42],
+                            [10.62, 6.02],
+                            [9.78, 6.02],
+                            [9.18, 5.42],
+                            [9.18, 4.58],
+                            [9.78, 3.98],
+                            [10.62, 3.98],
+                            [11.22, 4.58]
+                        ]
+                    },
+                    "label": "7",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-8",
+                    "shape": {
+                        "outer": [
+                            [14.12, 5.42],
+                            [13.52, 6.02],
+                            [12.68, 6.02],
+                            [12.08, 5.42],
+                            [12.08, 4.58],
+                            [12.68, 3.98],
+                            [13.52, 3.98],
+                            [14.12, 4.58]
+                        ]
+                    },
+                    "label": "8",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-9",
+                    "shape": {
+                        "outer": [
+                            [10.22, 9.62],
+                            [9.62, 10.22],
+                            [8.78, 10.22],
+                            [8.18, 9.62],
+                            [8.18, 8.78],
+                            [8.78, 8.18],
+                            [9.62, 8.18],
+                            [10.22, 8.78]
+                        ]
+                    },
+                    "label": "9",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-10",
+                    "shape": {
+                        "outer": [
+                            [4, 8.4],
+                            [7.2, 8.4],
+                            [7.2, 10.4],
+                            [4, 10.4]
+                        ]
+                    },
+                    "label": "10",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 6,
+                        "area": "inside"
+                    }
+                },
+                {
+                    "id": "table-11",
+                    "shape": {
+                        "outer": [
+                            [7.52, -1.58],
+                            [6.92, -0.98],
+                            [6.08, -0.98],
+                            [5.48, -1.58],
+                            [5.48, -2.42],
+                            [6.08, -3.02],
+                            [6.92, -3.02],
+                            [7.52, -2.42]
+                        ]
+                    },
+                    "label": "11",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "terrace"
+                    }
+                },
+                {
+                    "id": "table-12",
+                    "shape": {
+                        "outer": [
+                            [11.52, -1.58],
+                            [10.92, -0.98],
+                            [10.08, -0.98],
+                            [9.48, -1.58],
+                            [9.48, -2.42],
+                            [10.08, -3.02],
+                            [10.92, -3.02],
+                            [11.52, -2.42]
+                        ]
+                    },
+                    "label": "12",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 4,
+                        "area": "terrace"
+                    }
+                },
+                {
+                    "id": "bar-seats",
+                    "shape": {
+                        "outer": [
+                            [14.8, 1],
+                            [15.8, 1],
+                            [15.8, 5.4],
+                            [14.8, 5.4]
+                        ]
+                    },
+                    "label": "Bar seats",
+                    "category": "table",
+                    "walkAround": true,
+                    "labelSize": 0.55,
+                    "data": {
+                        "seats": 5,
+                        "area": "bar"
+                    }
+                }
+            ],
+            "obstacles": [],
+            "underlays": [],
+            "viewpoints": [
+                {
+                    "id": "tour-1",
+                    "name": "From the street",
+                    "target": [9, 2.5],
+                    "bearing": 15,
+                    "tilt": 58,
+                    "distance": 26,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-2",
+                    "name": "The room",
+                    "target": [8, 6],
+                    "bearing": 60,
+                    "tilt": 50,
+                    "distance": 16,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-3",
+                    "name": "The bar",
+                    "target": [15.2, 3.2],
+                    "bearing": 90,
+                    "tilt": 52,
+                    "distance": 11,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-4",
+                    "name": "The terrace",
+                    "target": [8.5, -2],
+                    "bearing": 340,
+                    "tilt": 48,
+                    "distance": 14,
+                    "flight": 4,
+                    "pause": 2.5
+                }
+            ],
+            "objects": [
+                {
+                    "id": "table-4-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [11.35, 1.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-4-2",
+                    "type": "chair-cafe",
+                    "position": [11.87, 1.35],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-4-3",
+                    "type": "chair-cafe",
+                    "position": [10.83, 1.35],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-1-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [4.75, 1.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-1-2",
+                    "type": "chair-cafe",
+                    "position": [5.27, 1.35],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-1-3",
+                    "type": "chair-cafe",
+                    "position": [4.23, 1.35],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-2-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [6.95, 1.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-2-2",
+                    "type": "chair-cafe",
+                    "position": [7.470000000000001, 1.35],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-2-3",
+                    "type": "chair-cafe",
+                    "position": [6.43, 1.35],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-3-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [9.15, 1.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-3-2",
+                    "type": "chair-cafe",
+                    "position": [9.67, 1.35],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-3-3",
+                    "type": "chair-cafe",
+                    "position": [8.63, 1.35],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-7-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [10.2, 5],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-7-2",
+                    "type": "chair-cafe",
+                    "position": [9.68, 5],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-7-3",
+                    "type": "chair-cafe",
+                    "position": [10.719999999999999, 5],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-7-4",
+                    "type": "chair-cafe",
+                    "position": [10.2, 4.48],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-7-5",
+                    "type": "chair-cafe",
+                    "position": [10.2, 5.52],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-11-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [6.5, -2],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-11-2",
+                    "type": "chair-cafe",
+                    "position": [5.98, -2],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-11-3",
+                    "type": "chair-cafe",
+                    "position": [7.02, -2],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-11-4",
+                    "type": "chair-cafe",
+                    "position": [6.5, -2.52],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-11-5",
+                    "type": "chair-cafe",
+                    "position": [6.5, -1.48],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-12-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [10.5, -2],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-12-2",
+                    "type": "chair-cafe",
+                    "position": [9.98, -2],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-12-3",
+                    "type": "chair-cafe",
+                    "position": [11.02, -2],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-12-4",
+                    "type": "chair-cafe",
+                    "position": [10.5, -2.52],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-12-5",
+                    "type": "chair-cafe",
+                    "position": [10.5, -1.48],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-9-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [9.2, 9.200000000000001],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-9-2",
+                    "type": "chair-cafe",
+                    "position": [8.68, 9.200000000000001],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-9-3",
+                    "type": "chair-cafe",
+                    "position": [9.719999999999999, 9.200000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-9-4",
+                    "type": "chair-cafe",
+                    "position": [9.2, 8.680000000000001],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-9-5",
+                    "type": "chair-cafe",
+                    "position": [9.2, 9.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-5-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [4.4, 5],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-5-2",
+                    "type": "chair-cafe",
+                    "position": [3.8800000000000003, 5],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-5-3",
+                    "type": "chair-cafe",
+                    "position": [4.92, 5],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-5-4",
+                    "type": "chair-cafe",
+                    "position": [4.4, 4.48],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-5-5",
+                    "type": "chair-cafe",
+                    "position": [4.4, 5.52],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-6-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [7.300000000000001, 5],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-6-2",
+                    "type": "chair-cafe",
+                    "position": [6.780000000000001, 5],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-6-3",
+                    "type": "chair-cafe",
+                    "position": [7.82, 5],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-6-4",
+                    "type": "chair-cafe",
+                    "position": [7.300000000000001, 4.48],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-6-5",
+                    "type": "chair-cafe",
+                    "position": [7.300000000000001, 5.52],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-8-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [13.1, 5],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-8-2",
+                    "type": "chair-cafe",
+                    "position": [12.58, 5],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-8-3",
+                    "type": "chair-cafe",
+                    "position": [13.62, 5],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-8-4",
+                    "type": "chair-cafe",
+                    "position": [13.1, 4.48],
+                    "rotation": 180
+                },
+                {
+                    "id": "table-8-5",
+                    "type": "chair-cafe",
+                    "position": [13.1, 5.52],
+                    "rotation": 0
+                },
+                {
+                    "id": "bar-seats-1",
+                    "type": "stool-bar",
+                    "position": [15.55, 1.6],
+                    "rotation": 90
+                },
+                {
+                    "id": "bar-seats-2",
+                    "type": "stool-bar",
+                    "position": [15.55, 2.4000000000000004],
+                    "rotation": 90
+                },
+                {
+                    "id": "bar-seats-3",
+                    "type": "stool-bar",
+                    "position": [15.55, 3.2],
+                    "rotation": 90
+                },
+                {
+                    "id": "bar-seats-4",
+                    "type": "stool-bar",
+                    "position": [15.55, 4],
+                    "rotation": 90
+                },
+                {
+                    "id": "bar-seats-5",
+                    "type": "stool-bar",
+                    "position": [15.55, 4.800000000000001],
+                    "rotation": 90
+                },
+                {
+                    "id": "bar-1",
+                    "type": "counter-1.6m",
+                    "position": [17.41, 1.8399999999999999],
+                    "rotation": 270
+                },
+                {
+                    "id": "bar-2",
+                    "type": "counter-1.6m",
+                    "position": [17.41, 3.48],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-10-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [5.6, 9.4],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-10-2",
+                    "type": "chair-cafe",
+                    "position": [6.119999999999999, 9.4],
+                    "rotation": 270
+                },
+                {
+                    "id": "table-10-3",
+                    "type": "chair-cafe",
+                    "position": [5.08, 9.4],
+                    "rotation": 90
+                },
+                {
+                    "id": "table-10-4",
+                    "type": "chair-cafe",
+                    "position": [5.6, 9.92],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-10-5",
+                    "type": "chair-cafe",
+                    "position": [5.6, 8.88],
+                    "rotation": 180
+                }
+            ]
+        }
+    ],
+    "connections": []
+}

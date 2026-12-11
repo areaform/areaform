@@ -131,10 +131,15 @@ _Avoid_: Blocker, Dead zone
 **Object**:
 A physical thing placed on a Level's floor, inside its Outline — a shelf, desk, counter, pot plant — as an instance of an Object Type, at a position with a rotation in degrees (any angle, so it can stand along a slanted Wall). For looks only: it never changes routes ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md)). Distinct from a Zone: a Zone is an area, an Object is a thing that may stand inside one; and from an Obstacle, which blocks movement.
 _Avoid_: Item, Furniture, Asset, Prop, Decor
+In the interface and in notes for people, "furniture" is fine where it reads more naturally ("Replace the furniture?"); in code, docs of the model and the ADRs, the thing is an Object.
 
 **Object Type**:
 A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
 _Avoid_: Model, Template, Kind, Category
+
+**Furnish**:
+Filling one Zone with Objects in a single step, from fixed rules per Zone Category, shown first as a proposal to Shuffle, Apply or Cancel. The rows run along a direction: the Zone's longest side, or a side the owner picks. Not AI and not saved: after Apply only the Objects remain ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-09-furnish)).
+_Avoid_: Auto-layout, Populate, Generate, Decorate
 
 ### Authoring
 
