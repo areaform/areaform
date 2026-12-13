@@ -201,6 +201,26 @@ export function boundingBox(points: Vec2[]): Box {
     };
 }
 
+/** Whether two boxes overlap or touch: the cheap test before an exact one. */
+export function boxesOverlap(a: Box, b: Box): boolean {
+    return (
+        a.minX <= b.maxX + EPSILON &&
+        b.minX <= a.maxX + EPSILON &&
+        a.minY <= b.maxY + EPSILON &&
+        b.minY <= a.maxY + EPSILON
+    );
+}
+
+/** Whether `p` is in the box or on its edge. */
+export function inBox([x, y]: Vec2, box: Box): boolean {
+    return (
+        x >= box.minX - EPSILON &&
+        x <= box.maxX + EPSILON &&
+        y >= box.minY - EPSILON &&
+        y <= box.maxY + EPSILON
+    );
+}
+
 /** Index pairs [i, j] (i < j in input order) whose boxes overlap or touch; sweep along X. */
 export function overlappingBoxPairs(boxes: Box[]): [number, number][] {
     const order = boxes.map((_, i) => i).sort((i, j) => boxes[i]!.minX - boxes[j]!.minX);
@@ -232,4 +252,15 @@ export function collinearOverlap(a1: Vec2, a2: Vec2, b1: Vec2, b2: Vec2): number
     const along = (p: Vec2) => (p[0] - a1[0]) * dir[0] + (p[1] - a1[1]) * dir[1];
     const [s1, s2] = [along(b1), along(b2)].sort((x, y) => x - y) as [number, number];
     return Math.max(0, Math.min(length, s2) - Math.max(0, s1));
+}
+
+/** A rectangle round `centre`, `width` along `along` and `depth` across it. */
+export function rectangle(centre: Vec2, along: Vec2, width: number, depth: number): Ring {
+    const across: Vec2 = [-along[1], along[0]];
+    const [w, d] = [width / 2, depth / 2];
+    const at = (x: number, y: number): Vec2 => [
+        centre[0] + along[0] * x + across[0] * y,
+        centre[1] + along[1] * x + across[1] * y,
+    ];
+    return [at(-w, -d), at(w, -d), at(w, d), at(-w, d)];
 }

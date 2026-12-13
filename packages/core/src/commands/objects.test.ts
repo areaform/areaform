@@ -44,6 +44,7 @@ const TYPES: Record<string, ObjectTypeInfo> = {
     'desk-1.6m': { footprint: [1.6, 0.8] },
     'shelf-1.2m': { footprint: [1.2, 0.4] },
     'chair-office': { footprint: [0.54, 0.57], tucks: true },
+    'plant-pot': { footprint: [0.5, 0.5], group: 'plants' },
 };
 const problems = (doc: ReturnType<ReturnType<typeof office>['doc']>): Diagnostic[] =>
     diagnose(doc, { objectTypes: (type) => TYPES[type] }).filter(
@@ -297,6 +298,81 @@ describe('Object Problems', () => {
             code: 'object-in-restricted',
             other: { kind: 'zone', id: 'A' },
         });
+    });
+
+    it('finds an Object in the clear metre on either side of a door, not of a window', () => {
+        const wall = (levelId: string): Command => ({
+            type: 'wall.add',
+            levelId,
+            id: 'W',
+            a: [10, 0],
+            b: [10, 10],
+            thickness: 0.2,
+        });
+        const opening =
+            (id: string, kind: 'door' | 'window', offset: number) =>
+            (levelId: string): Command => ({
+                type: 'opening.add',
+                levelId,
+                opening: { id, kind, host: 'wall', wallId: 'W', offset, width: 0.9 },
+            });
+        const { doc } = office(
+            wall,
+            opening('Door', 'door', 5),
+            opening('Win', 'window', 8),
+            place({ id: 'Blocks', position: [8.5, 5] }), // 7.7–9.3: into the door's 8.9–11.1
+            place({ id: 'Beside', position: [8.5, 3] }), // along the Wall, clear of the door
+            place({ id: 'Clear', position: [7.8, 6.6] }), // just over a metre from it, off to the side
+            place({ id: 'Window', position: [11.5, 8] }), // in front of the window
+            place({ id: 'Chair', type: 'chair-office', position: [10.6, 5.3] }), // the other side
+        );
+        expect(problems(doc())).toEqual([
+            {
+                code: 'object-blocks-door',
+                ref: { kind: 'object', id: 'Blocks', levelId: doc().levels[0]!.id },
+                other: { kind: 'opening', id: 'Door', levelId: doc().levels[0]!.id },
+            },
+            {
+                code: 'object-blocks-door',
+                ref: { kind: 'object', id: 'Chair', levelId: doc().levels[0]!.id },
+                other: { kind: 'opening', id: 'Door', levelId: doc().levels[0]!.id },
+            },
+        ]);
+    });
+
+    it('finds an Object standing in a walkway, except plants and what a Zone inside holds', () => {
+        const zone =
+            (id: string, category: string, outer: [number, number][]) =>
+            (levelId: string): Command => ({
+                type: 'zone.add',
+                levelId,
+                zone: { id, category, shape: { outer } },
+            });
+        const { doc } = office(
+            zone('Corridor', 'corridor', [
+                [0, 0],
+                [20, 0],
+                [20, 4],
+                [0, 4],
+            ]),
+            zone('Nook', 'reception', [
+                [14, 0],
+                [20, 0],
+                [20, 4],
+                [14, 4],
+            ]),
+            place({ id: 'Desk', position: [5, 2] }),
+            place({ id: 'Plant', type: 'plant-pot', position: [9, 2] }),
+            place({ id: 'Desk2', position: [17, 2] }),
+            place({ id: 'Room', position: [5, 7] }),
+        );
+        expect(problems(doc())).toEqual([
+            {
+                code: 'object-in-walkway',
+                ref: { kind: 'object', id: 'Desk', levelId: doc().levels[0]!.id },
+                other: { kind: 'zone', id: 'Corridor', levelId: doc().levels[0]!.id },
+            },
+        ]);
     });
 
     it('draws an unknown Type as a 0.6 m box, and warns past 3,000 Objects on a Level', () => {

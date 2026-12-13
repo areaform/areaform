@@ -66,3 +66,45 @@ export function furnishZonePlan(doc: AreaformDocument, input: FurnishZoneInput):
         commands: furnishCommands(level.id, proposal),
     };
 }
+
+/** Zones furnished in one call at most: a whole exhibition hall's stands. */
+export const MAX_ZONES_AT_ONCE = 300;
+
+export interface FurnishZonesPlan {
+    furnished: { zoneId: Id; rule: FurnishRule; adds: Record<string, number>; replaces: number }[];
+    /** Zones left as they were, each with why: no rule, Restricted, unknown, or holding Objects. */
+    skipped: { zoneId: Id; reason: string }[];
+    commands: Command[];
+}
+
+/**
+ * Furnish for several Zones of one Level at once, so a hall of stands is one call and one undo
+ * step rather than one each. Each Zone is planned as `furnishZonePlan` plans it, with the same
+ * variant; a Zone it would refuse is skipped with the reason instead, so one odd Zone does not
+ * stop the rest. Each Zone's Objects stay inside it, so planning them one by one on the same
+ * Document gives what furnishing them in turn would.
+ */
+export function furnishZonesPlan(
+    doc: AreaformDocument,
+    input: Omit<FurnishZoneInput, 'zoneId' | 'side'> & { zoneIds: readonly Id[] },
+): FurnishZonesPlan {
+    if (!doc.levels.some((l) => l.id === input.levelId))
+        throw new DraftError(`No Level "${input.levelId}" in the Draft`);
+    const plan: FurnishZonesPlan = { furnished: [], skipped: [], commands: [] };
+    for (const zoneId of new Set(input.zoneIds)) {
+        try {
+            const one = furnishZonePlan(doc, { ...input, zoneId });
+            plan.furnished.push({
+                zoneId,
+                rule: one.rule,
+                adds: one.adds,
+                replaces: one.replaces.length,
+            });
+            plan.commands.push(...one.commands);
+        } catch (error) {
+            if (!(error instanceof DraftError)) throw error;
+            plan.skipped.push({ zoneId, reason: error.message });
+        }
+    }
+    return plan;
+}

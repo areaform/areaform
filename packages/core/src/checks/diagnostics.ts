@@ -1,14 +1,19 @@
 import type { ElementRef } from '../elements.ts';
 import {
     boundingBox,
+    boxesOverlap,
     collinearOverlap,
     distance,
     EPSILON,
+    inBox,
     locateInShape,
     overlappingBoxPairs,
     ringsOverlap,
     ringWithinShape,
+    signedArea,
+    type Box,
 } from '../geometry/geometry.ts';
+import { doorClearArea, WALKWAY_CATEGORIES, WALKWAY_OBJECT_GROUPS } from './clearance.ts';
 import type { AreaformDocument, Level, Shape, Vec2 } from '../model.ts';
 import { exclusiveCategories, presetFor, type Preset } from '../presets.ts';
 import { holesOverlap } from '../geometry/queries.ts';
@@ -37,6 +42,13 @@ export type Diagnostic =
     | { code: 'object-overlap'; ref: ElementRef; other: ElementRef }
     /** An Object in a Restricted Zone, where nothing may be placed. */
     | { code: 'object-in-restricted'; ref: ElementRef; other: ElementRef }
+    /** An Object in the clear area of a door, entrance or exit (`doorClearArea`, as Furnish keeps). */
+    | { code: 'object-blocks-door'; ref: ElementRef; other: ElementRef }
+    /**
+     * An Object, other than a plant, whose centre is in a walkway Zone (corridor, aisle, hall…)
+     * and in no smaller Zone inside it.
+     */
+    | { code: 'object-in-walkway'; ref: ElementRef; other: ElementRef }
     /** More Objects on a Level than `MAX_OBJECTS_PER_LEVEL`: likely a mistake, and heavy. */
     | { code: 'too-many-objects'; ref: ElementRef; count: number };
 
@@ -44,7 +56,7 @@ export interface DiagnoseOptions {
     /** The Presets to look the Space Kind up in; the built-in `defaultPresets` when absent. */
     presets?: Record<string, Preset>;
     /**
-     * An Object Type's footprint and whether it `tucks`, from the catalogue (`objectType` in
+     * An Object Type's footprint, whether it `tucks` and its group, from the catalogue (`objectType` in
      * `@areaform/objects`); unknown Types, or all without it, are `UNKNOWN_OBJECT_FOOTPRINT` boxes.
      */
     objectTypes?: (type: string) => ObjectTypeInfo | undefined;
@@ -54,6 +66,8 @@ export interface DiagnoseOptions {
 export interface ObjectTypeInfo {
     footprint: [number, number];
     tucks?: boolean;
+    /** The catalogue group; `plants` may stand in a walkway. */
+    group?: string;
 }
 
 export function diagnose(
@@ -88,6 +102,7 @@ function objectProblems(
     const ref = (id: string): ElementRef => ({ kind: 'object', id, levelId });
     const info = (type: string) => objectTypes?.(type) ?? { footprint: UNKNOWN_OBJECT_FOOTPRINT };
     const rings = objects.map((o) => objectRing(o, info(o.type).footprint, OBJECT_SLACK));
+    const boxes = rings.map(boundingBox);
     const diagnostics: Diagnostic[] = [];
 
     if (objects.length > MAX_OBJECTS_PER_LEVEL)
@@ -101,51 +116,89 @@ function objectProblems(
     const walls = level.walls.flatMap((wall) => {
         const a = nodes.get(wall.a);
         const b = nodes.get(wall.b);
-        return a && b ? [{ id: wall.id, ring: segmentRing(a, b, wall.thickness) }] : [];
+        return a && b ? [boxed(wall.id, segmentRing(a, b, wall.thickness))] : [];
     });
     const stops = doc.connections.flatMap((c) =>
-        c.stops
-            .filter((s) => s.levelId === levelId)
-            .map((s) => ({ id: c.id, ring: s.shape.outer })),
+        c.stops.filter((s) => s.levelId === levelId).map((s) => boxed(c.id, s.shape.outer)),
     );
-    const restricted = level.zones.filter((zone) => zone.restricted);
+    // Each Zone with its box, so a point is tested exactly only against the Zones it may be in.
+    const zones = level.zones.map((zone) => ({ zone, box: boundingBox(zone.shape.outer) }));
+    const restricted = zones.filter(({ zone }) => zone.restricted);
+    const doors = level.openings.flatMap((opening) => {
+        const ring = doorClearArea(level, opening);
+        return ring ? [boxed(opening.id, ring)] : [];
+    });
+    const zonesSmallestFirst = zones
+        .map((z) => ({ ...z, area: Math.abs(signedArea(z.zone.shape.outer)) }))
+        .sort((x, y) => x.area - y.area);
+    const holds = ({ zone, box }: { zone: Level['zones'][number]; box: Box }, p: Vec2) =>
+        inBox(p, box) && locateInShape(p, zone.shape) !== 'outside';
+    const outlineBox = boundingBox(level.outline.outer);
 
     objects.forEach((object, i) => {
         const ring = rings[i]!;
-        if (!ringWithinShape(ring, level.outline))
-            diagnostics.push({ code: 'object-off-floor', ref: ref(object.id) });
-        for (const wall of walls)
+        const box = boxes[i]!;
+        // Within the Outline's box costs nothing to check; the exact test only when it is.
+        const offFloor =
+            !inBox([box.minX, box.minY], outlineBox) ||
+            !inBox([box.maxX, box.maxY], outlineBox) ||
+            !ringWithinShape(ring, level.outline);
+        if (offFloor) diagnostics.push({ code: 'object-off-floor', ref: ref(object.id) });
+        const near = <T extends { box: Box }>(list: T[]) =>
+            list.filter((other) => boxesOverlap(box, other.box));
+        for (const wall of near(walls))
             if (ringsOverlap(ring, wall.ring))
                 diagnostics.push({
                     code: 'object-overlap',
                     ref: ref(object.id),
                     other: { kind: 'wall', id: wall.id, levelId },
                 });
-        for (const stop of stops)
+        for (const stop of near(stops))
             if (ringsOverlap(ring, stop.ring))
                 diagnostics.push({
                     code: 'object-overlap',
                     ref: ref(object.id),
                     other: { kind: 'stop', id: stop.id, levelId },
                 });
-        const zone = restricted.findLast(
-            (z) => locateInShape(object.position, z.shape) !== 'outside',
-        );
+        const zone = restricted.findLast((z) => holds(z, object.position))?.zone;
         if (zone)
             diagnostics.push({
                 code: 'object-in-restricted',
                 ref: ref(object.id),
                 other: { kind: 'zone', id: zone.id, levelId },
             });
+        for (const door of near(doors))
+            if (ringsOverlap(ring, door.ring))
+                diagnostics.push({
+                    code: 'object-blocks-door',
+                    ref: ref(object.id),
+                    other: { kind: 'opening', id: door.id, levelId },
+                });
+        const holder = zonesSmallestFirst.find((z) => holds(z, object.position))?.zone;
+        if (
+            holder?.category !== undefined &&
+            WALKWAY_CATEGORIES.has(holder.category) &&
+            !WALKWAY_OBJECT_GROUPS.has(info(object.type).group ?? '')
+        )
+            diagnostics.push({
+                code: 'object-in-walkway',
+                ref: ref(object.id),
+                other: { kind: 'zone', id: holder.id, levelId },
+            });
     });
 
-    for (const [i, j] of overlappingBoxPairs(rings.map(boundingBox))) {
+    for (const [i, j] of overlappingBoxPairs(boxes)) {
         const [a, b] = [objects[i]!, objects[j]!];
         if (info(a.type).tucks || info(b.type).tucks) continue;
         if (ringsOverlap(rings[i]!, rings[j]!))
             diagnostics.push({ code: 'object-overlap', ref: ref(a.id), other: ref(b.id) });
     }
     return diagnostics;
+}
+
+/** A ring with its id and its box, for the cheap box test before the exact one. */
+function boxed(id: string, ring: Vec2[]) {
+    return { id, ring, box: boundingBox(ring) };
 }
 
 /** A Wall's body on the plan: its centre line widened by its thickness. */

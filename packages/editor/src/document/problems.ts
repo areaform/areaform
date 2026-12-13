@@ -109,6 +109,10 @@ export function problemText(doc: AreaformDocument, problem: Problem, i18n: Trans
             return i18n.t('problem.objectOverlap', { name, other });
         case 'object-in-restricted':
             return i18n.t('problem.objectInRestricted', { name, other });
+        case 'object-blocks-door':
+            return i18n.t('problem.objectBlocksDoor', { name, other });
+        case 'object-in-walkway':
+            return i18n.t('problem.objectInWalkway', { name, other });
         case 'too-many-objects':
             return i18n.t('problem.tooManyObjects', {
                 name: doc.levels.find((l) => l.id === problem.ref.id)?.name ?? name,
