@@ -1,11 +1,15 @@
-import type { Command, Vec2 } from '@areaform/core';
+import { UNKNOWN_OBJECT_FOOTPRINT, type Command, type Vec2 } from '@areaform/core';
 import { existsSync, readFileSync } from 'node:fs';
-import { Resvg } from '@resvg/resvg-js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { commandReference } from './commandReference.ts';
-import { createDraftSession, DraftError, type DraftSession } from './session.ts';
+import {
+    createDraftSession,
+    DraftError,
+    PROVISIONAL_METRES_PER_PIXEL,
+    type DraftSession,
+} from './session.ts';
 import { fetchFigmaNode, parseFigmaUrl, type Fetch } from './figma/figma.ts';
 import { buildCommands, scanFrame } from './figma/figmaExtract.ts';
 import type { Calibration } from './source.ts';
@@ -23,7 +27,10 @@ import { loadSourceImage, type ImageDownload } from './sourceImage.ts';
 import { matchZones, type MatchField, type SetField } from './matchZones.ts';
 import { openDraft } from './open.ts';
 import { frameViewpoint } from './frameViewpoint.ts';
-import { furnishZonePlan } from './furnishZone.ts';
+import { rasterizeHere, type Rasterize } from './rasterize.ts';
+import { furnishZonePlan, furnishZonesPlan, MAX_ZONES_AT_ONCE } from './furnishZone.ts';
+import { documentPart, LEVEL_PARTS } from './documentParts.ts';
+import { objectType } from '@areaform/objects';
 
 const json = (value: unknown, isError = false): CallToolResult => ({
     content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
@@ -56,7 +63,7 @@ To make a camera tour for the 3D view (the Viewpoints of a Level, flown through 
 2. apply_commands with those Commands, in tour order. Name each one as the person would.
 3. render_preview: each camera shows as a numbered mark with a wedge towards a crossed target. Check the order and the directions, then save_document.
 
-To furnish a plan (furniture and pot plants, for looks in 3D): furnish_zone one Zone at a time, for the Zones the person names or every Zone whose Category has a rule; ask before replacing Objects already there. render_preview, then save_document.
+To furnish a plan (furniture and pot plants, for looks in 3D): furnish_zone, with all the Zones of a Level in one call (zoneIds), for the Zones the person names or every Zone whose Category has a rule; ask before replacing Objects already there. render_preview, then save_document.
 
 The Draft lives only in this server process: save it before ending.`;
 
@@ -83,12 +90,35 @@ const guardedAsync =
         }
     };
 
+/** One tool call, as `HostedOptions.around` sees it. */
+export interface ToolCall {
+    tool: string;
+    args: Record<string, unknown>;
+    /** From the tool's `readOnlyHint`: whether it leaves the Draft as it was. */
+    readOnly: boolean;
+}
+
+/**
+ * The tools run for a host that keeps each Draft itself, as the hosted server keeps a Space in its
+ * database (ADR-0042): every tool also takes `input` (such as the Space's id), and `around` loads
+ * the Draft into the session before the tool and keeps it after. Tools in `omit` are left out.
+ */
+export interface HostedOptions {
+    input: z.ZodRawShape;
+    around: (call: ToolCall, run: () => Promise<CallToolResult>) => Promise<CallToolResult>;
+    omit: readonly string[];
+    instructions: string;
+}
+
 export interface ServerOptions {
     /** For `figma_extract`; `FIGMA_TOKEN` from the environment when absent. */
     figmaToken?: string;
     fetch?: Fetch;
     /** How `attach_source` downloads an image from a URL; the network when absent. */
     download?: ImageDownload;
+    /** How `render_preview` turns its SVG into a PNG; on this thread when absent. */
+    rasterize?: Rasterize;
+    hosted?: HostedOptions;
 }
 
 /** An MCP server that lets an agent build one Draft through the core's Commands (ADR-0008). */
@@ -96,14 +126,41 @@ export function createServer(
     session: DraftSession = createDraftSession(),
     options: ServerOptions = {},
 ): McpServer {
+    const hosted = options.hosted;
     const server = new McpServer(
         { name: 'areaform', version: VERSION },
-        { instructions: INSTRUCTIONS },
+        { instructions: hosted?.instructions ?? INSTRUCTIONS },
     );
+    /** Registers a tool, or for a host: with its input added and its call wrapped, unless omitted. */
+    const register = ((
+        name: string,
+        config: { annotations: { readOnlyHint: boolean }; inputSchema?: z.ZodRawShape },
+        handler: (args: Record<string, unknown>) => CallToolResult | Promise<CallToolResult>,
+    ) => {
+        const add = server.registerTool.bind(server) as (...args: unknown[]) => unknown;
+        if (!hosted) return add(name, config, handler);
+        if (hosted.omit.includes(name)) return undefined;
+        return add(
+            name,
+            { ...config, inputSchema: { ...hosted.input, ...config.inputSchema } },
+            (args: Record<string, unknown>) =>
+                hosted.around(
+                    { tool: name, args, readOnly: config.annotations.readOnlyHint },
+                    async () => handler(args),
+                ),
+        );
+    }) as unknown as typeof server.registerTool;
 
-    server.registerTool(
+    register(
         'create_draft',
         {
+            title: 'Start a new Draft',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: false,
+                openWorldHint: false,
+            },
             description:
                 'Start a new Draft with one Level, dropping the current one. Returns the Document, ' +
                 'and the Preset for its Space Kind with the Zone Categories to use.',
@@ -128,9 +185,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'open_document',
         {
+            title: 'Open a saved plan',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Open a plan saved earlier, dropping the current Draft: a Draft folder or its ' +
                 'plan.json. The plan is checked as on any load; Elements that break an Invariant ' +
@@ -146,9 +210,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'apply_commands',
         {
+            title: 'Change the Draft with Commands',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: false,
+                openWorldHint: false,
+            },
             description:
                 'Apply Commands to the Draft in order, as one undo step. If any is rejected, none ' +
                 'is applied, and the result names the first failing Command and the Invariants it ' +
@@ -171,15 +242,50 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'get_document',
-        { description: 'Return the Draft as a Document.' },
-        guarded(() => json(session.document())),
+        {
+            title: 'Read the Draft',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
+            description:
+                'Return the Draft as a Document. A large plan can be more than one result ' +
+                'holds: ask for less with levelId (one Level), include (only some parts of each ' +
+                'Level) or summary (counts and Zone names, no geometry). With none, the whole ' +
+                'Document.',
+            inputSchema: {
+                levelId: z.string().optional().describe('Only this Level'),
+                include: z
+                    .array(z.enum(LEVEL_PARTS))
+                    .optional()
+                    .describe(
+                        "Only these parts of each Level (walls brings their Wall Nodes); the Level's id, name and heights always come",
+                    ),
+                summary: z
+                    .boolean()
+                    .optional()
+                    .describe("Each Level's counts and its Zones' id, label and category only"),
+            },
+        },
+        guarded(({ levelId, include, summary }) =>
+            json(documentPart(session.document(), { levelId, include, summary })),
+        ),
     );
 
-    server.registerTool(
+    register(
         'get_diagnostics',
         {
+            title: 'Check the Draft for Problems',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Return the Diagnostics of the Draft: Zones outside the Outline, overlapping ' +
                 'Zones or Walls, Openings off their Wall, and so on.',
@@ -187,9 +293,16 @@ export function createServer(
         guarded(() => json(session.diagnostics())),
     );
 
-    server.registerTool(
+    register(
         'match_zones',
         {
+            title: 'Match records to Zones',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 "Match the person's own records (rows of a booking list, an exhibitor export) to " +
                 'Zones by a key, and propose zone.update Commands copying record fields onto ' +
@@ -233,9 +346,16 @@ export function createServer(
         ),
     );
 
-    server.registerTool(
+    register(
         'calibrate',
         {
+            title: 'Set the scale',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Set the scale of the Source: two points in Source units (Figma points or image ' +
                 'pixels, X right, Y down from the top-left corner) that are `distance` metres apart ' +
@@ -258,9 +378,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'source_to_plan',
         {
+            title: 'Convert Source points to metres',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Convert points from Source units to plan metres with the current calibration. ' +
                 'Use it for every coordinate taken from the Source rather than converting by hand.',
@@ -269,9 +396,16 @@ export function createServer(
         guarded(({ points }) => json(session.toPlan(points))),
     );
 
-    server.registerTool(
+    register(
         'attach_source',
         {
+            title: 'Attach the Source image',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: true,
+            },
             description:
                 'Show an image of the Source (PNG or JPEG) as a locked, half-transparent Underlay ' +
                 'under the Draft, placed by the calibration, so the reviewer sees the Draft over ' +
@@ -297,38 +431,90 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'flag',
         {
+            title: 'Flag an Element to check',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Mark something on the Draft for the reviewer to check, with the reason: a guessed ' +
                 'category or label, an unclear door, a Wall read from a faint line. Pass the id of ' +
                 'an Element (Wall, Wall Node, Opening, Zone, Obstacle) or of the Level, for its ' +
                 'Outline. Flag whatever you are not sure of; the reviewer works through the list. ' +
-                'Flags on Elements later deleted are dropped.',
+                'Flags on Elements later deleted are dropped. Pass one flag, or several in flags ' +
+                '(all are added or, if one is wrong, none). Answers with the flags added and how ' +
+                'many there are; get_document shows them all.',
             inputSchema: {
                 elementId: z
                     .string()
+                    .optional()
                     .describe('Id of the Element, or of the Level for its Outline'),
-                reason: z.string().min(1).describe('What to check and why, in one sentence'),
+                reason: z
+                    .string()
+                    .min(1)
+                    .optional()
+                    .describe('What to check and why, in one sentence'),
                 sourceRef: z
                     .string()
                     .optional()
                     .describe('Where it is in the Source, e.g. the Figma node id'),
+                flags: z
+                    .array(
+                        z.object({
+                            elementId: z.string(),
+                            reason: z.string().min(1),
+                            sourceRef: z.string().optional(),
+                        }),
+                    )
+                    .min(1)
+                    .optional()
+                    .describe('Several flags at once, instead of elementId and reason'),
             },
         },
-        guarded(({ elementId, reason, sourceRef }) =>
-            json({ flags: session.flag(elementId, reason, sourceRef) }),
-        ),
+        guarded(({ elementId, reason, sourceRef, flags }) => {
+            const items = [
+                ...(elementId !== undefined || reason !== undefined
+                    ? [{ elementId, reason, sourceRef }]
+                    : []),
+                ...(flags ?? []),
+            ];
+            if (items.length === 0)
+                throw new DraftError('Pass elementId and reason, or several in flags');
+            const added = session.flagMany(
+                items.map((item) => {
+                    if (item.elementId === undefined || item.reason === undefined)
+                        throw new DraftError('A flag needs both elementId and reason');
+                    return {
+                        id: item.elementId,
+                        reason: item.reason,
+                        ...(item.sourceRef !== undefined && { sourceRef: item.sourceRef }),
+                    };
+                }),
+            );
+            return json({ added, total: session.flags().length });
+        }),
     );
 
-    server.registerTool(
+    register(
         'render_preview',
         {
+            title: 'Render a preview picture',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Draw one Level of the Draft as a PNG to compare with the Source: Outline, Walls, ' +
                 'Openings (dashed; emergency exits green), Zones with label and id, Obstacles with ' +
-                'id, the Stops of stairs, lifts and ramps with their name, and a grid. By default ' +
+                'id, the Stops of stairs, lifts and ramps with their name, Objects as their ' +
+                'footprint with a tick on the front (red when a Problem names them), and a grid. By default ' +
                 'the Source image is drawn underneath, half transparent, on the Level it was ' +
                 'attached to, so misplaced or missing Elements show as offsets. Plan Y points up, ' +
                 'as on the Source.',
@@ -351,7 +537,7 @@ export function createServer(
                 ids: z.boolean().default(true).describe('Write Zone and Obstacle ids'),
             },
         },
-        guarded(({ levelId, width, overlaySource, ids }) => {
+        guardedAsync(async ({ levelId, width, overlaySource, ids }) => {
             const doc = session.document();
             const level =
                 levelId === undefined ? doc.levels[0]! : doc.levels.find((l) => l.id === levelId);
@@ -378,15 +564,30 @@ export function createServer(
                 overlaySource && underlay && file
                     ? {
                           underlay,
-                          href: `data:image/${underlay.src.endsWith('.png') ? 'png' : 'jpeg'};base64,${readFileSync(file).toString('base64')}`,
+                          href: dataUrl(readFileSync(file)),
                       }
                     : undefined;
             // The Source Underlay is drawn as the overlay or not at all, never as a plain Underlay.
             const plan = { ...level, underlays: [] };
-            const preview = renderPreview(plan, { width, ids, stops, ...(source && { source }) });
-            const png = new Resvg(preview.svg, { font: { loadSystemFonts: true } })
-                .render()
-                .asPng();
+            const problems = new Set(
+                session
+                    .diagnostics()
+                    .filter((d) => d.ref.kind === 'object' && d.ref.levelId === level.id)
+                    .map((d) => d.ref.id),
+            );
+            const objects = {
+                footprint: (type: string) =>
+                    objectType(type)?.footprint ?? UNKNOWN_OBJECT_FOOTPRINT,
+                problems,
+            };
+            const preview = renderPreview(plan, {
+                width,
+                ids,
+                stops,
+                objects,
+                ...(source && { source }),
+            });
+            const png = await (options.rasterize ?? rasterizeHere)(preview.svg);
             return {
                 content: [
                     { type: 'image', data: png.toString('base64'), mimeType: 'image/png' },
@@ -398,6 +599,18 @@ export function createServer(
                             topLeft: preview.origin,
                             gridStep: preview.gridStep,
                             sourceDrawn: source !== undefined,
+                            ...(source &&
+                                !session.calibration() && {
+                                    sourceNotCalibrated: {
+                                        imageSize: source.underlay.size,
+                                        metresPerPixel: PROVISIONAL_METRES_PER_PIXEL,
+                                        read:
+                                            'Drawn at 1 px = 1 cm until calibrate: the image pixel ' +
+                                            '(x, y) is at (x / 100, (height - y) / 100) m on the plan. ' +
+                                            'Read two points of a known length this way, then calibrate.',
+                                    },
+                                }),
+                            objectsDrawn: level.objects?.length ?? 0,
                         }),
                     },
                 ],
@@ -405,9 +618,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'frame_viewpoint',
         {
+            title: 'Frame a camera Viewpoint',
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Frame a camera for the 3D view: a Viewpoint looking at Zones (or at a point and ' +
                 'the radius around it) from a compass bearing and a tilt, as far away as it takes ' +
@@ -453,9 +673,16 @@ export function createServer(
         ),
     );
 
-    server.registerTool(
+    register(
         'furnish_zone',
         {
+            title: 'Furnish a Zone',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: false,
+                openWorldHint: false,
+            },
             description:
                 'Fill one Zone with Objects (furniture and pot plants) by the same fixed rules as ' +
                 "the Editor's Furnish button: what its Category gets (desks for open-space, a " +
@@ -465,10 +692,19 @@ export function createServer(
                 'step and returns what was added with the Diagnostics; with dryRun, only says what ' +
                 'it would add. A Zone that already holds Objects is refused until the person ' +
                 'agrees to replace them (replace: true); Zones inside it keep theirs. Not for a ' +
-                'Restricted Zone or a Category without a rule. Check the result with render_preview.',
+                'Restricted Zone or a Category without a rule. Check the result with render_preview. ' +
+                'To furnish many Zones, such as every stand of a hall, pass them all in zoneIds: ' +
+                'one call and one undo step; a Zone it cannot furnish is skipped with the reason, ' +
+                'and each runs along its longest side.',
             inputSchema: {
                 levelId: z.string(),
-                zoneId: z.string(),
+                zoneId: z.string().optional().describe('The Zone to furnish'),
+                zoneIds: z
+                    .array(z.string())
+                    .min(1)
+                    .max(MAX_ZONES_AT_ONCE)
+                    .optional()
+                    .describe('Several Zones to furnish at once, instead of zoneId'),
                 side: z
                     .number()
                     .int()
@@ -493,7 +729,32 @@ export function createServer(
                 dryRun: z.boolean().default(false).describe('Only say what it would add'),
             },
         },
-        guarded(({ levelId, zoneId, side, variant, replace, dryRun }) => {
+        guarded(({ levelId, zoneId, zoneIds, side, variant, replace, dryRun }) => {
+            if (zoneId !== undefined && zoneIds !== undefined)
+                throw new DraftError('Pass either zoneId or zoneIds, not both');
+            if (zoneIds !== undefined) {
+                if (side !== undefined)
+                    throw new DraftError(
+                        'side is for one Zone; with zoneIds each runs along its longest side',
+                    );
+                const plan = furnishZonesPlan(session.document(), {
+                    levelId,
+                    zoneIds,
+                    variant,
+                    replace,
+                });
+                const summary = { furnished: plan.furnished, skipped: plan.skipped };
+                if (plan.furnished.length === 0)
+                    throw new DraftError(
+                        `Nothing to furnish: ${plan.skipped.map((s) => `${s.zoneId}: ${s.reason}`).join('; ')}`,
+                    );
+                if (dryRun) return json(summary);
+                const result = session.apply(plan.commands);
+                return result.ok
+                    ? json({ ...summary, diagnostics: result.diagnostics })
+                    : json(result, true);
+            }
+            if (zoneId === undefined) throw new DraftError('Pass zoneId, or several in zoneIds');
             const plan = furnishZonePlan(session.document(), {
                 levelId,
                 zoneId,
@@ -510,9 +771,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'save_document',
         {
+            title: 'Save the Draft to a folder',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Write the Draft folder for the reviewer: plan.json and the Source image under ' +
                 'the name its Underlay refers to. Creates the folder if needed, anywhere this ' +
@@ -533,9 +801,16 @@ export function createServer(
         }),
     );
 
-    server.registerTool(
+    register(
         'save_geojson',
         {
+            title: 'Save the plan as GeoJSON',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                idempotentHint: true,
+                openWorldHint: false,
+            },
             description:
                 'Write plan.geojson into a folder, for map and GIS tools such as QGIS or Mapbox: ' +
                 "each Level's outline, Walls, Openings, Zones, Obstacles and Connection Stops as " +
@@ -553,9 +828,16 @@ export function createServer(
         guarded(({ dir, overwrite }) => json(saveGeoJSON(session, dir, { overwrite }))),
     );
 
-    server.registerTool(
+    register(
         'figma_extract',
         {
+            title: 'Read a Figma frame',
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: true,
+            },
             description:
                 'Read a Figma frame through the REST API (needs FIGMA_TOKEN) and turn the layers ' +
                 'named by the convention into Commands in metres: "Outline" or "Floor", "Wall", ' +
@@ -634,4 +916,10 @@ function inFrameUnits(calibration: Calibration, frameSize: Vec2): Calibration {
         );
     }
     return { scale: (calibration.scale * width) / frameSize[0], size: frameSize };
+}
+
+/** An image as a data URL, its type read from its first bytes: an uploaded one's name has none. */
+function dataUrl(bytes: Buffer): string {
+    const type = bytes[0] === 0x89 && bytes[1] === 0x50 ? 'png' : 'jpeg';
+    return `data:image/${type};base64,${bytes.toString('base64')}`;
 }

@@ -26,6 +26,7 @@ export {
     signedArea,
     type Box,
     type Location,
+    rectangle,
 } from './geometry/geometry.ts';
 export {
     containsPoint,
@@ -92,6 +93,12 @@ export {
     textIn,
     translationIn,
 } from './languages.ts';
+export {
+    DOOR_CLEAR,
+    doorClearArea,
+    WALKWAY_CATEGORIES,
+    WALKWAY_OBJECT_GROUPS,
+} from './checks/clearance.ts';
 export {
     diagnose,
     type DiagnoseOptions,

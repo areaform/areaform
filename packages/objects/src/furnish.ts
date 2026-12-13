@@ -5,6 +5,10 @@
 // clear of Walls, Stops, doors, open sides, Zones inside this one and each other.
 import {
     boundingBox,
+    DOOR_CLEAR,
+    doorClearArea,
+    rectangle,
+    WALKWAY_CATEGORIES as WALKWAYS,
     locateInShape,
     newId,
     normalRotation,
@@ -61,8 +65,11 @@ export const AISLE = 1.2;
 const OPEN_SPACE_GAPS = [2.4, 1.6] as const;
 /** From one bar stool to the next along a counter, metres. */
 const STOOL_PITCH = 0.8;
-/** Kept clear inside a door and inside an open side of the Zone, metres. */
-export const DOOR_CLEAR = 1;
+/**
+ * Kept clear inside a door and inside an open side of the Zone, metres. Core's rule since
+ * 2026-12-13; still exported from here, as `@areaform/objects` always has.
+ */
+export { DOOR_CLEAR };
 
 const SHOP_CATEGORIES = new Set([
     'department',
@@ -79,8 +86,6 @@ const SHOP_CATEGORIES = new Set([
     'kids',
 ]);
 const RAIL_CATEGORIES = new Set(['fashion', 'kids']);
-/** Categories that are themselves walkways: a Zone's side facing one is open, not a neighbour. */
-const WALKWAYS = new Set(['aisle', 'corridor', 'mall', 'walkway', 'road', 'entrance', 'hall']);
 
 /** The rule a Zone gets in a Space of `kind`, or undefined when Furnish has none for it. */
 export function furnishRule(kind: string, category: string | undefined): FurnishRule | undefined {
@@ -262,18 +267,6 @@ const dot = (p: Vec2, q: Vec2) => p[0] * q[0] + p[1] * q[1];
 const shapeArea = (ring: Ring | Zone['shape']): number =>
     Math.abs(signedArea(Array.isArray(ring) ? ring : ring.outer));
 
-/** A rectangle round `centre`, `width` along `along` and `depth` across it. */
-function rect(centre: Vec2, along: Vec2, width: number, depth: number): Ring {
-    const across: Vec2 = [-along[1], along[0]];
-    const [w, d] = [width / 2, depth / 2];
-    return [
-        add(add(centre, scale(along, -w)), scale(across, -d)),
-        add(add(centre, scale(along, w)), scale(across, -d)),
-        add(add(centre, scale(along, w)), scale(across, d)),
-        add(add(centre, scale(along, -w)), scale(across, d)),
-    ];
-}
-
 /** The rotation that turns an Object's front to face `front` (rotation 0 faces −Y). */
 const rotationFacing = (front: Vec2): number =>
     normalRotation((Math.atan2(front[0], -front[1]) * 180) / Math.PI);
@@ -346,7 +339,9 @@ class Layout {
                 (wall.b[0] - wall.a[0]) / length,
                 (wall.b[1] - wall.a[1]) / length,
             ];
-            this.blocked.push(rect(scale(add(wall.a, wall.b), 0.5), along, length, wall.thickness));
+            this.blocked.push(
+                rectangle(scale(add(wall.a, wall.b), 0.5), along, length, wall.thickness),
+            );
         }
         for (const connection of doc.connections)
             for (const stop of connection.stops)
@@ -369,17 +364,15 @@ class Layout {
             return at ? [{ ...at, width: opening.width, kind: opening.kind, thickness }] : [];
         });
         this.sides = this.readSides(walls, doors);
-        for (const door of doors) {
-            const along: Vec2 = [Math.cos(door.angle), Math.sin(door.angle)];
-            // 1 m clear from the Wall's face on either side, not from its middle.
-            this.blocked.push(
-                rect(door.position, along, door.width + 0.4, 2 * DOOR_CLEAR + door.thickness),
-            );
+        // The same clear area the Problems check (core's `doorClearArea`).
+        for (const opening of level.openings) {
+            const clear = doorClearArea(level, opening);
+            if (clear) this.blocked.push(clear);
         }
         for (const side of this.sides)
             if (side.kind === 'open')
                 this.openStrips.push(
-                    rect(
+                    rectangle(
                         add(scale(add(side.a, side.b), 0.5), scale(side.inward, DOOR_CLEAR / 2)),
                         side.along,
                         side.length,
@@ -454,7 +447,7 @@ class Layout {
         this.openStrips.length = 0;
         if (side?.kind === 'open')
             this.openStrips.push(
-                rect(
+                rectangle(
                     add(scale(add(side.a, side.b), 0.5), scale(side.inward, DOOR_CLEAR / 2)),
                     side.along,
                     side.length,
@@ -526,7 +519,7 @@ class Layout {
         const [w, d] = footprint(item.type);
         const along: Vec2 = [-item.front[1], item.front[0]];
         const centre = add(item.at, scale(item.front, d / 2 + depth / 2));
-        this.keepOut.push(rect(centre, along, w, depth));
+        this.keepOut.push(rectangle(centre, along, w, depth));
     }
 
     /** The Zone's outline. */

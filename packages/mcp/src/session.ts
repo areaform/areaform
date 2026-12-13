@@ -71,7 +71,22 @@ export interface SourceImage {
     size: Vec2;
     /** The Figma frame the image shows, when the Source is a Figma file. */
     figmaUrl?: string;
+    /** Where the Underlay finds the image, e.g. an uploaded asset's id; `source.png` or `.jpg` by default. */
+    src?: string;
+    /** What the Source is called in `meta.import`, e.g. its link; the file's name by default. */
+    ref?: string;
+    /**
+     * Place it before the Source is calibrated, at `PROVISIONAL_METRES_PER_PIXEL`, for an agent
+     * that sees the image only once attached; `calibrate` then puts it at its real size.
+     */
+    beforeCalibration?: boolean;
 }
+
+/**
+ * Where an image attached before calibration is drawn: 1 px = 1 cm, so a point the agent reads off
+ * a preview in metres is the image's pixel × 100, with Y from the bottom.
+ */
+export const PROVISIONAL_METRES_PER_PIXEL = 0.01;
 
 /** Image and Source must agree in aspect ratio to within this share, or the image is the wrong one. */
 const ASPECT_TOLERANCE = 0.01;
@@ -111,6 +126,11 @@ export interface DraftSession {
      * same reason on the same id is kept once. Returns every Import Flag.
      */
     flag(id: Id, reason: string, sourceRef?: string): ImportFlag[];
+    /**
+     * Flags several Elements at once, all or none: throws, adding nothing, when any id is unknown
+     * or any reason empty. Returns the flags added, without those already there.
+     */
+    flagMany(items: readonly { id: Id; reason: string; sourceRef?: string }[]): ImportFlag[];
     flags(): ImportFlag[];
     /**
      * Where Elements about to be added came from (Element id → Figma node id). Each is recorded
@@ -249,6 +269,21 @@ export function createDraftSession({
         position: sourceTopLeft(target),
     });
 
+    const flagMany: DraftSession['flagMany'] = (items) => {
+        const doc = current().getDocument();
+        const all = flags();
+        const added: ImportFlag[] = [];
+        for (const { id, reason, sourceRef } of items) {
+            const ref = findFlaggable(doc, id);
+            if (!ref) throw new DraftError(`No Level or Element has the id ${id}`);
+            if (!reason.trim()) throw new DraftError('An Import Flag needs a reason');
+            const known = [...all, ...added].some((f) => f.ref.id === id && f.reason === reason);
+            if (!known) added.push({ ref, reason, ...(sourceRef && { sourceRef }) });
+        }
+        if (added.length > 0) applyOwn([updateImportMeta(doc, { flags: [...all, ...added] })]);
+        return added;
+    };
+
     return {
         create({ name, kind, size = PLACEHOLDER_SIZE }) {
             const doc = createSpace({ name, kind, size });
@@ -307,15 +342,20 @@ export function createDraftSession({
             return points.map((point) => sourceToPlan(target, point));
         },
 
-        attachSource({ path, type, size, figmaUrl }) {
-            const target = requireCalibration();
+        attachSource({ path, type, size, figmaUrl, src, ref, beforeCalibration }) {
+            const calibrated = calibration();
+            const target =
+                calibrated ??
+                (beforeCalibration
+                    ? { scale: PROVISIONAL_METRES_PER_PIXEL, size }
+                    : requireCalibration());
             assertSameAspect(size, target.size);
             const doc = current().getDocument();
             const levelId = doc.levels[0]!.id;
             const previous = sourceUnderlay();
             const underlay: Underlay = {
                 id: 'import-source',
-                src: type === 'png' ? 'source.png' : 'source.jpg',
+                src: src ?? (type === 'png' ? 'source.png' : 'source.jpg'),
                 ...placement(target, size),
                 rotation: 0,
                 opacity: SOURCE_OPACITY,
@@ -324,7 +364,7 @@ export function createDraftSession({
             };
             const source = figmaUrl
                 ? { kind: 'figma' as const, ref: figmaUrl }
-                : { kind: 'image' as const, ref: basename(path) };
+                : { kind: 'image' as const, ref: ref ?? basename(path) };
             applyOwn([
                 ...(previous
                     ? [{ type: 'underlay.delete' as const, levelId, underlayId: previous.id }]
@@ -339,16 +379,11 @@ export function createDraftSession({
         sourceFile: () => sourcePath,
 
         flag(id, reason, sourceRef) {
-            const doc = current().getDocument();
-            const ref = findFlaggable(doc, id);
-            if (!ref) throw new DraftError(`No Level or Element has the id ${id}`);
-            if (!reason.trim()) throw new DraftError('An Import Flag needs a reason');
-            const all = flags();
-            if (all.some((f) => f.ref.id === id && f.reason === reason)) return all;
-            const added: ImportFlag = { ref, reason, ...(sourceRef && { sourceRef }) };
-            applyOwn([updateImportMeta(doc, { flags: [...all, added] })]);
+            flagMany([{ id, reason, ...(sourceRef !== undefined && { sourceRef }) }]);
             return flags();
         },
+
+        flagMany,
 
         flags,
 

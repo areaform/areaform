@@ -188,6 +188,9 @@ export const pl: EditorMessages = {
     'problem.objectOffFloor': '{{name}}: nie stoi w całości na podłodze',
     'problem.objectOverlap': '{{name}}: nachodzi na: {{other}}',
     'problem.objectInRestricted': '{{name}}: stoi w strefie {{other}}, gdzie nic nie może stać',
+    'problem.objectBlocksDoor':
+        '{{name}}: stoi w metrze przed drzwiami ({{other}}), który musi być wolny',
+    'problem.objectInWalkway': '{{name}}: stoi w przejściu {{other}}, które musi być wolne',
     'problem.tooManyObjects':
         '{{name}}: {{count}} obiektów; ponad 3000 spowalnia telefony i kioski',
     'problem.zoneIdSlash':

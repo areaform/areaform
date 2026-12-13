@@ -154,4 +154,27 @@ describe('Viewpoints on the preview', () => {
         expect(Number(cy)).toBeCloseTo(height - 24, 0);
         expect(Number(cx)).toBeCloseTo(24 + 10 * plain.pixelsPerMetre, 0);
     });
+
+    it('draws each Object as its footprint, turned, with a mark on its front; a Problem in red', () => {
+        const level: Level = {
+            ...hall(),
+            objects: [
+                { id: 'desk', type: 'desk-1.6m', position: [10, 5], rotation: 0 },
+                { id: 'turned', type: 'desk-1.6m', position: [15, 5], rotation: 90 },
+            ],
+        };
+        const { svg } = renderPreview(level, {
+            width: 448,
+            ids: false,
+            objects: { footprint: () => [1.6, 0.8], problems: new Set(['turned']) },
+        });
+        // 1.6 × 0.8 m round [10, 5] at 20 px a metre: x 208–240, y 116–132 on the picture.
+        expect(svg).toContain(
+            '<path data-object="desk" d="M 208 132 L 240 132 L 240 116 L 208 116 Z"',
+        );
+        // Turned a quarter: 0.8 m wide and 1.6 m deep round [15, 5].
+        expect(svg).toContain('data-object="turned" d="M 332 140 L 332 108 L 316 108 L 316 140 Z"');
+        expect(svg).toMatch(/data-object="turned"[^>]*stroke="#c0392b"/);
+        expect(svg.match(/data-front=/g)).toHaveLength(2);
+    });
 });

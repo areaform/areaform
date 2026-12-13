@@ -188,6 +188,9 @@ export const ru: EditorMessages = {
     'problem.objectOffFloor': '{{name}}: стоит не целиком на полу',
     'problem.objectOverlap': '{{name}}: накладывается на: {{other}}',
     'problem.objectInRestricted': '{{name}}: стоит в зоне {{other}}, где ничего нельзя ставить',
+    'problem.objectBlocksDoor':
+        '{{name}}: стоит в метре перед дверью ({{other}}), который должен быть свободен',
+    'problem.objectInWalkway': '{{name}}: стоит в проходе {{other}}, который должен быть свободен',
     'problem.tooManyObjects':
         '{{name}}: {{count}} объектов; больше 3000 замедляют телефоны и киоски',
     'problem.zoneIdSlash':

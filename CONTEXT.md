@@ -84,6 +84,10 @@ _Avoid_: Vertex, Joint, Corner
 A gap in a Wall or the Outline — a door, entrance, passage or emergency exit people pass through, or a window, for looks only, that they never do ([ADR-0037](docs/adr/0037-windows-for-looks-on-walls.md)). Either **hosted** (placed at an offset along a Wall, moving with it) or **free** (placed by position and angle, typically on the Outline where no Wall is modelled); a window is always hosted.
 _Avoid_: Door (as the general term), Gate, Portal
 
+**Door clear area**:
+What is kept clear of Objects at a door, entrance, passage or exit (never a window): its width and 0.2 m past each end, a metre deep on both sides of its Wall. Furnish keeps it clear, and an Object in it is a Diagnostic, so the two always agree ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-13-furniture-problems-at-doors-and-in-walkways)).
+_Avoid_: Door swing, Clearance zone
+
 **Hinge**:
 The jamb a door's leaf hangs from: the **start** or **end** of the Opening, looking along its Wall from the Wall's first Wall Node.
 _Avoid_: Handing, Pivot
@@ -110,6 +114,10 @@ _Avoid_: Area, Region, Room, Space
 A client-defined classification of a Zone (booth, aisle, room…), suggested by the Preset or defined in the Document with a name, colour and an icon from the collection ([ADR-0018](docs/adr/0018-zone-categories-in-the-document.md)), and used for default styling. The core attaches no meaning to it.
 _Avoid_: Zone type, Kind, Tag
 
+**Walkway Zone**:
+A Zone whose Category people walk through: aisle, corridor, mall, walkway, road, entrance or hall. A Zone's side facing one is open to it, and nothing but plants stands in one; an Object that does, and in no smaller Zone inside it, is a Diagnostic.
+_Avoid_: Passage, Circulation
+
 **Exclusive Category**:
 A Zone Category whose Zones must not overlap one another (e.g. booths at an exhibition), declared by the Preset. An overlap is a Diagnostic, not an Invariant.
 _Avoid_: Unique category, Non-overlapping zone
@@ -134,7 +142,7 @@ _Avoid_: Item, Furniture, Asset, Prop, Decor
 In the interface and in notes for people, "furniture" is fine where it reads more naturally ("Replace the furniture?"); in code, docs of the model and the ADRs, the thing is an Object.
 
 **Object Type**:
-A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
+A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop or plants) and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
 _Avoid_: Model, Template, Kind, Category
 
 **Furnish**:
@@ -164,7 +172,7 @@ A rule a Document must always satisfy; a Command that would break one is rejecte
 _Avoid_: Constraint, Error
 
 **Diagnostic**:
-A non-blocking problem found in a Document (e.g. a Zone outside the Outline), reported to the user as a warning.
+A non-blocking problem found in a Document (e.g. a Zone outside the Outline), reported to the user as a warning. In the interface, and in text for people and AI assistants, it is a **Problem** (the Editor's Problems list).
 _Avoid_: Warning, Lint, Issue
 
 **Tool**:
@@ -232,6 +240,10 @@ A host-supplied look for an Element at runtime (e.g. booth status colours), laye
 _Avoid_: Theme, Runtime style, Highlight (highlight is one kind of override)
 
 ### Products
+
+**Connected app**:
+An AI assistant (Claude, Cursor…) a person allowed to work on one Organisation's Spaces through the hosted MCP server: their consent for that assistant in that Organisation. Listed in **Connected apps**, where **Disconnect** stops it at once ([ADR-0042](docs/adr/0042-the-hosted-mcp-server.md)). Not a Connection, which is stairs or a lift.
+_Avoid_: Connection, Integration, Client (in the interface)
 
 **App**:
 A product built on top of a Space that keeps its own data outside the Document: booth booking, desk booking, online meetings. Many Apps can use one Space.

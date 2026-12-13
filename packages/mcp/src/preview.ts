@@ -1,4 +1,6 @@
 import {
+    objectFront,
+    objectRing,
     resolveOpening,
     underlayCorners,
     viewpointSpot,
@@ -25,6 +27,8 @@ const COLOURS = {
     id: '#7a4fb3',
     stop: { fill: '#ffd27a', stroke: '#b07a00' },
     viewpoint: '#1f6fc9',
+    object: { fill: '#ffffff', stroke: '#55554f' },
+    problem: '#c0392b',
 };
 
 /** A Viewpoint's wedge on the preview: how long, in pixels, and half its opening, in degrees. */
@@ -47,6 +51,11 @@ export interface PreviewOptions {
     ids: boolean;
     /** The Stops of Connections on this Level, drawn over the Zones with their name. */
     stops?: PreviewStop[];
+    /**
+     * Draws the Level's Objects as footprints from these sizes, each with a mark on its front;
+     * those in `problems` (a Problem names them) in red. Without it Objects are not drawn.
+     */
+    objects?: { footprint: (type: string) => [number, number]; problems?: ReadonlySet<string> };
 }
 
 export interface Preview {
@@ -66,7 +75,7 @@ const GRID_STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100];
 /** Draws a Level as SVG for an agent to compare with its Source: plain, labelled, Y up. */
 export function renderPreview(
     level: Level,
-    { width, source, ids, stops = [] }: PreviewOptions,
+    { width, source, ids, stops = [], objects }: PreviewOptions,
 ): Preview {
     const outlines = wallOutlines(level);
     const rings: Ring[] = [
@@ -137,6 +146,24 @@ export function renderPreview(
     for (const obstacle of level.obstacles) {
         parts.push(
             `<path d="${path(obstacle.shape)}" fill="${COLOURS.obstacle.fill}" stroke="${COLOURS.obstacle.stroke}" fill-rule="evenodd"/>`,
+        );
+    }
+    // Objects (ADR-0040): the footprint, turned, and a short tick from the middle of its front edge.
+    for (const object of objects ? (level.objects ?? []) : []) {
+        const [w, d] = objects!.footprint(object.type);
+        const stroke = objects!.problems?.has(object.id) ? COLOURS.problem : COLOURS.object.stroke;
+        const front = objectFront(object.rotation);
+        const edge: Vec2 = [
+            object.position[0] + (front[0] * d) / 2,
+            object.position[1] + (front[1] * d) / 2,
+        ];
+        const tick = Math.min(d / 2, 0.3);
+        const [a, b] = [px(edge), px([edge[0] - front[0] * tick, edge[1] - front[1] * tick])];
+        parts.push(
+            `<path data-object="${escape(object.id)}" d="M ${points(objectRing(object, [w, d]))} Z" ` +
+                `fill="${COLOURS.object.fill}" fill-opacity="0.85" stroke="${stroke}" stroke-width="1"/>`,
+            `<line data-front="${escape(object.id)}" x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" ` +
+                `y2="${fmt(b[1])}" stroke="${stroke}" stroke-width="1.5"/>`,
         );
     }
     for (const stop of stops) {

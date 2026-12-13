@@ -1,4 +1,11 @@
-export { createServer, INSTRUCTIONS, type ServerOptions } from './server.ts';
+export {
+    createServer,
+    INSTRUCTIONS,
+    type HostedOptions,
+    type ServerOptions,
+    type ToolCall,
+} from './server.ts';
+export { rasterizeHere, workerRasterizer, type Rasterize } from './rasterize.ts';
 export { COMMAND_EXAMPLES, commandReference, LEVEL } from './commandReference.ts';
 export {
     allowedHostsFromEnv,
@@ -30,6 +37,7 @@ export {
 } from './figma/figmaExtract.ts';
 export {
     createDraftSession,
+    PROVISIONAL_METRES_PER_PIXEL,
     DraftError,
     NoDraftError,
     type ApplyResult,
@@ -50,5 +58,5 @@ export {
 } from './matchZones.ts';
 export { openDraft, type OpenedDraft } from './open.ts';
 export { readImportMeta, type FlaggedRef, type ImportFlag, type ImportMeta } from './importMeta.ts';
-export { type Calibration, type ImageType } from './source.ts';
+export { imageInfo, type Calibration, type ImageType } from './source.ts';
 export { MATCH_IOU, OPENING_DISTANCE, score, type Score } from './score.ts';
