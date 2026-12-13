@@ -51,6 +51,46 @@ describe('createServer', () => {
         ]);
     });
 
+    it('gives every tool a title and all four hints, from what its handler does', async () => {
+        const { client } = await connect();
+        const { tools } = await client.listTools();
+        for (const tool of tools) {
+            expect(tool.title, tool.name).toBeTruthy();
+            const hints = tool.annotations ?? {};
+            for (const hint of [
+                'readOnlyHint',
+                'destructiveHint',
+                'idempotentHint',
+                'openWorldHint',
+            ] as const) {
+                expect(typeof hints[hint], `${tool.name}.${hint}`).toBe('boolean');
+            }
+            // A tool that only reads never destroys anything.
+            if (hints.readOnlyHint) expect(hints.destructiveHint, tool.name).toBe(false);
+        }
+        const names = (hint: 'readOnlyHint' | 'destructiveHint' | 'openWorldHint') =>
+            tools.filter((t) => t.annotations?.[hint]).map((t) => t.name);
+        expect(names('readOnlyHint')).toEqual([
+            'get_document',
+            'get_diagnostics',
+            'match_zones',
+            'source_to_plan',
+            'render_preview',
+            'frame_viewpoint',
+        ]);
+        // Dropping the Draft, deleting Elements or Objects, or overwriting files on disk.
+        expect(names('destructiveHint')).toEqual([
+            'create_draft',
+            'open_document',
+            'apply_commands',
+            'furnish_zone',
+            'save_document',
+            'save_geojson',
+        ]);
+        // Downloads an image by URL, or calls Figma's API.
+        expect(names('openWorldHint')).toEqual(['attach_source', 'figma_extract']);
+    });
+
     it('tells the agent how to work, and shows the Commands by example', async () => {
         const { client } = await connect();
         expect(client.getInstructions()).toBe(INSTRUCTIONS);
@@ -185,9 +225,121 @@ describe('createServer', () => {
         });
         const doc = (await call('get_document')).body as { levels: { id: string }[] };
         const levelId = doc.levels[0]!.id;
+        const outline = { ref: { kind: 'level', id: levelId }, reason: 'Outline guessed' };
+        // Only what this call added, and how many there are: not the whole list each time.
         expect(await call('flag', { elementId: levelId, reason: 'Outline guessed' })).toEqual({
             isError: false,
-            body: { flags: [{ ref: { kind: 'level', id: levelId }, reason: 'Outline guessed' }] },
+            body: { added: [outline], total: 1 },
+        });
+        expect(
+            (await call('flag', { elementId: levelId, reason: 'Outline guessed' })).body,
+        ).toEqual({ added: [], total: 1 });
+        const many = await call('flag', {
+            flags: [
+                { elementId: levelId, reason: 'Scale read from a ruler' },
+                { elementId: levelId, reason: 'North wall faint', sourceRef: '12:4' },
+            ],
+        });
+        expect(many.body).toEqual({
+            added: [
+                { ref: { kind: 'level', id: levelId }, reason: 'Scale read from a ruler' },
+                {
+                    ref: { kind: 'level', id: levelId },
+                    reason: 'North wall faint',
+                    sourceRef: '12:4',
+                },
+            ],
+            total: 3,
+        });
+        const neither = await call('flag', {});
+        expect(neither.isError).toBe(true);
+        const oneBad = await call('flag', {
+            flags: [
+                { elementId: levelId, reason: 'Fine' },
+                { elementId: 'nothing', reason: 'Not there' },
+            ],
+        });
+        expect(oneBad).toMatchObject({
+            isError: true,
+            body: { error: expect.stringContaining('nothing') },
+        });
+        expect(
+            ((await call('get_document')).body.meta as { import: { flags: unknown[] } }).import
+                .flags,
+        ).toHaveLength(3);
+    });
+
+    it('returns a part of the Document on request: a Level, some parts, or a summary', async () => {
+        const { call } = await connect();
+        const created = await call('create_draft', { name: 'HQ', kind: 'office' });
+        const ground = (created.body as { document: { levels: { id: string }[] } }).document
+            .levels[0]!.id;
+        await call('apply_commands', {
+            commands: [
+                { type: 'level.add', id: 'p1', name: 'P1 Parking', at: 'bottom' },
+                {
+                    type: 'zone.add',
+                    levelId: ground,
+                    zone: {
+                        id: 'room',
+                        label: 'Room 1',
+                        category: 'meeting-room',
+                        shape: {
+                            outer: [
+                                [0, 0],
+                                [4, 0],
+                                [4, 3],
+                                [0, 3],
+                            ],
+                        },
+                    },
+                },
+                {
+                    type: 'object.add',
+                    levelId: ground,
+                    object: { id: 'd1', type: 'desk-1.6m', position: [2, 1.5], rotation: 0 },
+                },
+            ],
+        });
+        type Doc = { name: string; levels: Record<string, unknown>[] };
+
+        const whole = (await call('get_document')).body as Doc;
+        expect(whole.levels).toHaveLength(2);
+        expect(Object.keys(whole.levels.find((l) => l.id === ground)!)).toEqual(
+            expect.arrayContaining([
+                'outline',
+                'walls',
+                'wallNodes',
+                'openings',
+                'zones',
+                'objects',
+            ]),
+        );
+
+        const one = (await call('get_document', { levelId: 'p1' })).body as Doc;
+        expect(one.name).toBe('HQ');
+        expect(one.levels.map((l) => l.id)).toEqual(['p1']);
+
+        const zonesOnly = (await call('get_document', { levelId: ground, include: ['zones'] }))
+            .body as Doc;
+        const level = zonesOnly.levels[0]!;
+        expect(level).toMatchObject({ id: ground, zones: [{ id: 'room' }] });
+        for (const part of ['outline', 'walls', 'wallNodes', 'openings', 'objects'])
+            expect(level).not.toHaveProperty(part);
+
+        const summary = (await call('get_document', { summary: true })).body as Doc;
+        expect(summary.levels.find((l) => l.id === ground)).toEqual({
+            id: ground,
+            name: expect.any(String),
+            ordinal: expect.any(Number),
+            counts: { walls: 0, openings: 0, zones: 1, obstacles: 0, objects: 1, viewpoints: 0 },
+            zones: [{ id: 'room', label: 'Room 1', category: 'meeting-room' }],
+        });
+
+        const none = await call('get_document', { levelId: 'nope' });
+        expect(none).toMatchObject({
+            isError: true,
+            body: { error: expect.stringContaining('nope') },
         });
     });
 
@@ -210,7 +362,10 @@ describe('createServer', () => {
         expect(image).toMatchObject({ type: 'image', mimeType: 'image/png' });
         const bytes = Buffer.from(image?.type === 'image' ? image.data : '', 'base64');
         expect(bytes.subarray(1, 4).toString()).toBe('PNG');
-        expect(info?.type === 'text' && JSON.parse(info.text)).toMatchObject({ sourceDrawn: true });
+        expect(info?.type === 'text' && JSON.parse(info.text)).toMatchObject({
+            sourceDrawn: true,
+            objectsDrawn: 0,
+        });
 
         const out = join(dir, 'draft');
         const saved = await call('save_document', { dir: out });
@@ -452,7 +607,7 @@ describe('createServer', () => {
 
     describe('furnish_zone', () => {
         async function withRoom() {
-            const { call } = await connect();
+            const { client, call } = await connect();
             const { body } = await call('create_draft', { name: 'HQ', kind: 'office' });
             const levelId = (body.document as { levels: { id: string }[] }).levels[0]!.id;
             await call('apply_commands', {
@@ -475,11 +630,11 @@ describe('createServer', () => {
                     },
                 ],
             });
-            return { call, levelId };
+            return { client, call, levelId };
         }
 
         it('furnishes a Zone by its Category, in one step, with nothing a Problem', async () => {
-            const { call, levelId } = await withRoom();
+            const { client, call, levelId } = await withRoom();
             const dry = await call('furnish_zone', { levelId, zoneId: 'room', dryRun: true });
             expect(dry.body).toEqual({
                 rule: 'meeting-room',
@@ -493,6 +648,94 @@ describe('createServer', () => {
             const { body } = await call('get_document');
             const level = (body as { levels: { objects?: unknown[] }[] }).levels[0]!;
             expect(level.objects).toHaveLength(7);
+            const preview = (await client.callTool({
+                name: 'render_preview',
+                arguments: { width: 300 },
+            })) as CallToolResult;
+            const info = preview.content.find((c) => c.type === 'text');
+            expect(JSON.parse(info?.type === 'text' ? info.text : '{}')).toMatchObject({
+                objectsDrawn: 7,
+            });
+        });
+
+        it('furnishes several Zones in one call, skipping those it cannot, as one step', async () => {
+            const { call, levelId } = await withRoom();
+            const zone = (id: string, category: string, x: number) => ({
+                type: 'zone.add',
+                levelId,
+                zone: {
+                    id,
+                    category,
+                    shape: {
+                        outer: [
+                            [x, 10],
+                            [x + 8, 10],
+                            [x + 8, 16],
+                            [x, 16],
+                        ],
+                    },
+                },
+            });
+            await call('apply_commands', {
+                commands: [
+                    {
+                        type: 'level.setOutline',
+                        levelId,
+                        outline: {
+                            outer: [
+                                [0, 0],
+                                [20, 0],
+                                [20, 20],
+                                [0, 20],
+                            ],
+                        },
+                    },
+                    zone('room2', 'meeting-room', 0),
+                    zone('wc', 'wc', 10),
+                ],
+            });
+            await call('furnish_zone', { levelId, zoneId: 'room' });
+
+            const dry = await call('furnish_zone', {
+                levelId,
+                zoneIds: ['room2', 'wc', 'nope', 'room'],
+                dryRun: true,
+            });
+            expect(dry.body).toEqual({
+                furnished: [
+                    {
+                        zoneId: 'room2',
+                        rule: 'meeting-room',
+                        adds: { 'table-meeting-2.4m': 1, 'chair-office': 6 },
+                        replaces: 0,
+                    },
+                ],
+                skipped: [
+                    { zoneId: 'wc', reason: expect.stringContaining('No Furnish rule') },
+                    { zoneId: 'nope', reason: expect.stringContaining('No Zone "nope"') },
+                    { zoneId: 'room', reason: expect.stringContaining('already holds 7') },
+                ],
+            });
+
+            const done = await call('furnish_zone', {
+                levelId,
+                zoneIds: ['room2', 'wc', 'room'],
+                replace: true,
+            });
+            expect(done.isError).toBe(false);
+            expect((done.body.furnished as { zoneId: string }[]).map((f) => f.zoneId)).toEqual([
+                'room2',
+                'room',
+            ]);
+            const level = (
+                (await call('get_document')).body as { levels: { objects?: unknown[] }[] }
+            ).levels[0]!;
+            expect(level.objects).toHaveLength(14);
+
+            const nothing = await call('furnish_zone', { levelId, zoneIds: ['wc'] });
+            expect(nothing).toMatchObject({ isError: true });
+            const both = await call('furnish_zone', { levelId, zoneId: 'room', zoneIds: ['room'] });
+            expect(both.isError).toBe(true);
         });
 
         it('asks before replacing, and refuses a Zone it has no rule for', async () => {

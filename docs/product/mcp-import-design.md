@@ -38,18 +38,27 @@ Decisions from the design interview of 2026-10-22 for making a first plan from a
 
 ## Tools (v1)
 
-| Tool                                                     | Does                                                                                                                                                                                                                       |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_draft(kind, name, size?)`                        | Starts a Draft in the session                                                                                                                                                                                              |
-| `calibrate(p1, p2, distance, size)`                      | Sets the source-to-metres scale                                                                                                                                                                                            |
-| `source_to_plan(points)`                                 | Converts Source points to plan metres, so the agent never does the arithmetic                                                                                                                                              |
-| `apply_commands(commands)`                               | Applies a batch of Commands; returns rejected Invariants and Diagnostics                                                                                                                                                   |
-| `get_document`, `get_diagnostics`                        | Read the Draft                                                                                                                                                                                                             |
-| `render_preview(levelId?, width?, overlaySource?, ids?)` | PNG of one Level (the first by default) with Zone and Obstacle ids and Connection Stops, over the Source on the Level it was attached to                                                                                   |
-| `flag(elementId, reason, sourceRef?)`                    | Adds an Import Flag on an Element or a Level's Outline; flags on deleted Elements are dropped                                                                                                                              |
-| `figma_extract(url)`                                     | Reads a Figma frame through the REST API and returns Commands in metres for the layers named by the convention (see [mcp.md](../guides/mcp.md#the-figma-convention)); calibrates from a `Dimension` layer; applies nothing |
-| `attach_source(path \| url, figmaUrl?)`                  | Adds a PNG or JPEG of the Source, from a file or downloaded from an https link, as a locked, calibrated Underlay                                                                                                           |
-| `save_document(dir, overwrite?)`                         | Writes the Draft folder (`plan.json`, `source.png` or `.jpg`); never replaces a plan unasked                                                                                                                               |
+| Tool                                                            | Does                                                                                                                                                                                                                       |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_draft(kind, name, size?)`                               | Starts a Draft in the session                                                                                                                                                                                              |
+| `calibrate(p1, p2, distance, size)`                             | Sets the source-to-metres scale                                                                                                                                                                                            |
+| `source_to_plan(points)`                                        | Converts Source points to plan metres, so the agent never does the arithmetic                                                                                                                                              |
+| `apply_commands(commands)`                                      | Applies a batch of Commands; returns rejected Invariants and Diagnostics                                                                                                                                                   |
+| `get_document(levelId?, include?, summary?)`, `get_diagnostics` | Read the Draft, or a part of it: one Level, some parts of each Level, or a summary                                                                                                                                         |
+| `render_preview(levelId?, width?, overlaySource?, ids?)`        | PNG of one Level (the first by default) with Zone and Obstacle ids, Connection Stops and Objects (red when a Problem names them), over the Source on the Level it was attached to                                          |
+| `flag(elementId, reason, sourceRef?)` or `flag(flags)`          | Adds Import Flags on Elements or a Level's Outline, all or none; answers with those added and the total; flags on deleted Elements are dropped                                                                             |
+| `figma_extract(url)`                                            | Reads a Figma frame through the REST API and returns Commands in metres for the layers named by the convention (see [mcp.md](../guides/mcp.md#the-figma-convention)); calibrates from a `Dimension` layer; applies nothing |
+| `attach_source(path \| url, figmaUrl?)`                         | Adds a PNG or JPEG of the Source, from a file or downloaded from an https link, as a locked, calibrated Underlay                                                                                                           |
+| `save_document(dir, overwrite?)`                                | Writes the Draft folder (`plan.json`, `source.png` or `.jpg`); never replaces a plan unasked                                                                                                                               |
+
+Every tool carries a title and MCP's four hints (2026-12-13), set from what its handler does, so a client can ask before a tool changes something and not before one only reads:
+
+- **Read only:** `get_document`, `get_diagnostics`, `match_zones`, `source_to_plan`, `render_preview`, `frame_viewpoint` (the last two return a picture or a Command and change nothing).
+- **Destructive:** `create_draft` and `open_document` drop the current Draft; `apply_commands` and `furnish_zone` can delete Elements or Objects; `save_document` and `save_geojson` write files on disk and replace them with `overwrite`.
+- **Changing, not destructive:** `calibrate`, `attach_source`, `flag`, `figma_extract` (which calibrates when the Draft is not calibrated yet).
+- **Reaching the network:** `attach_source` (a download by URL) and `figma_extract` (Figma's API). Every other tool works on the Draft and the local disk only.
+
+A server test fails when a tool lacks any of them, so a new tool gets them from the start.
 
 [`mcp.md`](../guides/mcp.md) describes set-up, a session, the review and the measured quality.
 
@@ -83,6 +92,8 @@ Everything lives in `document.meta.import`, not in `zone.data`: it is one place 
 Re-import and merge, several Levels and Connections, Restricted Zones, DXF/DWG and SVG sources, a remote MCP server ([below](#later-a-remote-server)), import inside a host's own Editor.
 
 ## Later: a remote server
+
+**Decided 2026-12-13 in [ADR-0042](../adr/0042-the-hosted-mcp-server.md):** an account connector at `app.areaform.app/mcp`, with OAuth, writing to the Space's working copy, Publish being the approval. The notes below are what led to it.
 
 Today the server runs locally over stdio (decision 4). A remote server over MCP's **Streamable HTTP** transport would let people work without running anything themselves:
 

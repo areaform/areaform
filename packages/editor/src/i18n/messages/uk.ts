@@ -187,6 +187,9 @@ export const uk: EditorMessages = {
     'problem.objectOffFloor': '{{name}}: стоїть не повністю на підлозі',
     'problem.objectOverlap': '{{name}}: накладається на: {{other}}',
     'problem.objectInRestricted': '{{name}}: стоїть у зоні {{other}}, де нічого не можна ставити',
+    'problem.objectBlocksDoor':
+        '{{name}}: стоїть у метрі перед дверима ({{other}}), який має бути вільним',
+    'problem.objectInWalkway': '{{name}}: стоїть у проході {{other}}, який має бути вільним',
     'problem.tooManyObjects':
         '{{name}}: {{count}} об’єктів; понад 3000 сповільнюють телефони й кіоски',
     'problem.zoneIdSlash':

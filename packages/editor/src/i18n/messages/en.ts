@@ -166,6 +166,9 @@ export const en = {
     'problem.objectOffFloor': '{{name}} is not wholly on the floor',
     'problem.objectOverlap': '{{name}} overlaps {{other}}',
     'problem.objectInRestricted': '{{name}} stands in {{other}}, where nothing may be placed',
+    'problem.objectBlocksDoor':
+        '{{name}} stands in the metre kept clear on either side of a door ({{other}})',
+    'problem.objectInWalkway': '{{name}} stands in {{other}}, a walkway that should stay clear',
     'problem.tooManyObjects':
         '{{name}} has {{count}} Objects: over 3,000 slow phones and kiosks down',
     'problem.zoneIdSlash': '{{name}} has a "/" in its id, so no link can open inside it',

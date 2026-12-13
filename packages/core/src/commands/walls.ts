@@ -187,7 +187,8 @@ function wallAdd(level: Level, command: WallAdd): Level {
         if (node !== wall.a && node !== wall.b) {
             const tail: Wall = { ...wall, id: newId(), a: node };
             walls.push({ ...wall, b: node }, tail);
-            openings = moveOpeningsPast(openings, wall.id, hit.u * distance(p, q), tail.id);
+            const length = distance(p, q);
+            openings = moveOpeningsPast(openings, wall.id, hit.u * length, length, tail.id);
         } else {
             walls.push(wall);
         }
@@ -265,17 +266,35 @@ function wallSplit(level: Level, { wallId, offset, nodeId }: WallSplit): Level {
         ...level,
         wallNodes: [...level.wallNodes, node],
         walls: level.walls.flatMap((w) => (w.id === wallId ? [{ ...w, b: node.id }, tail] : [w])),
-        openings: moveOpeningsPast(level.openings, wallId, offset, tail.id),
+        openings: moveOpeningsPast(level.openings, wallId, offset, length, tail.id),
     };
 }
 
-/** After a split at `at` metres along a Wall, Openings beyond that point move to the tail piece. */
-function moveOpeningsPast(openings: Opening[], wallId: Id, at: number, tailId: Id): Opening[] {
-    return openings.map((opening) =>
-        opening.host === 'wall' && opening.wallId === wallId && opening.offset > at
-            ? { ...opening, wallId: tailId, offset: opening.offset - at }
-            : opening,
-    );
+/**
+ * After a split at `at` metres along a Wall `length` metres long, Openings beyond that point move
+ * to the tail piece. One the cut runs through stays on the piece holding its centre and slides
+ * along it just enough to fit, so it never hangs off its Wall; one wider than its piece stays as
+ * it is, and Diagnostics show it.
+ */
+function moveOpeningsPast(
+    openings: Opening[],
+    wallId: Id,
+    at: number,
+    length: number,
+    tailId: Id,
+): Opening[] {
+    return openings.map((opening) => {
+        if (opening.host !== 'wall' || opening.wallId !== wallId) return opening;
+        const onTail = opening.offset > at;
+        const piece = onTail ? length - at : at;
+        let offset = onTail ? opening.offset - at : opening.offset;
+        const half = opening.width / 2;
+        const cut = opening.offset - half < at && opening.offset + half > at;
+        if (cut && opening.width <= piece) offset = Math.min(Math.max(offset, half), piece - half);
+        return onTail || offset !== opening.offset
+            ? { ...opening, wallId: onTail ? tailId : wallId, offset }
+            : opening;
+    });
 }
 
 /** Removes the Wall, its hosted Openings, and any Wall Node it leaves unused. */

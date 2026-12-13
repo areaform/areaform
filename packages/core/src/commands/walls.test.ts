@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEditor, createSpace } from '../index.ts';
+import { createEditor, createSpace, diagnose } from '../index.ts';
 
 function officeEditor() {
     const doc = createSpace({ name: 'Office', kind: 'office', size: [20, 10] });
@@ -161,6 +161,55 @@ describe('automatic wall splitting', () => {
 
         expect(segments(level())).toEqual(['0,0 → 10,0']);
         expect(level().wallNodes).toHaveLength(2);
+    });
+
+    it('keeps an Opening on its Wall when a new Wall ends inside its width', () => {
+        const { editor, levelId, level } = officeEditor();
+        editor.exec({ type: 'wall.add', levelId, id: 'W1', a: [0, 0], b: [10, 0], thickness: 0.2 });
+        const door = (id: string, offset: number, width: number) =>
+            editor.exec({
+                type: 'opening.add',
+                levelId,
+                opening: { id, kind: 'door', host: 'wall', wallId: 'W1', offset, width },
+            });
+        door('D1', 4.4, 1.2); // 3.8–5.0: the cut at 4 runs through it, its centre on the tail
+        door('D2', 7.5, 1); // beyond the cut: moves to the tail as before
+
+        editor.exec({ type: 'wall.add', levelId, a: [4, 6], b: [4, 0], thickness: 0.1 });
+
+        const doc = editor.getDocument();
+        expect(diagnose(doc).filter((d) => d.code === 'opening-off-wall')).toEqual([]);
+        const tail = level().walls.find((w) => w.id !== 'W1' && w.thickness === 0.2)!;
+        const d1 = level().openings.find((o) => o.id === 'D1')!;
+        const d2 = level().openings.find((o) => o.id === 'D2')!;
+        // Slid along the piece holding its centre just enough to fit: 4.0–5.2 on the old Wall.
+        expect(d1).toMatchObject({ wallId: tail.id, offset: 0.6, width: 1.2 });
+        expect(d2).toMatchObject({ wallId: tail.id, offset: 3.5 });
+    });
+
+    it('keeps an Opening on its Wall when wall.split cuts inside its width', () => {
+        const { editor, levelId, level } = officeEditor();
+        editor.exec({ type: 'wall.add', levelId, id: 'W1', a: [0, 0], b: [10, 0], thickness: 0.2 });
+        editor.exec({
+            type: 'opening.add',
+            levelId,
+            opening: {
+                id: 'D1',
+                kind: 'door',
+                host: 'wall',
+                wallId: 'W1',
+                offset: 3.8,
+                width: 1.2,
+            },
+        });
+
+        editor.exec({ type: 'wall.split', levelId, wallId: 'W1', offset: 4 });
+
+        expect(diagnose(editor.getDocument()).filter((d) => d.code === 'opening-off-wall')).toEqual(
+            [],
+        );
+        // Its centre (3.8) is on the head piece: slid back to end at the cut, 2.8–4.0.
+        expect(level().openings[0]).toMatchObject({ wallId: 'W1', offset: 3.4 });
     });
 
     it('does not split Walls that only touch at an existing Wall Node', () => {
