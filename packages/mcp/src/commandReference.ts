@@ -128,6 +128,14 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
+        note: "A Level's fields: name, elevation (metres of its floor above the ground) and height (floor to ceiling in metres; create_space takes the Space Kind's usual one, so set it when the Source gives one: its Walls are drawn that tall in 3D).",
+        command: { type: 'level.update', levelId: LEVEL, changes: { height: 3.05 } },
+    },
+    {
+        note: 'The Space Kind: exhibition | office | store | warehouse | cafe | mall | storage | flat. It picks the Zone Categories offered and the Furnish rules; change it when the Space turns out to be another kind than first read. Zones keep their categories.',
+        command: { type: 'space.update', changes: { kind: 'office' } },
+    },
+    {
         note: "The Content Languages the plan's text is in: label and name fields are in the default; others are offered as translations. BCP 47 tags. Set it when the source shows which language its names are in.",
         command: {
             type: 'space.update',

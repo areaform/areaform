@@ -878,6 +878,11 @@
     border-radius: 999px;
 }
 
+/* To check is a list to work through, not something wrong: its count in the text colour. */
+.af-count.af-count-plain {
+    background: var(--af-text);
+}
+
 .af-problems {
     display: flex;
     flex-direction: column;
@@ -911,6 +916,28 @@
 
 .af-problems .af-muted {
     font-size: 11px;
+}
+
+/* To check: each flag beside its Done button; the reason wraps under the name */
+.af-to-check li {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.af-to-check li > button:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.af-to-check li > .af-button {
+    flex: none;
+    flex-direction: row;
+    width: auto;
+    height: 24px;
+    padding: 0 8px;
+    background: var(--af-bg);
+    border: 1px solid var(--af-border);
 }
 
 /* Here for visitors: a value to copy, in a read-only field beside its Copy button. */

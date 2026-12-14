@@ -60,6 +60,7 @@ export {
     type GeoPosition,
 } from './io/geojson.ts';
 export { georeferenceAt, lngLatProjection, type LngLat } from './geometry/georeference.ts';
+export { refExists } from './elements.ts';
 export type { ElementRef, LevelElementKind } from './elements.ts';
 export {
     fromJSON,

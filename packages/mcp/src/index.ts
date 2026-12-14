@@ -45,6 +45,7 @@ export {
     type DraftOptions,
     type DraftSession,
     type DraftSessionOptions,
+    type FlagDone,
     type SourceImage,
 } from './session.ts';
 export {

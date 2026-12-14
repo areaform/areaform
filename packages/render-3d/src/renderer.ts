@@ -26,6 +26,11 @@ export interface Renderer3DOptions {
     doorHeight?: number;
     /** Zone names painted on the floor, laid out as in 2D (default `true`). Stop icons show either way. */
     labels?: boolean;
+    /**
+     * A name (and its icon) that a Wall or an Obstacle stands in front of shows through it, paler
+     * (default `true`); `false` leaves it hidden there.
+     */
+    namesThrough?: boolean;
     /** A host's runtime names and logos for Zones, as in 2D. */
     labelResolver?: LabelResolver;
     /** A host's runtime look for Zones (Style Overrides), as in 2D. */

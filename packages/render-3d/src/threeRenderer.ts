@@ -25,7 +25,6 @@ import {
     Mesh,
     MeshBasicMaterial,
     MeshLambertMaterial,
-    NotEqualStencilFunc,
     PerspectiveCamera,
     Quaternion,
     Raycaster,
@@ -41,11 +40,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { CUT_SOFTNESS, cutawayOf, KERB_HEIGHT, readability, wallCut } from './cutaway.ts';
+import {
+    CUT_BEYOND,
+    CUT_SOFTNESS,
+    cutawayOf,
+    KERB_HEIGHT,
+    readability,
+    wallCut,
+} from './cutaway.ts';
 import { createObjectModels } from './objectModels.ts';
 import { objectInstances } from './objects.ts';
 import { buildLevelLabels, buildStopIcons } from './floorLabels.ts';
-import { createLabelLayer, LABEL_STENCIL } from './labelLayer.ts';
+import { createLabelLayer } from './labelLayer.ts';
 import { buildLevelMeshes, type LevelMeshes, type MeshData, type Rgb } from './meshes.ts';
 import type { FloorLine, Renderer3D, Renderer3DEvents, Renderer3DOptions } from './renderer.ts';
 import { createPicker, type WallCut } from './picking.ts';
@@ -107,7 +113,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     let gestures: Gestures = options.gestures ?? 'greedy';
     let inset = options.inset ?? 0;
 
-    // A stencil, so furniture keeps off the names drawn before it (ADR-0010 update).
+    // A stencil, so names are drawn again over the furniture standing on them (ADR-0010 update).
     const renderer = new WebGLRenderer({ antialias: true, stencil: true });
     const pixelRatio = Math.min(
         globalThis.devicePixelRatio ?? 1,
@@ -122,7 +128,9 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     // Lit so that floors and Zones show about their own colour from above, and Walls read as
     // solid by the difference between their faces. Three.js divides diffuse light by π, so the
     // intensities are multiples of it: 1·π shows a colour as it is.
-    scene.add(new HemisphereLight('#ffffff', '#8a8a84', 0.7 * Math.PI));
+    // The ground colour lights the sides only: light, so white Walls stay white in the shade
+    // and still differ from the sunlit side.
+    scene.add(new HemisphereLight('#ffffff', '#cfcfc9', 0.7 * Math.PI));
     const sun = new DirectionalLight('#ffffff', 0.35 * Math.PI);
     sun.position.set(0.5, 1, 0.35);
     scene.add(sun);
@@ -204,6 +212,13 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
 
     const opaqueMaterial = new MeshLambertMaterial({ vertexColors: true });
+    // Obstacles let a little of what is behind them show; they still hide it by depth, so a name
+    // behind one shows through paler, as behind a Wall.
+    const obstacleMaterial = new MeshLambertMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: OBSTACLE_OPACITY,
+    });
     // What lies a hair above the floor is drawn in front of it by a depth bias as well as by its
     // lift, so far from the camera, where depth is coarse, the floor never shows through it.
     const zoneMaterial = new MeshLambertMaterial({
@@ -260,16 +275,12 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     // its accent parts in each instance's colour; all grow up from the floor as names become
     // readable, by the same rule that takes Walls down (cutaway.ts).
     const objectGrow = { value: 0 };
-    // Drawn after the names (with the see-through pass, though solid) and kept off them by the
-    // stencil, so furniture never hides a name (ADR-0010 update).
+    // Drawn after the names (with the see-through pass, though solid); the names are drawn over
+    // it again where it stands on them (labelLayer.ts), so furniture never hides a name.
     const objectMaterial = new MeshLambertMaterial({
         vertexColors: true,
         transparent: true,
         depthWrite: true,
-        stencilWrite: true,
-        stencilRef: LABEL_STENCIL,
-        stencilFunc: NotEqualStencilFunc,
-        stencilWriteMask: 0,
     });
     objectMaterial.onBeforeCompile = (shader) => {
         shader.uniforms['objectGrow'] = objectGrow;
@@ -337,6 +348,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         minLabelPx: theme.minLabelPx,
         color: parse,
         haloPx: theme3d.labelHalo?.width ?? theme.labelHalo.width,
+        ...(options.namesThrough === false && { behind: 0 }),
     });
     /** The names shown now, for `restyle` to colour their halos. */
     let shownLabels: Group | null = null;
@@ -352,6 +364,11 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             });
             const group = new Group();
             group.add(new Mesh(geometryOf(meshes.opaque), opaqueMaterial));
+            if (meshes.obstacles.positions.length > 0) {
+                const obstacles = new Mesh(geometryOf(meshes.obstacles), obstacleMaterial);
+                obstacles.renderOrder = OBSTACLE_ORDER;
+                group.add(obstacles);
+            }
             group.add(new Mesh(geometryOf(meshes.marks), markMaterial));
             const walls = geometryOf(meshes.walls);
             walls.setAttribute('anchor', new BufferAttribute(meshes.walls.anchors, 2));
@@ -981,6 +998,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             lines = [];
             drawLines();
             opaqueMaterial.dispose();
+            obstacleMaterial.dispose();
             zoneMaterial.dispose();
             markMaterial.dispose();
             wallMaterial.dispose();
@@ -1027,9 +1045,9 @@ const CUT_DECLARATIONS = /* glsl */ `
 const HIDDEN_SLACK = 0.3;
 
 // As wallCut in cutaway.ts: how far down a whole Wall goes, 0–1, by how much nearer its middle is
-// than the target. Declares `cut` for what follows it.
+// than CUT_BEYOND past the target. Declares `cut` for what follows it.
 const CUT_AMOUNT = /* glsl */ `
-    float depth = dot(anchor - cutTarget, cutDirection);
+    float depth = dot(anchor - cutTarget, cutDirection) - ${CUT_BEYOND.toFixed(1)};
     float cut = cutAmount * (1.0 - smoothstep(-${CUT_SOFTNESS.toFixed(1)}, ${CUT_SOFTNESS.toFixed(1)}, depth));
 `;
 
@@ -1068,9 +1086,13 @@ function multiplyBlending() {
     };
 }
 const SHADOW_ORDER = 1.2;
+/** Obstacles, after the floor, its shadows and outlines they show a little of, before the names. */
+const OBSTACLE_ORDER = 1.6;
+/** How solid Obstacles are: a shaft or a column still reads as one, with a hint of what is behind. */
+const OBSTACLE_OPACITY = 0.95;
 /** Window glass, after the shadows and the furniture seen through it. */
 const PANE_ORDER = 3.5;
-/** Furniture after the names (renderOrder 2), kept off them by the stencil. */
+/** Furniture after the names (renderOrder 2); they are drawn over it again after (labelLayer.ts). */
 const OBJECT_ORDER = 3;
 
 function geometryOf(data: MeshData): BufferGeometry {

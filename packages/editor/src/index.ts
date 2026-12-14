@@ -23,6 +23,7 @@ export {
     withOwnCategories,
 } from './document/categories.ts';
 export { hereValue } from './document/here.ts';
+export { clearFlag, toCheck, type ToCheck } from './document/toCheck.ts';
 export {
     describeLoadError,
     describeLoadErrors,

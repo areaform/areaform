@@ -34,6 +34,7 @@ export type FurnishRule =
     | 'open-space'
     | 'private-office'
     | 'meeting-room'
+    | 'kitchen'
     | 'reception'
     | 'shop'
     | 'checkout'
@@ -49,6 +50,13 @@ export interface FurnishOptions {
     direction?: number;
     /** Which mix of each rule's variants (Shuffle): any whole number; 0 when absent. */
     variant?: number;
+    /**
+     * How an open space seats people: `groups` (the default) in groups 2.4 m apart along the rows
+     * and 1.6 m across, with pairs and single desks where they leave room; `pairs` in pairs and
+     * single desks only, from one side, which seats more in a small room. The person chooses:
+     * an assistant asks when the groups seat few (decided 2026-12-14).
+     */
+    desks?: 'groups' | 'pairs';
 }
 
 export interface FurnishProposal {
@@ -63,6 +71,10 @@ export interface FurnishProposal {
 export const AISLE = 1.2;
 /** Between groups of desks in an open space, along the rows and across them, metres. */
 const OPEN_SPACE_GAPS = [2.4, 1.6] as const;
+/** A kitchen this big, square metres, gets a table with chairs besides its counters. */
+const KITCHEN_TABLE_AREA = 10;
+/** The step the open space's fill sweeps the Zone in, metres. */
+const FILL_STEP = 0.2;
 /** From one bar stool to the next along a counter, metres. */
 const STOOL_PITCH = 0.8;
 /**
@@ -101,6 +113,8 @@ export function furnishRule(kind: string, category: string | undefined): Furnish
             return 'private-office';
         case 'meeting-room':
             return 'meeting-room';
+        case 'kitchen':
+            return 'kitchen';
         case 'reception':
             return 'reception';
         case 'checkout':
@@ -195,7 +209,7 @@ export function furnishZone(
     const rule = furnishRule(doc.kind, zone.category);
     if (!rule) return undefined;
     const layout = new Layout(doc, level, zone, options);
-    RULES[rule](layout, zone);
+    RULES[rule](layout, zone, options);
     return { rule, objects: layout.placed, replaces: zoneObjects(level, zoneId) };
 }
 
@@ -260,6 +274,17 @@ type Side = {
 
 /** An Object Furnish means to place: its Type, centre and the way its front faces. */
 type Placing = { type: string; at: Vec2; front: Vec2; exempt?: boolean };
+type Box = { x0: number; x1: number; y0: number; y1: number };
+
+/** Each ring's bounding box, worked out once: `fits` checks a ring against hundreds. */
+const boxes = new WeakMap<Ring, ReturnType<typeof boundingBox>>();
+function boxOf(ring: Ring) {
+    let box = boxes.get(ring);
+    if (!box) boxes.set(ring, (box = boundingBox(ring)));
+    return box;
+}
+const boxesMeet = (a: ReturnType<typeof boundingBox>, b: ReturnType<typeof boundingBox>) =>
+    a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
 
 const add = (p: Vec2, q: Vec2): Vec2 => [p[0] + q[0], p[1] + q[1]];
 const scale = (p: Vec2, k: number): Vec2 => [p[0] * k, p[1] * k];
@@ -469,21 +494,21 @@ class Layout {
         const ring = objectRing(object, size, 0.01);
         if (!ringWithinShape(ring, this.zone.shape)) return undefined;
         if (!ringWithinShape(ring, this.level.outline)) return undefined;
-        if (this.blocked.some((r) => ringsOverlap(ring, r))) return undefined;
+        const box = boxOf(ring);
+        const hits = (other: Ring) => boxesMeet(box, boxOf(other)) && ringsOverlap(ring, other);
+        if (this.blocked.some(hits)) return undefined;
         if (
             this.restricted.some(
-                (z) =>
-                    ringsOverlap(ring, z.shape.outer) ||
-                    locateInShape(item.at, z.shape) !== 'outside',
+                (z) => hits(z.shape.outer) || locateInShape(item.at, z.shape) !== 'outside',
             )
         )
             return undefined;
-        if (!item.exempt && this.openStrips.some((r) => ringsOverlap(ring, r))) return undefined;
+        if (!item.exempt && this.openStrips.some(hits)) return undefined;
         // A walkway kept clear in front of shelves and counters is kept clear of chairs too.
-        if (this.keepOut.some((r) => ringsOverlap(ring, r))) return undefined;
+        if (this.keepOut.some(hits)) return undefined;
         const tucks = objectType(item.type)?.tucks === true;
         for (const other of [...this.rings, ...others])
-            if (!tucks && !other.tucks && ringsOverlap(ring, other.ring)) return undefined;
+            if (!tucks && !other.tucks && hits(other.ring)) return undefined;
         return object;
     }
 
@@ -512,6 +537,98 @@ class Layout {
     private keep(object: PlacedObject, ring: { ring: Ring; tucks: boolean }) {
         this.placed.push({ ...object, id: newId() });
         this.rings.push(ring);
+    }
+
+    /** Keeps `margin` metres clear round every Object placed from `from` on, for what comes next. */
+    spaceOut(margin: number, from = 0) {
+        for (const object of this.placed.slice(from))
+            this.keepOut.push(objectRing(object, footprint(object.type), -margin));
+    }
+
+    /** A ring's box along the rows and across them, from the Zone's centre. */
+    private localBox(ring: Ring): Box {
+        const local = ring.map((p): Vec2 => {
+            const rel: Vec2 = [p[0] - this.centre[0], p[1] - this.centre[1]];
+            return [dot(rel, this.u), dot(rel, this.v)];
+        });
+        return {
+            x0: Math.min(...local.map((p) => p[0])),
+            x1: Math.max(...local.map((p) => p[0])),
+            y0: Math.min(...local.map((p) => p[1])),
+            y1: Math.max(...local.map((p) => p[1])),
+        };
+    }
+
+    /** The box round a group's footprints, in the Zone's own directions. */
+    private groupBox(items: Placing[]): Box {
+        const boxes = items.map((item) =>
+            this.localBox(
+                objectRing(
+                    {
+                        id: '',
+                        type: item.type,
+                        position: item.at,
+                        rotation: rotationFacing(item.front),
+                    },
+                    footprint(item.type),
+                ),
+            ),
+        );
+        return {
+            x0: Math.min(...boxes.map((b) => b.x0)),
+            x1: Math.max(...boxes.map((b) => b.x1)),
+            y0: Math.min(...boxes.map((b) => b.y0)),
+            y1: Math.max(...boxes.map((b) => b.y1)),
+        };
+    }
+
+    /**
+     * Fills what an earlier layout left room for: the Zone swept in `FILL_STEP` rows, at each point
+     * the first of `builds` that fits, every group kept `margin` metres from all placed before it.
+     * A point a placed group's box already covers is skipped over without checking it.
+     */
+    fill(builds: ((x: number, y: number) => Placing[])[], margin: number): number {
+        this.spaceOut(margin);
+        const taken: Box[] = this.placed.map((o) =>
+            this.localBox(objectRing(o, footprint(o.type), -margin)),
+        );
+        // Each build's box at the point (0, 0): it moves with the point.
+        const shapes = builds.map((build) => this.groupBox(build(0, 0)));
+        const { x0, x1, y0, y1 } = this.extent();
+        let made = 0;
+        for (let y = y0; y <= y1 + 1e-9; y += FILL_STEP) {
+            let x = x0;
+            while (x <= x1 + 1e-9) {
+                let next = Infinity;
+                let placed = false;
+                for (let i = 0; i < builds.length && !placed; i++) {
+                    const box = shapes[i]!;
+                    const blocker = taken.find(
+                        (t) =>
+                            x + box.x0 < t.x1 &&
+                            x + box.x1 > t.x0 &&
+                            y + box.y0 < t.y1 &&
+                            y + box.y1 > t.y0,
+                    );
+                    // Clear of that box from here on: try there next.
+                    if (blocker) {
+                        next = Math.min(next, Math.max(x + FILL_STEP, blocker.x1 - box.x0));
+                        continue;
+                    }
+                    next = Math.min(next, x + FILL_STEP);
+                    const before = this.placed.length;
+                    if (this.group(builds[i]!(x, y))) {
+                        this.spaceOut(margin, before);
+                        for (const o of this.placed.slice(before))
+                            taken.push(this.localBox(objectRing(o, footprint(o.type), -margin)));
+                        made++;
+                        placed = true;
+                    }
+                }
+                x = placed ? x + FILL_STEP : next;
+            }
+        }
+        return made;
     }
 
     /** Keeps `depth` metres clear in front of a placed Object: the walkway it is used from. */
@@ -686,8 +803,28 @@ function deskWithChair(at: Vec2, front: Vec2): Placing[] {
     ];
 }
 
-const RULES: Record<FurnishRule, (layout: Layout, zone: Zone) => void> = {
-    'open-space'(layout) {
+/**
+ * Pairs of desks, then single ones, wherever they fit, a walkway clear round every group: what an
+ * open space's groups leave room for (decided 2026-12-14).
+ */
+function fillDesks(layout: Layout) {
+    const { v } = layout;
+    const pair = (front: Vec2) => (x: number, y: number) => [
+        ...deskWithChair(layout.at(x - 0.8, y), front),
+        ...deskWithChair(layout.at(x + 0.8, y), front),
+    ];
+    const single = (front: Vec2) => (x: number, y: number) => deskWithChair(layout.at(x, y), front);
+    layout.fill([pair(neg(v)), pair(v)], AISLE);
+    layout.fill([single(neg(v)), single(v)], AISLE);
+}
+
+const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOptions) => void> = {
+    'open-space'(layout, _zone, { desks }) {
+        if (desks === 'pairs') {
+            fillDesks(layout);
+            layout.cornerPlants({ chance: 0.5 });
+            return;
+        }
         const pairs = layout.pick() < 0.6;
         const { v } = layout;
         // Two desks side by side; in pairs, two more facing them back to back. Groups stand
@@ -706,6 +843,8 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone) => void> = {
                 ...deskWithChair(layout.at(x - 0.8, y + 0.27), neg(v)),
                 ...deskWithChair(layout.at(x + 0.8, y + 0.27), neg(v)),
             ]);
+        // What the groups leave room for, a room too small for another group included.
+        fillDesks(layout);
         layout.cornerPlants({ chance: 0.5 });
     },
 
@@ -754,6 +893,51 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone) => void> = {
         ];
         tries.some((placing) => layout.group(placing));
         layout.cornerPlants({ chance: 0.5 });
+    },
+
+    kitchen(layout) {
+        // Counters along the longest Wall with no door in it, else along a neighbour.
+        const backs = (kind: Side['kind']) =>
+            layout.sides
+                .filter((s) => s.kind === kind && !s.door)
+                .sort((a, b) => b.length - a.length);
+        const wall = backs('wall')[0] ?? backs('neighbour')[0];
+        if (wall) layout.run(wall, ['counter-1.6m']);
+        if (layout.area < KITCHEN_TABLE_AREA) return;
+        // A table with four chairs, or two where four don't fit, in the middle of what is left.
+        const { u, v } = layout;
+        const reach = 0.35 + 0.17;
+        const { x0, x1, y0, y1 } = layout.extent();
+        const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+        const set = (x: number, y: number, outs: Vec2[]): Placing[] => {
+            const centre = layout.at(x, y);
+            return [
+                { type: 'table-cafe-0.7m', at: centre, front: neg(v) },
+                ...outs.map((out) => ({
+                    type: 'chair-cafe',
+                    at: add(centre, scale(out, reach)),
+                    front: neg(out),
+                })),
+            ];
+        };
+        // Nearest the middle first, a tenth of a metre at a time: in a small kitchen the strip
+        // between the door's clear space and the counters' walkway is narrow.
+        const reachX = Math.min(cx - x0, x1 - cx);
+        const reachY = Math.min(cy - y0, y1 - cy);
+        const steps = (reach: number) =>
+            Array.from(
+                { length: 2 * Math.floor(reach / 0.1) + 1 },
+                (_, i) => (i - Math.floor(reach / 0.1)) * 0.1,
+            );
+        const spots = steps(reachY)
+            .flatMap((dy) => steps(reachX).map((dx): Vec2 => [cx + dx, cy + dy]))
+            .sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+        for (const outs of [
+            [u, neg(u), v, neg(v)],
+            [u, neg(u)],
+            [v, neg(v)],
+        ])
+            if (spots.some(([x, y]) => layout.group(set(x, y, outs)))) break;
     },
 
     reception(layout) {

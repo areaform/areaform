@@ -198,7 +198,7 @@ A Document produced by an import and not yet reviewed by a person. It is an ordi
 _Avoid_: Proposal, Generated plan, Sketch
 
 **Import Flag**:
-A note left by the import on one Element, or on a Level's Outline, that a person should check (a guessed category, an unclear door), kept in the Document's `meta` until the reviewer marks it done.
+A note left by the import on one Element, or on a Level's Outline, that a person should check (a guessed category, an unclear door), kept in the Document's `meta` until the reviewer marks it done. The Editor lists them under **To check**; **Done** clears one, and so can the assistant that made it.
 _Avoid_: Warning, Diagnostic (a Diagnostic is computed, an Import Flag is recorded), Todo
 
 ### Embedding

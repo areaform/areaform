@@ -50,6 +50,7 @@ const options: MeshOptions = {
         ...defaultTheme3D,
         slab: 'slab',
         wall: 'wall',
+        obstacle: 'obstacle',
         connections: {
             ...defaultTheme3D.connections,
             stairs: { color: 'stairs', height: 0.4 },
@@ -156,7 +157,7 @@ describe('buildLevelMeshes', () => {
     });
 
     it('turns every face outward', () => {
-        const { opaque, walls } = meshes(
+        const { opaque, obstacles, walls } = meshes(
             office(
                 (G) => ({ type: 'wall.add', levelId: G, a: [2, 2], b: [8, 2], thickness: 0.2 }),
                 (G) => ({
@@ -167,7 +168,17 @@ describe('buildLevelMeshes', () => {
             ),
         );
 
-        expectFrontFacing([...triangles(opaque), ...triangles(walls)]);
+        expectFrontFacing([...triangles(opaque), ...triangles(obstacles), ...triangles(walls)]);
+    });
+
+    it('bounds the scene by its Obstacles too, though they are drawn apart', () => {
+        const doc = office((G) => ({
+            type: 'obstacle.add',
+            levelId: G,
+            obstacle: { id: 'C', kind: 'column', shape: { outer: rect(4, 4, 1, 1) } },
+        }));
+
+        expect(meshes(doc).bounds.max[1]).toBeCloseTo(doc.levels[0]!.height);
     });
 
     it('leaves the Outline holes and voids open in the floor', () => {
@@ -178,7 +189,7 @@ describe('buildLevelMeshes', () => {
         }));
 
         expect(upArea(of(meshes(doc).opaque, 'floor'))).toBeCloseTo(200 - 8);
-        expect(of(meshes(doc).opaque, 'obstacle')).toEqual([]);
+        expect(of(meshes(doc).obstacles, 'obstacle')).toEqual([]);
     });
 
     it('leaves Zones to the Zone layer, but frames them', () => {
@@ -366,10 +377,10 @@ describe('buildLevelMeshes', () => {
                 },
             }),
         );
-        const { opaque } = meshes(doc);
+        const { opaque, obstacles } = meshes(doc);
         const height = Math.fround(doc.levels[0]!.height);
 
-        expect(heights(of(opaque, 'obstacle'))).toEqual([0, height]);
+        expect(heights(of(obstacles, 'obstacle'))).toEqual([0, height]);
         expect(heights(of(opaque, 'stairs'))).toEqual([0, Math.fround(0.4)]);
         expect(heights(of(opaque, 'elevator'))).toEqual([0, height]);
     });

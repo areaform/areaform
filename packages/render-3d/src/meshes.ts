@@ -53,6 +53,8 @@ export interface LevelMeshes {
      * rebuilds only them.
      */
     opaque: MeshData;
+    /** Obstacles (shafts, columns), drawn apart: a little see-through. */
+    obstacles: MeshData;
     /**
      * Strips that lie on the floor, a hair above it: each Opening's threshold. Drawn apart, with a
      * depth bias, so the floor never shows through them however far the camera is.
@@ -102,6 +104,7 @@ export function buildLevelMeshes(
 ): LevelMeshes {
     const { theme, theme3d, color } = options;
     const opaque = new MeshBuilder();
+    const obstacles = new MeshBuilder();
     const marks = new MeshBuilder();
     const walls = new MeshBuilder();
     const rgba = (css: string | undefined, fallback: string, alpha = 1): Rgba => [
@@ -131,7 +134,7 @@ export function buildLevelMeshes(
     for (const obstacle of level.obstacles) {
         if (obstacle.kind === 'void') continue;
         const fill = rgba(theme.obstacle.fill, '#8f8f8a');
-        opaque.prism(obstacle.shape, 0, level.height, fill, fill);
+        obstacles.prism(obstacle.shape, 0, level.height, rgba(theme3d.obstacle, '#d2d1cb'), fill);
         solids.push(obstacle.shape);
     }
 
@@ -205,15 +208,27 @@ export function buildLevelMeshes(
     const bounds = opaque.bounds();
     const wallBounds = walls.bounds();
     const markBounds = marks.bounds();
+    const obstacleBounds = obstacles.bounds();
     for (let i = 0; i < 3; i++) {
-        bounds.min[i] = Math.min(bounds.min[i]!, wallBounds.min[i]!, markBounds.min[i]!);
-        bounds.max[i] = Math.max(bounds.max[i]!, wallBounds.max[i]!, markBounds.max[i]!);
+        bounds.min[i] = Math.min(
+            bounds.min[i]!,
+            wallBounds.min[i]!,
+            markBounds.min[i]!,
+            obstacleBounds.min[i]!,
+        );
+        bounds.max[i] = Math.max(
+            bounds.max[i]!,
+            wallBounds.max[i]!,
+            markBounds.max[i]!,
+            obstacleBounds.max[i]!,
+        );
     }
     const built = walls.build();
     const panes = glass.build();
     const bands = wallBands.build();
     return {
         opaque: opaque.build(),
+        obstacles: obstacles.build(),
         marks: marks.build(),
         walls: { ...built, anchors: built.anchors ?? new Float32Array() },
         wallPieces: pieces,

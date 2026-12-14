@@ -58,6 +58,11 @@ export interface ViewOptions {
     doorHeight?: number;
     /** Zone names on the 3D floor (default on). Read at creation. */
     labels3d?: boolean;
+    /**
+     * A 3D name a Wall or an Obstacle stands in front of shows through it, paler (default on).
+     * Read at creation.
+     */
+    namesThrough?: boolean;
     /** Walls near the 3D camera go down to a kerb (default on). Read at creation. */
     cutaway?: boolean;
     /** A soft shadow on the 3D floor at the foot of Walls, Obstacles and Stops (default on). Read at creation. */
@@ -521,6 +526,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             },
             ...(options.doorHeight !== undefined && { doorHeight: options.doorHeight }),
             ...(options.labels3d !== undefined && { labels: options.labels3d }),
+            ...(options.namesThrough !== undefined && { namesThrough: options.namesThrough }),
             ...(options.cutaway !== undefined && { cutaway: options.cutaway }),
             ...(options.shadows !== undefined && { shadows: options.shadows }),
             ...(options.plinths !== undefined && { plinths: options.plinths }),

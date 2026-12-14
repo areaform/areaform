@@ -16,7 +16,12 @@ export interface FurnishZoneInput {
     variant?: number;
     /** Replace the Objects the Zone already holds; refused without it when it holds some. */
     replace?: boolean;
+    /** An open space's desks: in groups (the default) or in pairs and single desks. */
+    desks?: 'groups' | 'pairs';
 }
+
+/** An open space whose groups seat this many or fewer: the person is asked about pairs. */
+export const FEW_DESKS = 4;
 
 export interface FurnishZonePlan {
     rule: FurnishRule;
@@ -25,6 +30,8 @@ export interface FurnishZonePlan {
     /** The ids of the Zone's own Objects it replaces. */
     replaces: Id[];
     commands: Command[];
+    /** A question for the person, when the layout is theirs to choose. */
+    ask?: string;
 }
 
 /**
@@ -48,9 +55,13 @@ export function furnishZonePlan(doc: AreaformDocument, input: FurnishZoneInput):
         throw new DraftError(
             `Zone "${zone.id}" has ${ring.length} sides, numbered 0 to ${ring.length - 1}`,
         );
-    const proposal = propose(doc, level.id, zone.id, {
+    const options = {
         variant: input.variant ?? 0,
         ...(input.side !== undefined && { direction: sideDirection(zone, input.side) }),
+    };
+    const proposal = propose(doc, level.id, zone.id, {
+        ...options,
+        ...(input.desks && { desks: input.desks }),
     })!;
     if (proposal.replaces.length > 0 && !input.replace)
         throw new DraftError(
@@ -59,11 +70,24 @@ export function furnishZonePlan(doc: AreaformDocument, input: FurnishZoneInput):
         );
     const adds: Record<string, number> = {};
     for (const object of proposal.objects) adds[object.type] = (adds[object.type] ?? 0) + 1;
+    // A small open space: groups or pairs is the person's choice (decided 2026-12-14).
+    const desks = adds['desk-1.6m'] ?? 0;
+    let ask: string | undefined;
+    if (proposal.rule === 'open-space' && !input.desks && desks <= FEW_DESKS) {
+        const pairs = propose(doc, level.id, zone.id, { ...options, desks: 'pairs' })!.objects;
+        const more = pairs.filter((o) => o.type === 'desk-1.6m').length;
+        if (more > desks)
+            ask =
+                `Zone "${zone.id}" seats ${desks} in groups of desks. Ask the person whether they ` +
+                `would rather have pairs and single desks, which seat ${more}; if so, furnish it ` +
+                "again with desks: 'pairs' and replace: true.";
+    }
     return {
         rule: proposal.rule,
         adds,
         replaces: proposal.replaces.map((o) => o.id),
         commands: furnishCommands(level.id, proposal),
+        ...(ask && { ask }),
     };
 }
 
@@ -71,7 +95,13 @@ export function furnishZonePlan(doc: AreaformDocument, input: FurnishZoneInput):
 export const MAX_ZONES_AT_ONCE = 300;
 
 export interface FurnishZonesPlan {
-    furnished: { zoneId: Id; rule: FurnishRule; adds: Record<string, number>; replaces: number }[];
+    furnished: {
+        zoneId: Id;
+        rule: FurnishRule;
+        adds: Record<string, number>;
+        replaces: number;
+        ask?: string;
+    }[];
     /** Zones left as they were, each with why: no rule, Restricted, unknown, or holding Objects. */
     skipped: { zoneId: Id; reason: string }[];
     commands: Command[];
@@ -99,6 +129,7 @@ export function furnishZonesPlan(
                 rule: one.rule,
                 adds: one.adds,
                 replaces: one.replaces.length,
+                ...(one.ask && { ask: one.ask }),
             });
             plan.commands.push(...one.commands);
         } catch (error) {

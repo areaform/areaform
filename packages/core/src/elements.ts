@@ -28,6 +28,19 @@ const LISTS = [
     ['object', 'objects'],
 ] as const;
 
+/** Whether the Level, Connection, Stop or Element a ref points at is in the Document. */
+export function refExists(doc: AreaformDocument, ref: ElementRef): boolean {
+    if (ref.kind === 'level') return doc.levels.some((level) => level.id === ref.id);
+    if (ref.kind === 'connection') return doc.connections.some((c) => c.id === ref.id);
+    if (ref.kind === 'stop')
+        return doc.connections.some(
+            (c) => c.id === ref.id && c.stops.some((stop) => stop.levelId === ref.levelId),
+        );
+    const level = doc.levels.find((l) => l.id === ref.levelId);
+    const list = LISTS.find(([kind]) => kind === ref.kind)?.[1];
+    return !!level && !!list && (level[list] ?? []).some((element) => element.id === ref.id);
+}
+
 /**
  * Refs present in `before` but not in `after`, including the contents of a removed Level.
  * Stops of a removed Connection are left out: they are part of it, not separate losses.

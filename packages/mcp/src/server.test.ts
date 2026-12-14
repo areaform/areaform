@@ -269,6 +269,45 @@ describe('createServer', () => {
         ).toHaveLength(3);
     });
 
+    it('clears flags the person has answered', async () => {
+        const { call } = await connect();
+        await call('create_draft', { name: 'Hall A', kind: 'exhibition' });
+        const doc = (await call('get_document')).body as { levels: { id: string }[] };
+        const levelId = doc.levels[0]!.id;
+        await call('flag', {
+            flags: [
+                { elementId: levelId, reason: 'Outline guessed' },
+                { elementId: levelId, reason: 'Scale read from a ruler' },
+            ],
+        });
+        const one = await call('flag', {
+            done: [{ elementId: levelId, reason: 'Outline guessed' }],
+        });
+        expect(one).toEqual({
+            isError: false,
+            body: {
+                added: [],
+                cleared: [{ ref: { kind: 'level', id: levelId }, reason: 'Outline guessed' }],
+                total: 1,
+            },
+        });
+        // One with no flag refuses the whole call.
+        const unknown = await call('flag', {
+            done: [{ elementId: levelId }, { elementId: 'nothing' }],
+        });
+        expect(unknown).toMatchObject({ isError: true, body: { error: 'nothing has no flag' } });
+        const both = await call('flag', {
+            elementId: levelId,
+            reason: 'New',
+            done: [{ elementId: levelId }],
+        });
+        expect(both.isError).toBe(true);
+        expect((await call('flag', { done: [{ elementId: levelId }] })).body).toMatchObject({
+            cleared: [{ reason: 'Scale read from a ruler' }],
+            total: 0,
+        });
+    });
+
     it('returns a part of the Document on request: a Level, some parts, or a summary', async () => {
         const { call } = await connect();
         const created = await call('create_draft', { name: 'HQ', kind: 'office' });
@@ -656,6 +695,41 @@ describe('createServer', () => {
             expect(JSON.parse(info?.type === 'text' ? info.text : '{}')).toMatchObject({
                 objectsDrawn: 7,
             });
+        });
+
+        it('asks the person how to seat a small open space, and seats it as they chose', async () => {
+            const { call } = await connect();
+            const { body } = await call('create_draft', { name: 'SIR', kind: 'office' });
+            const levelId = (body.document as { levels: { id: string }[] }).levels[0]!.id;
+            const ring = [
+                [0, 0],
+                [6.5, 0],
+                [6.5, 4],
+                [0, 4],
+            ];
+            await call('apply_commands', {
+                commands: [
+                    { type: 'level.setOutline', levelId, outline: { outer: ring } },
+                    { type: 'walls.fromOutline', levelId, thickness: 0.1 },
+                    {
+                        type: 'zone.add',
+                        levelId,
+                        zone: { id: 'open', category: 'open-space', shape: { outer: ring } },
+                    },
+                ],
+            });
+            const groups = await call('furnish_zone', { levelId, zoneId: 'open', dryRun: true });
+            expect(groups.body.adds).toMatchObject({ 'desk-1.6m': 2 });
+            expect(groups.body.ask).toContain('which seat 6');
+            expect(groups.body.ask).toContain("desks: 'pairs'");
+            const pairs = await call('furnish_zone', {
+                levelId,
+                zoneId: 'open',
+                desks: 'pairs',
+                dryRun: true,
+            });
+            expect(pairs.body.adds).toMatchObject({ 'desk-1.6m': 6 });
+            expect(pairs.body).not.toHaveProperty('ask');
         });
 
         it('furnishes several Zones in one call, skipping those it cannot, as one step', async () => {

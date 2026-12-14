@@ -41,6 +41,11 @@ export interface FloorLabel {
     position: Vec3;
     /** Font height, or the icon's width, metres. */
     size: number;
+    /**
+     * The font height it fades by close up, metres: its Zone's name's, for the icon above a name,
+     * so the two fade together; `size` when absent.
+     */
+    fadeSize?: number;
     /** Width of the longest line and height of the text, in font heights; 1 for an icon. */
     width: number;
     height: number;
@@ -85,6 +90,7 @@ export function buildLevelLabels(level: Level, options: LabelOptions): FloorLabe
                 ...(layout.icon.logo && { logo: true as const }),
                 position: [x, lift, -y],
                 size: layout.icon.size,
+                ...(layout.name && { fadeSize: layout.name.size }),
                 width: layout.icon.width / layout.icon.size,
                 height: 1,
                 color,
@@ -190,6 +196,8 @@ export interface LabelQuads {
     haloIds: (Id | undefined)[];
     /** The label's font height, metres, per corner, for hiding labels too small on screen. */
     sizes: Float32Array;
+    /** The font height it fades by close up, metres, per corner (`FloorLabel.fadeSize`). */
+    fadeSizes: Float32Array;
     indices: Uint32Array;
 }
 
@@ -212,6 +220,7 @@ export function labelQuads(
         halos: new Float32Array(n * 16),
         haloIds: new Array<Id | undefined>(n),
         sizes: new Float32Array(n * 4),
+        fadeSizes: new Float32Array(n * 4),
         indices: new Uint32Array(n * 6),
     }));
     const filled = new Array<number>(pages).fill(0);
@@ -243,6 +252,7 @@ export function labelQuads(
             q.uvs.set([u, v], k * 2);
             q.colors.set([...rgb, label.opacity ?? 1], k * 4);
             q.sizes[k] = label.size;
+            q.fadeSizes[k] = label.fadeSize ?? label.size;
         });
         // Counter-clockwise seen from above.
         const base = n * 4;

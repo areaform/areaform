@@ -434,7 +434,7 @@ export function createServer(
     register(
         'flag',
         {
-            title: 'Flag an Element to check',
+            title: 'Flag an Element to check, or clear a flag',
             annotations: {
                 readOnlyHint: false,
                 destructiveHint: false,
@@ -447,8 +447,11 @@ export function createServer(
                 'an Element (Wall, Wall Node, Opening, Zone, Obstacle) or of the Level, for its ' +
                 'Outline. Flag whatever you are not sure of; the reviewer works through the list. ' +
                 'Flags on Elements later deleted are dropped. Pass one flag, or several in flags ' +
-                '(all are added or, if one is wrong, none). Answers with the flags added and how ' +
-                'many there are; get_document shows them all.',
+                '(all are added or, if one is wrong, none). The person sees them under To check ' +
+                'in the Editor and clears each when done. Once the person has answered one, or ' +
+                'you have fixed it, clear it with done, in a call of its own (all are cleared ' +
+                'or, if one has no flag, none). Answers with the flags added, those cleared and how many there are; ' +
+                'get_document shows them all.',
             inputSchema: {
                 elementId: z
                     .string()
@@ -474,17 +477,44 @@ export function createServer(
                     .min(1)
                     .optional()
                     .describe('Several flags at once, instead of elementId and reason'),
+                done: z
+                    .array(
+                        z.object({
+                            elementId: z.string(),
+                            reason: z
+                                .string()
+                                .optional()
+                                .describe(
+                                    'Only the flag with this reason; all its flags if absent',
+                                ),
+                        }),
+                    )
+                    .min(1)
+                    .optional()
+                    .describe('Flags to clear: checked by the person, or fixed'),
             },
         },
-        guarded(({ elementId, reason, sourceRef, flags }) => {
+        guarded(({ elementId, reason, sourceRef, flags, done }) => {
             const items = [
                 ...(elementId !== undefined || reason !== undefined
                     ? [{ elementId, reason, sourceRef }]
                     : []),
                 ...(flags ?? []),
             ];
-            if (items.length === 0)
-                throw new DraftError('Pass elementId and reason, or several in flags');
+            if (items.length === 0 && !done)
+                throw new DraftError('Pass elementId and reason, several in flags, or done');
+            if (items.length > 0 && done)
+                throw new DraftError(
+                    'Add flags or clear them with done, one or the other per call',
+                );
+            const cleared = done
+                ? session.clearFlags(
+                      done.map(({ elementId: id, reason: why }) => ({
+                          id,
+                          ...(why !== undefined && { reason: why }),
+                      })),
+                  )
+                : [];
             const added = session.flagMany(
                 items.map((item) => {
                     if (item.elementId === undefined || item.reason === undefined)
@@ -496,7 +526,11 @@ export function createServer(
                     };
                 }),
             );
-            return json({ added, total: session.flags().length });
+            return json({
+                added,
+                ...(done && { cleared }),
+                total: session.flags().length,
+            });
         }),
     );
 
@@ -695,7 +729,8 @@ export function createServer(
                 'Restricted Zone or a Category without a rule. Check the result with render_preview. ' +
                 'To furnish many Zones, such as every stand of a hall, pass them all in zoneIds: ' +
                 'one call and one undo step; a Zone it cannot furnish is skipped with the reason, ' +
-                'and each runs along its longest side.',
+                'and each runs along its longest side. When the answer has ask, put that question ' +
+                'to the person before going on.',
             inputSchema: {
                 levelId: z.string(),
                 zoneId: z.string().optional().describe('The Zone to furnish'),
@@ -726,10 +761,18 @@ export function createServer(
                     .boolean()
                     .default(false)
                     .describe('Replace the Objects the Zone holds; only once the person agreed'),
+                desks: z
+                    .enum(['groups', 'pairs'])
+                    .optional()
+                    .describe(
+                        'An open space: desks in groups of four (the default) or in pairs and ' +
+                            'single desks, which seat more in a small room. Set it only when the ' +
+                            'person chose; an answer with ask says when to ask them',
+                    ),
                 dryRun: z.boolean().default(false).describe('Only say what it would add'),
             },
         },
-        guarded(({ levelId, zoneId, zoneIds, side, variant, replace, dryRun }) => {
+        guarded(({ levelId, zoneId, zoneIds, side, variant, replace, desks, dryRun }) => {
             if (zoneId !== undefined && zoneIds !== undefined)
                 throw new DraftError('Pass either zoneId or zoneIds, not both');
             if (zoneIds !== undefined) {
@@ -742,6 +785,7 @@ export function createServer(
                     zoneIds,
                     variant,
                     replace,
+                    ...(desks && { desks }),
                 });
                 const summary = { furnished: plan.furnished, skipped: plan.skipped };
                 if (plan.furnished.length === 0)
@@ -761,8 +805,14 @@ export function createServer(
                 variant,
                 replace,
                 ...(side !== undefined && { side }),
+                ...(desks && { desks }),
             });
-            const summary = { rule: plan.rule, adds: plan.adds, replaces: plan.replaces };
+            const summary = {
+                rule: plan.rule,
+                adds: plan.adds,
+                replaces: plan.replaces,
+                ...(plan.ask && { ask: plan.ask }),
+            };
             if (dryRun) return json(summary);
             const result = session.apply(plan.commands);
             return result.ok
