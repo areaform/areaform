@@ -367,26 +367,6 @@ button.bar-button.icon-only {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
 }
 
-.review {
-    width: 300px;
-    border-right: none;
-    border-left: 1px solid var(--border);
-}
-
-.review-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 12px;
-}
-
-.review-list li {
-    display: grid;
-    gap: 4px;
-    justify-items: start;
-}
-
 .layout {
     display: grid;
     grid-template-columns: 320px 1fr;

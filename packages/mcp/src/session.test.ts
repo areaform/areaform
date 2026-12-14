@@ -280,6 +280,23 @@ describe('Import Flags', () => {
         expect(session.flags()).toEqual([]);
     });
 
+    it('clears one flag by its reason, or all of an Element, all or none', () => {
+        const { session } = drawn();
+        session.flag('B1', 'Label unreadable');
+        session.flag('B1', 'Category guessed');
+        session.flag('B2', 'Category guessed');
+        expect(() => session.clearFlags([{ id: 'B2' }, { id: 'W' }])).toThrow('W has no flag');
+        expect(() => session.clearFlags([{ id: 'B1', reason: 'Other' }])).toThrow(DraftError);
+        expect(session.flags()).toHaveLength(3);
+        expect(session.clearFlags([{ id: 'B1', reason: 'Category guessed' }])).toHaveLength(1);
+        expect(session.clearFlags([{ id: 'B2' }, { id: 'B1' }]).map((f) => f.ref.id)).toEqual([
+            'B1',
+            'B2',
+        ]);
+        expect(session.flags()).toEqual([]);
+        expect(session.document().meta?.['import']).toMatchObject({ flags: [] });
+    });
+
     it('drops the flags of deleted Elements and reports them', () => {
         const { session, levelId } = drawn();
         session.flag('B1', 'Label unreadable');

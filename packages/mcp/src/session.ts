@@ -96,6 +96,12 @@ const SOURCE_OPACITY = 0.5;
  * One Draft being built by an agent. Every batch of Commands goes through the core Editor, so it
  * meets the same Invariants as an edit by hand, and becomes one undo step.
  */
+/** A flag to clear: all of an Element's flags, or only the one with `reason`. */
+export interface FlagDone {
+    id: Id;
+    reason?: string;
+}
+
 export interface DraftSession {
     /** Starts a new Draft, dropping the current one. */
     create(options: DraftOptions): AreaformDocument;
@@ -132,6 +138,11 @@ export interface DraftSession {
      */
     flagMany(items: readonly { id: Id; reason: string; sourceRef?: string }[]): ImportFlag[];
     flags(): ImportFlag[];
+    /**
+     * Clears the flags on each id (all of an Element's flags, or only the one with `reason`), all
+     * or none: throws, clearing nothing, when an id has no such flag. Returns the flags cleared.
+     */
+    clearFlags(items: readonly FlagDone[]): ImportFlag[];
     /**
      * Where Elements about to be added came from (Element id → Figma node id). Each is recorded
      * in `meta.import.sourceRefs` once a batch adds that Element.
@@ -284,6 +295,26 @@ export function createDraftSession({
         return added;
     };
 
+    const clearFlags: DraftSession['clearFlags'] = (items) => {
+        const all = flags();
+        const matches = (flag: ImportFlag, item: FlagDone) =>
+            flag.ref.id === item.id && (item.reason === undefined || flag.reason === item.reason);
+        for (const item of items) {
+            if (!all.some((flag) => matches(flag, item)))
+                throw new DraftError(
+                    item.reason === undefined
+                        ? `${item.id} has no flag`
+                        : `${item.id} has no flag with the reason "${item.reason}"`,
+                );
+        }
+        const cleared = all.filter((flag) => items.some((item) => matches(flag, item)));
+        if (cleared.length > 0) {
+            const doc = current().getDocument();
+            applyOwn([updateImportMeta(doc, { flags: all.filter((f) => !cleared.includes(f)) })]);
+        }
+        return cleared;
+    };
+
     return {
         create({ name, kind, size = PLACEHOLDER_SIZE }) {
             const doc = createSpace({ name, kind, size });
@@ -386,6 +417,8 @@ export function createDraftSession({
         flagMany,
 
         flags,
+
+        clearFlags,
 
         expectSourceRefs(refs) {
             expectedRefs = { ...expectedRefs, ...refs };

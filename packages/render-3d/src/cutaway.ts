@@ -6,6 +6,12 @@ import type { Vec3 } from './view.ts';
 export const KERB_HEIGHT = 0.3;
 /** Over how far around the orbit target a Wall goes down, metres, so orbiting never pops. */
 export const CUT_SOFTNESS = 1;
+/**
+ * How far beyond the orbit target a Wall still goes down, metres: a Wall running through the
+ * middle of the view goes down seen from either side, rather than by which side of the target
+ * its middle happens to be (2026-12-14).
+ */
+export const CUT_BEYOND = 2;
 /** From straight down to this tilt, radians, Walls hide nothing and stand; past `CUT_FULL` they are cut. */
 export const CUT_START = (8 * Math.PI) / 180;
 export const CUT_FULL = (20 * Math.PI) / 180;
@@ -45,13 +51,14 @@ export function cutawayOf(position: Vec3, target: Vec3, textScale?: number): Cut
 
 /**
  * How far a Wall anchored at `anchor` (world x, z) goes down, 0 to 1: fully when its middle is
- * nearer the camera than the target by `CUT_SOFTNESS`, not at all when it is as far beyond. The
- * shader computes the same.
+ * nearer the camera than `CUT_BEYOND` past the target by `CUT_SOFTNESS`, not at all when it is as
+ * far beyond that. The shader computes the same.
  */
 export function wallCut(anchor: [number, number], target: Vec3, cutaway: Cutaway): number {
     const depth =
         (anchor[0] - target[0]) * cutaway.direction[0] +
-        (anchor[1] - target[2]) * cutaway.direction[1];
+        (anchor[1] - target[2]) * cutaway.direction[1] -
+        CUT_BEYOND;
     return cutaway.amount * (1 - smoothstep(-CUT_SOFTNESS, CUT_SOFTNESS, depth));
 }
 

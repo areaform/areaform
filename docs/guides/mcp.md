@@ -54,7 +54,7 @@ Give **the absolute path to Node** (`which node`). Claude Desktop does not read 
 2. `claude mcp list` shows `areaform: … ✔ Connected` (and Figma's server, if you use it).
 3. Start a new Claude Code session.
 4. Ask: _"Make an Areaform Draft from this Figma frame: <frame link with node-id>. Save it to ~/drafts/hall-a."_
-5. Open `~/drafts/hall-a` in the Playground with **Import folder**, and work through **Review import** (see [Reviewing a Draft](#reviewing-a-draft)).
+5. Open `~/drafts/hall-a` in the Playground with **Import folder**, and work through **To check** in the sidebar (see [Reviewing a Draft](#reviewing-a-draft)).
 
 ## A session
 
@@ -66,7 +66,7 @@ When the agent connects, the server tells it the order of work and its rules (th
 4. For a Figma frame, **`figma_extract(url)`** first. It reads the layers named by [the convention](#the-figma-convention) and returns ready Commands in metres. If the Draft isn't calibrated yet, it calibrates from a `Dimension` layer. A calibration made on a screenshot of the frame (in pixels, often @2x) is restated in the frame's points. Nothing is applied until the agent sends the Commands with `apply_commands`, and it draws the layers listed as `skipped` itself.
 5. **`source_to_plan(points)`** for every other coordinate read from the Source, and **`apply_commands(commands)`** in batches: `level.setOutline`, `wall.add`, `opening.add`, `zone.add`, `obstacle.add`, `object.add` (furniture and pot plants from the built-in catalogue, for looks only), and updates and deletes. Each batch is one undo step. If any Command is rejected, nothing in the batch is applied, and the result names the Command the batch fails from (a Command whose broken Invariant a later one mends is not blamed) and the Invariants it broke. On success it returns the Diagnostics, such as overlapping booths or Zones outside the Outline.
 6. **`render_preview(levelId?)`** to compare the Draft with the Source underneath it, then fix and repeat. It draws the first Level, where the Source is, unless given another Level's id; the Stops of stairs, lifts and ramps show with their names, the Level's Viewpoints as numbered camera marks, and its Objects as their footprints with a tick on the front, red when a Problem names them.
-7. **`flag(elementId, reason)`** on whatever is uncertain: a guessed category, an exit read from a coloured mark, an Outline traced from a shadow. Several at once go in `flags: [{ elementId, reason }]`; the answer names only the flags added, and how many there are.
+7. **`flag(elementId, reason)`** on whatever is uncertain: a guessed category, an exit read from a coloured mark, an Outline traced from a shadow. Several at once go in `flags: [{ elementId, reason }]`; the answer names only the flags added, and how many there are. Once the person has answered one, or the agent has fixed it, **`flag(done: [{ elementId, reason? }])`**, in a call of its own, clears it (only the flag with that reason, or all the Element's flags without one); the answer lists them as `cleared`.
 8. **`save_document(dir)`.** This writes the Draft folder, and the agent reports the folder, the scale used and the flags.
 
 **Where it reads and writes.** The server runs on your machine with your user's rights, as any MCP server you add does. `save_document` writes to the folder the agent names, creating it if needed; it never replaces a `plan.json` already there unless the agent passes `overwrite`, which it is told to do only when updating a plan it opened. `attach_source` reads the file the agent names. A download from a link is https only, never to this machine or a private network (such as `localhost`, `192.168.…` or a cloud's metadata address), follows at most three redirects, each checked the same way, and stops at 25 MB. To let it download from a host inside your network, such as a company intranet or a NAS, name the host or its address in `AREAFORM_MCP_ALLOW_HOSTS` (comma-separated) in the server's `env` in your MCP client's configuration: `"AREAFORM_MCP_ALLOW_HOSTS": "intranet.example.com,192.168.1.10"`.
@@ -140,9 +140,9 @@ Shapes may be rotated or nested in groups: the transforms are applied. Rectangle
 
 ## Reviewing a Draft
 
-In the Playground (`pnpm dev`), switch to **Edit**, press **Import folder** and pick the Draft folder (or pick `plan.json` and `source.png` together with **Import**). The Source appears under the plan, and **Review import** lists the Import Flags. Clicking one selects the Element; **Done** removes the flag from the list and can be undone. Fix the plan as usual. Then **Export** downloads the reviewed plan as JSON, or with autosave on it stays in this browser, Source image included.
+In the Playground (`pnpm dev`), switch to **Edit**, press **Import folder** and pick the Draft folder (or pick `plan.json` and `source.png` together with **Import**). The Source appears under the plan, and **To check**, under Problems in the Editor's sidebar, lists the Import Flags with their reasons. Clicking one selects the Element; **Done** removes the flag from the list and can be undone. Fix the plan as usual. Then **Export** downloads the reviewed plan as JSON, or with autosave on it stays in this browser, Source image included.
 
-A host can do the same in its own app. Pass `resolveAsset` to `<AreaformEditor>` to find `source.png` among the files it holds, read the flags from `document.meta.import.flags`, and select a flagged Element with the `selection` prop. See [embedding](embedding.md).
+A host gets the same in its own app: `<AreaformEditor>` shows **To check** for any Document with flags. Pass `resolveAsset` to find `source.png` among the files it holds. To read or clear the flags itself, `@areaform/editor` exports `toCheck(document)` and `clearFlag(document, flag)`, a Command. See [embedding](embedding.md).
 
 ## What `meta.import` holds
 

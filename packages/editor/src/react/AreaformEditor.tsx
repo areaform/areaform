@@ -76,6 +76,8 @@ import { PropertiesPanel } from './PropertiesPanel.tsx';
 import { LanguagesPanel } from './LanguagesPanel.tsx';
 import { LocationPanel } from './LocationPanel.tsx';
 import { ProblemsPanel, useProblems } from './ProblemsPanel.tsx';
+import { ToCheckPanel } from './ToCheckPanel.tsx';
+import { toCheck } from '../document/toCheck.ts';
 import { ViewpointsPanel } from './ViewpointsPanel.tsx';
 import { viewpointMarks } from '../document/viewpoints.ts';
 import { HerePrompt, type HereLink } from './HereValue.tsx';
@@ -408,6 +410,8 @@ export function AreaformEditor({
     /** The host's Inner Spaces, each plan loaded once for a while for Inside and the Problems. */
     const innerPlans = useMemo(() => innerSpaces && cachedInnerSpaces(innerSpaces), [innerSpaces]);
     const problems = useProblems(doc, presets, showProblems, innerPlans);
+    /** What an assistant flagged for the person to check (Import Flag, CONTEXT.md). */
+    const flagged = useMemo(() => toCheck(doc), [doc]);
     // Follows the tools listed, not the identity of the array.
     const toolList = tools?.join();
     useEffect(() => controller?.setTools(tools), [controller, toolList]);
@@ -672,7 +676,7 @@ export function AreaformEditor({
                             )}
                             <aside className="af-sidebar">
                                 <PlacePickContext.Provider value={pickPlace}>
-                                    {/* What is being worked on first: Problems, then the selection (or the
+                                    {/* What is being worked on first: Problems and To check, then the selection (or the
                                 Level), then the Levels; the plan-wide settings below. All but Problems fold. */}
                                     {showProblems && problems.length > 0 && (
                                         <Section
@@ -691,6 +695,23 @@ export function AreaformEditor({
                                                             : [problem.ref],
                                                     )
                                                 }
+                                            />
+                                        </Section>
+                                    )}
+                                    {flagged.length > 0 && (
+                                        <Section
+                                            title={i18n.t('sidebar.toCheck')}
+                                            after={
+                                                <span className="af-count af-count-plain">
+                                                    {flagged.length}
+                                                </span>
+                                            }
+                                        >
+                                            <ToCheckPanel
+                                                doc={doc}
+                                                editor={editor}
+                                                items={flagged}
+                                                onShow={(item) => setWanted([item.ref])}
                                             />
                                         </Section>
                                     )}

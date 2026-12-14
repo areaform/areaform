@@ -62,6 +62,11 @@ export interface Areaform3DViewProps extends LocaleProps {
      */
     shadows?: boolean;
     /**
+     * A name a Wall or an Obstacle stands in front of shows through it, paler (default on). Read
+     * when the view mounts.
+     */
+    namesThrough?: boolean;
+    /**
      * Walk-around Zones (booths, shops, stalls) on low plinths (default on). Read when the view
      * mounts.
      */
@@ -153,6 +158,7 @@ export function Areaform3DView(props: Areaform3DViewProps) {
             ...(props.labels !== undefined && { labels3d: props.labels }),
             ...(props.cutaway !== undefined && { cutaway: props.cutaway }),
             ...(props.shadows !== undefined && { shadows: props.shadows }),
+            ...(props.namesThrough !== undefined && { namesThrough: props.namesThrough }),
             ...(props.plinths !== undefined && { plinths: props.plinths }),
             ...(props.objects !== undefined && { objects: props.objects }),
             ...(props.objectModels !== undefined && { objectModels: props.objectModels }),

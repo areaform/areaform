@@ -23,6 +23,23 @@ Furniture ([ADR-0040](0040-objects-from-a-built-in-catalogue.md)) puts lines and
 
 Considered and rejected: a background box behind each name (readable, but thirty boxes look like an app's interface laid over the plan and cover more furniture than a halo); a dark outline round the letters (heavy and cartoonish); a halo that turns dark or light by contrast (it would override colours a customer chose on purpose); furniture going see-through under a name (costly, and it looks like a fault).
 
+## Update 2026-12-14: names show through Walls, lighter Walls
+
+In a small room seen at a tilt, its own Walls hide its name, and a full-height Obstacle (a shaft, a column) hides the name behind it: the owner's first plan made by an assistant lost "1 Corridor" behind a vent shaft and "7 Accounting" behind its walls. The cutaway lowers only Walls nearer than the camera's target, so it cannot help there.
+
+- **A name a Wall or an Obstacle stands in front of shows through it at 45 %**, halo included; in open view it is as before. It is the same quads drawn a second time where something nearer is drawn (`depthFunc` Greater), leaving no stencil, so furniture in front of a Wall keeps its shape. Icons follow their names.
+- **On by default**, in the Editor always. A site turns it off with `data-names-through="off"` (`namesThrough: false` on the Renderer, the View and `<Areaform3DView>`), for a plain architectural look.
+- **Obstacles keep standing full height**: a shaft or a column is a landmark, and with names showing through, nothing needs it lowered.
+
+The same day, from the owner's renders of the same office, the 3D look gets lighter and the cutaway steadier:
+
+- **Walls' sides are white** (`#fbfaf7`, were `#e4e3dd`) and **shaded more softly** (the hemisphere light's ground colour `#cfcfc9`, was `#8a8a84`, which lights the sides only): a Wall's shaded side stays white and still differs from its sunlit one. **Tops stay dark**, the 2D Wall fill, so from above 3D still reads like the plan; mid-grey tops were tried and rejected.
+- **Obstacles' sides are light grey** (`theme3d.obstacle`, `#d2d1cb`, a step darker than the Walls), their tops the 2D Obstacle fill, and they are **5 % see-through**, drawn before the names: a shaft still reads as solid, and a name behind it shows through paler as behind a Wall. 30, 50 and 90 % were rendered: from 30 % a shaft reads as glass, at 90 % the landmark is gone.
+- **A Wall goes down up to 2 m past the orbit target** (`CUT_BEYOND`), not only nearer than it: a Wall through the middle of the view went down seen from one side and stood from the other, by which side of the target its middle lay. Lowering each part of a Wall by its own distance was rendered and rejected: long Walls came out sloped. Low Walls everywhere (1.2 m) were rendered and rejected: windows turned the Walls into battlements. See-through Walls were rejected without rendering: Walls behind Walls blur into a haze and flicker as the camera turns.
+- **Close up, names fade**: lying on the floor, a name grows as the camera nears it, until it is the biggest thing on screen and runs under the furniture. From letters 20 px tall on screen it fades, to 10 % by 60 px and closer (60 → 120 px at 25 %, then 40 → 80 px at 10 %, were rendered first; the owner wanted it earlier), never out, so it still says which room you are in. Each name by its own size; an icon by its name's, so the two fade together; an icon without a name (a Stop's, or a Zone's shown alone) by its own. With a Wall in front it is 45 % of that. Its halo fades with it, the cut it makes in furniture too: furniture no longer keeps off names by the stencil; a name is drawn again over the furniture standing on it, as strong as the name, so at full strength nothing changes and a faded name lets the desk under it show. Every pass of a name (open view, behind a Wall, over furniture) has the same depth bias, or a copy would find the Zone under its name "in front" at a distance. Everywhere, the Editor too, with no switch. Fading only where a name crosses furniture was rejected: the halo already clears what crosses it.
+
+Considered and rejected: names drawn fully on top (a name at full strength across a Wall reads as the Wall's); names lifted above the Walls' height (every plan's look changes, and the turning and fading built for floor names would be redone); cutting Obstacles down like Walls (a landmark lost, and Walls beyond the target would still hide names).
+
 ## Considered Options
 
 - **Information on click only.** No clutter, but a visitor cannot find a name they cannot see, and the 3D view stays coloured blocks.

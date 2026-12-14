@@ -15,6 +15,11 @@ export interface Theme3D {
     /** The tops of Walls; the 2D Theme's Wall fill when absent, so from above it reads like the plan. */
     wallTop?: string;
     /**
+     * The sides of Obstacles (a shaft, a column); a step darker than the Walls, so they stand out
+     * as landmarks. Their tops take the 2D Theme's Obstacle fill, as on the plan.
+     */
+    obstacle: string;
+    /**
      * Each Stop is a block in its Connection's colour, `height` metres tall (the Level's height when
      * absent), with the Connection's icon on top in `icon` (the 2D Theme's icon colour when absent).
      */
@@ -58,7 +63,8 @@ export const withTheme3D = (options: Theme3DOptions = {}): Theme3D => ({
 export const defaultTheme3D: Theme3D = {
     background: '#f1f1ed',
     slab: '#cfcfca',
-    wall: '#e4e3dd',
+    wall: '#fbfaf7',
+    obstacle: '#d2d1cb',
     glass: { color: '#bcd3e0', opacity: 0.4 },
     objects: {
         base: '#eceae4',
