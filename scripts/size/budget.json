@@ -7,7 +7,7 @@
     "editor": {
         "initial": 122880,
         "plan2d": 305152,
-        "with3d": 486400
+        "with3d": 496640
     },
     "core": {
         "initial": 7168,

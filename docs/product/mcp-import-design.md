@@ -10,7 +10,7 @@ Decisions from the design interview of 2026-10-22 for making a first plan from a
 4. It reads the source (through `figma_extract` when the file follows the convention, otherwise through the Figma MCP and a screenshot) and applies batches of Commands, fixing what Invariants reject and checking Diagnostics.
 5. It compares `render_preview` over the source with the original and repeats step 4 until they match.
 6. It flags whatever it is unsure of, attaches the source as an Underlay and saves the Draft folder.
-7. The admin opens the folder in the Playground, works through the **Review import** list over the source image, corrects the plan and saves it as usual.
+7. The admin opens the folder in the Playground, works through the **Review import** list over the source image, corrects the plan and saves it as usual. (Since 2026-12-14 the list is the Editor's own, **To check**, in the Playground, the web app and any host.)
 
 ## Decisions
 

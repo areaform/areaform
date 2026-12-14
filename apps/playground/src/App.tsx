@@ -34,7 +34,6 @@ import logo from '../../../brand/favicon.svg';
 import { browserAssetStore } from './assetStore.ts';
 import { compactJSON } from './compactJSON.ts';
 import { Menu, MenuSeparator } from './Menu.tsx';
-import { ReviewPanel } from './ReviewPanel.tsx';
 import { Toast } from './Toast.tsx';
 import { offersSignUp, SIGN_UP_URL, SignUpCard, signUpClosed } from './SignUpCard.tsx';
 import { sampleExpo } from './sampleExpo.ts';
@@ -267,13 +266,6 @@ export function App() {
         // `deviceRead` is not read, but a new function makes the plan resolve its images again.
         [assets, deviceRead],
     );
-    /** Elements to select in the editor, from the Review import list. */
-    const [reviewSelection, setReviewSelection] = useState<ElementRef[] | undefined>(undefined);
-    // Asked once: an editor shown again (after View or the create dialog) starts afresh.
-    const editorShown = prefs.mode === 'edit' && !creating;
-    useEffect(() => {
-        if (!editorShown) setReviewSelection(undefined);
-    }, [editorShown]);
 
     const unsaved = doc !== base;
     const autosaving = prefs.autosave && !paused;
@@ -367,7 +359,6 @@ export function App() {
             setBase(next);
             setAssets(new Map());
             readDeviceAssets(next);
-            setReviewSelection(undefined);
             then?.();
         };
         if (unsaved) setConfirmation({ message, action, run });
@@ -700,7 +691,6 @@ export function App() {
                         resolveAsset={resolveAsset}
                         keepAsset={deviceAssets.keep}
                         hereLink={hereLink}
-                        {...(reviewSelection && { selection: reviewSelection })}
                         units={prefs.units}
                         locale={prefs.locale}
                         dimensions={prefs.dimensions}
@@ -717,11 +707,6 @@ export function App() {
                         onSelectionChange={(refs) => logEvent(`selection:${refs.length}`)}
                         shortcutsOpen={shortcuts}
                         onShortcutsOpenChange={setShortcuts}
-                    />
-                    <ReviewPanel
-                        doc={doc}
-                        editor={editor}
-                        onShow={(ref) => setReviewSelection([ref])}
                     />
                 </div>
             ) : (

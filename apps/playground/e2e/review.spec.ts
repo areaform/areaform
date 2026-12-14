@@ -1,5 +1,5 @@
 import { createSpace, type AreaformDocument } from '@areaform/core';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { documentOf, loadDemo, open, openAsSaved, test } from './helpers.ts';
 
 /** A one-pixel red PNG, stretched over the Hall as its Source. */
@@ -61,13 +61,21 @@ function draft(): AreaformDocument {
     };
 }
 
+/** The sidebar's To check section. */
+const toCheck = (page: Page) =>
+    page.locator('section.af-section', {
+        has: page.getByRole('heading', { name: /^To check/ }),
+    });
+
 const planFile = (doc: AreaformDocument) => ({
     name: 'plan.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(doc)),
 });
 
-test('a Draft imported with its Source image is reviewed flag by flag', async ({ page }) => {
+test('a Draft imported with its Source image is checked flag by flag, under To check', async ({
+    page,
+}) => {
     await open(page, '&mode=edit');
     await page
         .locator('input[type=file][multiple]')
@@ -77,24 +85,31 @@ test('a Draft imported with its Source image is reviewed flag by flag', async ({
         ]);
     await expect(page.getByRole('status')).toHaveText('Imported.');
 
-    const review = page.getByRole('complementary', { name: 'Review import' });
-    await expect(review.getByRole('heading')).toHaveText('Review import (2)');
+    // The Editor's To check, under Problems: each flag with its Element's name and the reason.
+    const review = toCheck(page);
+    await expect(review.getByRole('heading')).toHaveText('To check2');
     await expect(review).toContainText("Unknown category 'lounge'");
 
-    // Show selects the flagged Zone in the editor.
-    await review.getByRole('button', { name: 'Zone Lounge' }).click();
+    // A click selects the flagged Zone in the editor.
+    await review.getByRole('button', { name: /^Lounge: / }).click();
     await expect
         .poll(() => page.evaluate(() => globalThis.__fp!.events()))
         .toContain('selection:1');
 
     // Done takes the flag off the list as an undoable edit; the Underlay keeps its relative src.
-    await review.getByRole('button', { name: 'Done' }).first().click();
-    await expect(review.getByRole('heading')).toHaveText('Review import (1)');
+    await review.getByRole('button', { name: 'Done: Lounge' }).click();
+    await expect(review.getByRole('heading')).toHaveText('To check1');
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(review.getByRole('heading')).toHaveText('Review import (2)');
+    await expect(review.getByRole('heading')).toHaveText('To check2');
 
-    await review.getByRole('button', { name: 'Done' }).first().click();
-    await review.getByRole('button', { name: 'Done' }).first().click();
+    await review
+        .getByRole('button', { name: /^Done: / })
+        .first()
+        .click();
+    await review
+        .getByRole('button', { name: /^Done: / })
+        .first()
+        .click();
     await expect(review).toHaveCount(0);
     const doc = await documentOf(page);
     expect(doc.levels[0]!.underlays[0]!.src).toBe('source.png');
@@ -109,10 +124,10 @@ test('a flag shown once is not shown again when the editor comes back', async ({
             planFile(draft()),
             { name: 'source.png', mimeType: 'image/png', buffer: SOURCE_PNG },
         ]);
-    const review = page.getByRole('complementary', { name: 'Review import' });
+    const review = toCheck(page);
     // The Level's properties show while nothing is selected.
     const nothingSelected = page.getByLabel('Level name');
-    await review.getByRole('button', { name: 'Zone Lounge' }).click();
+    await review.getByRole('button', { name: /^Lounge: / }).click();
     await expect(nothingSelected).toHaveCount(0);
 
     await page.getByRole('button', { name: 'View', exact: true }).click();

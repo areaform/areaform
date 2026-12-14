@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUT_SOFTNESS, cutawayOf, TEXT_FULL, TEXT_START, wallCut } from './cutaway.ts';
+import { CUT_BEYOND, CUT_SOFTNESS, cutawayOf, TEXT_FULL, TEXT_START, wallCut } from './cutaway.ts';
 import { frame, VIEWS, type Vec3 } from './view.ts';
 
 // A 20 × 10 m Level: x 0…20, z −10…0 (plan y is world −z).
@@ -66,15 +66,24 @@ describe('wallCut', () => {
         expect(wallCut([10, -10], target, cutaway)).toBe(0); // the north Wall
     });
 
+    it('lowers a Wall through the middle of the view from either side', () => {
+        // A Wall a little north of the target, seen from the south and from the north.
+        const fromNorth = cutawayOf([10, 10, -20], target);
+        expect(wallCut([10, -5.5], target, cutaway)).toBe(1);
+        expect(wallCut([10, -5.5], target, fromNorth)).toBe(1);
+    });
+
     it('goes by depth only, so a whole Wall across the near side goes down together', () => {
         expect(wallCut([0, -1], target, cutaway)).toBe(1);
         expect(wallCut([20, -1], target, cutaway)).toBe(1);
     });
 
     it('eases Walls near the target down, so orbiting past one never pops', () => {
-        expect(wallCut([10, -5], target, cutaway)).toBeCloseTo(0.5);
-        expect(wallCut([10, -5 + CUT_SOFTNESS / 2], target, cutaway)).toBeGreaterThan(0.5);
-        expect(wallCut([10, -5 - CUT_SOFTNESS / 2], target, cutaway)).toBeLessThan(0.5);
+        // Half way down at CUT_BEYOND past the target, which lies north here.
+        const edge = -5 - CUT_BEYOND;
+        expect(wallCut([10, edge], target, cutaway)).toBeCloseTo(0.5);
+        expect(wallCut([10, edge + CUT_SOFTNESS / 2], target, cutaway)).toBeGreaterThan(0.5);
+        expect(wallCut([10, edge - CUT_SOFTNESS / 2], target, cutaway)).toBeLessThan(0.5);
     });
 
     it('scales with the tilt', () => {

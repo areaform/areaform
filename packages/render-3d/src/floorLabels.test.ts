@@ -105,6 +105,8 @@ describe('buildLevelLabels', () => {
         // Above the name on the plan is further north: a smaller world z.
         expect(icon!.position[2]).toBeLessThan(name!.position[2]);
         expect(icon!.size).toBeCloseTo(Math.min(2 * name!.size, theme.zoneIconSize));
+        // Close up, the icon fades with its name, by the name's size.
+        expect(icon!.fadeSize).toBe(name!.size);
     });
 
     it("shows a host's name and logo, the logo in its own colours with its proportions", () => {
@@ -202,6 +204,7 @@ describe('labelQuads', () => {
         );
         expect([...q!.positions.slice(0, 3)]).toEqual([2, Math.fround(LABEL_LIFT), -3]);
         expect([...q!.sizes]).toEqual([0.5, 0.5, 0.5, 0.5]);
+        expect([...q!.fadeSizes]).toEqual([0.5, 0.5, 0.5, 0.5]);
         expect([...q!.colors.slice(0, 4)].map((v) => +v.toFixed(5))).toEqual([0.1, 0.2, 0.3, 1]);
         expect([...q!.indices]).toEqual([0, 3, 2, 0, 2, 1]);
     });

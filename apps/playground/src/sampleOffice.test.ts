@@ -1,7 +1,7 @@
 import { diagnose } from '@areaform/core';
 import { objectType } from '@areaform/objects';
 import { describe, expect, it } from 'vitest';
-import { importFlags } from './draftImport.ts';
+import { toCheck } from '@areaform/editor';
 import { sampleOffice } from './sampleOffice.ts';
 
 describe('the Office demo', () => {
@@ -25,7 +25,7 @@ describe('the Office demo', () => {
     });
 
     it('has no Import Flags left to review', () => {
-        expect(importFlags(sampleOffice())).toEqual([]);
+        expect(toCheck(sampleOffice())).toEqual([]);
     });
 
     it('shows its Figma frame under the ground floor', () => {

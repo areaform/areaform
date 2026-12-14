@@ -78,6 +78,8 @@ describe('furnishRule', () => {
         expect(furnishRule('exhibition', 'sponsor')).toBe('booth');
         expect(furnishRule('office', 'corridor')).toBe('plants');
         expect(furnishRule('office', 'wc')).toBeUndefined();
+        for (const kind of ['office', 'cafe', 'flat'])
+            expect(furnishRule(kind, 'kitchen')).toBe('kitchen');
         expect(furnishRule('office', undefined)).toBeUndefined();
     });
 });
@@ -208,6 +210,77 @@ describe('what a rule proposes (code review)', () => {
             );
             expect(plants).toBeLessThanOrEqual(1);
         }
+    });
+
+    it('seats a small open space in pairs and single desks when asked, groups otherwise', () => {
+        // The owner's office (2026-12-14): rooms of 26 and 36 m² got two desks each. The person
+        // chooses: the groups stay the default, and `pairs` seats more.
+        for (const [w, d] of [
+            [6.5, 4],
+            [6, 6],
+        ] as const)
+            for (let variant = 0; variant < 4; variant++) {
+                const { doc, level } = room('office', 'open-space', w, d);
+                const groups = furnishZone(doc, level.id, 'z', { variant })!.objects;
+                const proposal = furnishZone(doc, level.id, 'z', { variant, desks: 'pairs' })!;
+                level.objects = proposal.objects;
+                expect(count(proposal.objects, 'desk-1.6m'), `${w}×${d} v${variant}`).toBe(4);
+                expect(count(proposal.objects, 'chair-office')).toBe(4);
+                expect(count(groups, 'desk-1.6m')).toBeLessThanOrEqual(4);
+                expect(objectProblems(doc)).toEqual([]);
+            }
+    });
+
+    it('keeps the groups of four in a large open space, and fills round them', () => {
+        const { doc, level } = room('office', 'open-space', 30, 20);
+        // Variant 1 is the groups of four: 6 × 4 of them leave a strip for pairs.
+        const proposal = applied(doc, level, 'z', 1);
+        expect(count(proposal.objects, 'desk-1.6m')).toBeGreaterThan(4 * 20);
+        expect(objectProblems(doc)).toEqual([]);
+        // A walkway stays round every desk the fill added: no two desks of different groups
+        // closer than 1.2 m. Desks of one group touch, so only desks 1.6 m apart or more along
+        // their row, or facing the other way, are of another group; checked as: any desk's
+        // footprint grown by 0.6 m overlaps only desks of its own group, those it touches.
+        const desks = proposal.objects.filter((o) => o.type === 'desk-1.6m');
+        const size = objectType('desk-1.6m')!.footprint;
+        for (const desk of desks) {
+            const grown = objectRing(desk, size, -0.6);
+            const near = desks.filter(
+                (other) => other !== desk && ringsOverlap(grown, objectRing(other, size)),
+            );
+            for (const other of near) {
+                const touching = ringsOverlap(
+                    objectRing(desk, size, -0.01),
+                    objectRing(other, size),
+                );
+                expect(touching).toBe(true);
+            }
+        }
+    });
+
+    it('puts a kitchen’s counters along its longest Wall with no door, and a table from 10 m²', () => {
+        // 6 × 4 m, the door in the south Wall: the counters go along the north one.
+        const big = room('office', 'kitchen', 6, 4);
+        const proposal = applied(big.doc, big.level, 'z');
+        const counters = proposal.objects.filter((o) => o.type === 'counter-1.6m');
+        expect(counters).toHaveLength(3);
+        for (const counter of counters) {
+            expect(counter.position[1]).toBeGreaterThan(4);
+            expect(counter.rotation).toBe(0);
+        }
+        expect(count(proposal.objects, 'table-cafe-0.7m')).toBe(1);
+        expect(count(proposal.objects, 'chair-cafe')).toBe(4);
+        expect(objectProblems(big.doc)).toEqual([]);
+        // 4 × 3.5 m: a table for two still fits beside the door.
+        const small = room('flat', 'kitchen', 4, 3.5);
+        const two = applied(small.doc, small.level, 'z').objects;
+        expect(count(two, 'chair-cafe')).toBe(2);
+        expect(objectProblems(small.doc)).toEqual([]);
+        // Under 10 m²: counters only.
+        const tiny = room('cafe', 'kitchen', 3, 2.5);
+        expect(furnishZone(tiny.doc, tiny.level.id, 'z')!.objects.map((o) => o.type)).toEqual([
+            'counter-1.6m',
+        ]);
     });
 
     it('lines checkout counters up in one row', () => {

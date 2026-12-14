@@ -10,6 +10,8 @@ import {
     BufferGeometry,
     DataTexture,
     DoubleSide,
+    EqualStencilFunc,
+    GreaterDepth,
     Group,
     LinearFilter,
     LinearMipmapLinearFilter,
@@ -19,6 +21,7 @@ import {
     RGBAFormat,
     ShaderMaterial,
     UnsignedByteType,
+    type ShaderMaterialParameters,
 } from 'three';
 import { packAtlas, type AtlasPlace } from './atlas.ts';
 import {
@@ -37,6 +40,14 @@ const BAKE_BUDGET_MS = 6;
 /** Bitmaps kept between builds and views, so reopening 3D or undoing an edit bakes little. */
 const BAKED_LIMIT = 20_000;
 
+/**
+ * Close up, names fade by their letters' height on screen, CSS pixels: from `NEAR_START_PX`, down
+ * to `NEAR_FLOOR` of their strength by `NEAR_FULL_PX` and closer (2026-12-14).
+ */
+const NEAR_START_PX = 20;
+const NEAR_FULL_PX = 60;
+const NEAR_FLOOR = 0.1;
+
 const vertexShader = /* glsl */ `
     uniform float flip;
     uniform float halfHeight;
@@ -45,6 +56,7 @@ const vertexShader = /* glsl */ `
     attribute vec4 labelColor;
     attribute vec4 haloColor;
     attribute float labelSize;
+    attribute float fadeSize;
     varying vec2 vUv;
     varying vec4 vColor;
     varying vec4 vHalo;
@@ -55,6 +67,10 @@ const vertexShader = /* glsl */ `
         vec4 middle = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         float px = middle.w > 0.0 ? labelSize * projectionMatrix[1][1] * halfHeight / middle.w : 0.0;
         vShown = clamp((px - minPx) / (minPx * 0.25), 0.0, 1.0);
+        // Close up, a name bigger than anything else on screen fades, so the room shows; never
+        // out, so it still says where you are. By its name's size, so an icon fades with it.
+        float near = middle.w > 0.0 ? fadeSize * projectionMatrix[1][1] * halfHeight / middle.w : 0.0;
+        vShown *= 1.0 - ${(1 - NEAR_FLOOR).toFixed(2)} * smoothstep(${NEAR_START_PX.toFixed(1)}, ${NEAR_FULL_PX.toFixed(1)}, near);
         vUv = uv;
         vColor = labelColor;
         vHalo = haloColor;
@@ -73,6 +89,7 @@ const vertexShader = /* glsl */ `
 const fieldShader = /* glsl */ `
     uniform sampler2D atlas;
     uniform float haloPx;
+    uniform float dim;
     varying vec2 vUv;
     varying vec4 vColor;
     varying vec4 vHalo;
@@ -86,9 +103,9 @@ const fieldShader = /* glsl */ `
         float rim = ${SDF_EDGE} - haloPx * perPx;
         float halo = smoothstep(rim - edge, rim + edge, d) * vHalo.a;
         float alpha = text + halo * (1.0 - text);
-        if (alpha * vShown < 0.01) discard;
+        if (alpha * vShown * dim < 0.01) discard;
         vec3 colour = (vColor.rgb * text + vHalo.rgb * halo * (1.0 - text)) / alpha;
-        gl_FragColor = vec4(colour, alpha * vShown);
+        gl_FragColor = vec4(colour, alpha * vShown * dim);
         #include <colorspace_fragment>
     }
 `;
@@ -96,12 +113,13 @@ const fieldShader = /* glsl */ `
 /** Logos: their own colours, as drawn by the browser (already in the screen's colour space). */
 const colourShader = /* glsl */ `
     uniform sampler2D atlas;
+    uniform float dim;
     varying vec2 vUv;
     varying float vShown;
 
     void main() {
         vec4 colour = texture2D(atlas, vUv);
-        float alpha = colour.a * vShown;
+        float alpha = colour.a * vShown * dim;
         if (alpha < 0.01) discard;
         gl_FragColor = vec4(colour.rgb, alpha);
     }
@@ -133,10 +151,19 @@ export interface LabelLayer {
 }
 
 /**
- * The stencil value a name leaves where it is drawn, halo included: Objects drawn later keep off
- * it, so furniture never hides a name (ADR-0010 update).
+ * The stencil value a name leaves where it is drawn in open view, halo included: after the
+ * furniture, the name is drawn again there over it, as strong as the name itself, so a name at
+ * full strength is never hidden by furniture and a faded one lets it show (ADR-0010 update).
  */
 export const LABEL_STENCIL = 1;
+/** The names' pass over furniture: after the Objects (3), before window panes (3.5). */
+const OVER_ORDER = 3.2;
+
+/**
+ * How strong a name shows where a Wall or an Obstacle stands in front of it, by default: through
+ * it, paler than the names in open view, so it is read and still seen to be behind (2026-12-14).
+ */
+export const NAMES_BEHIND = 0.45;
 
 /** Baked bitmaps by kind, size and content, oldest first; shared by every 3D view on the page. */
 const baked = new Map<string, Uint8Array>();
@@ -152,7 +179,13 @@ export function createLabelLayer(options: {
     color: ColorParser;
     /** Halo width, screen pixels; 0 for none. */
     haloPx: number;
+    /**
+     * How strong names show where something stands in front of them, 0 to 1; 0 leaves them
+     * hidden there, as depth has it. Default `NAMES_BEHIND`.
+     */
+    behind?: number;
 }): LabelLayer {
+    const behind = options.behind ?? NAMES_BEHIND;
     const sizeOf = (kind: Kind) => Math.min(KINDS[kind].pageSize, options.maxTextureSize);
     // Shared by every page's material, so one write moves them all.
     const uniforms = {
@@ -213,28 +246,59 @@ export function createLabelLayer(options: {
             geometry.setAttribute('labelColor', new BufferAttribute(q.colors, 4));
             geometry.setAttribute('haloColor', new BufferAttribute(q.halos, 4));
             geometry.setAttribute('labelSize', new BufferAttribute(q.sizes, 1));
+            geometry.setAttribute('fadeSize', new BufferAttribute(q.fadeSizes, 1));
             geometry.setIndex(new BufferAttribute(q.indices, 1));
-            const material = new ShaderMaterial({
-                uniforms: { ...uniforms, atlas: { value: pages[kind][page]!.texture } },
-                vertexShader,
-                fragmentShader: KINDS[kind].fragmentShader,
-                transparent: true,
-                depthWrite: false,
-                side: DoubleSide,
-                polygonOffset: true,
-                polygonOffsetFactor: -1,
-                polygonOffsetUnits: -4,
+            const atlas = { value: pages[kind][page]!.texture };
+            /** A pass over these quads; every pass shares the geometry, atlas and depth bias. */
+            const pass = (dim: number, order: number, look: ShaderMaterialParameters) => {
+                const mesh = new Mesh(
+                    geometry,
+                    new ShaderMaterial({
+                        uniforms: { ...uniforms, atlas, dim: { value: dim } },
+                        vertexShader,
+                        fragmentShader: KINDS[kind].fragmentShader,
+                        transparent: true,
+                        depthWrite: false,
+                        side: DoubleSide,
+                        // Lifted towards the camera, so a name beats the Zone under it at any
+                        // distance; the copies too, or they would find the Zone "in front".
+                        polygonOffset: true,
+                        polygonOffsetFactor: -1,
+                        polygonOffsetUnits: -4,
+                        ...look,
+                    }),
+                );
+                // Positions are label middles; the quads reach past them, so bounds would cut.
+                mesh.frustumCulled = false;
+                mesh.renderOrder = order;
+                group.add(mesh);
+                return mesh;
+            };
+            // The names in open view, leaving the stencil where they are drawn.
+            const names = pass(1, 2, {
                 stencilWrite: true,
                 stencilRef: LABEL_STENCIL,
                 stencilFunc: AlwaysStencilFunc,
                 stencilZPass: ReplaceStencilOp,
             });
-            const mesh = new Mesh(geometry, material);
-            mesh.userData.haloIds = q.haloIds;
-            // Positions are label middles; the quads reach past them, so bounds would cut.
-            mesh.frustumCulled = false;
-            mesh.renderOrder = 2;
-            group.add(mesh);
+            names.userData.haloIds = q.haloIds;
+            if (behind > 0) {
+                // Again, only where something nearer is drawn: paler, and leaving no stencil, so
+                // furniture in front of a Wall keeps its whole shape.
+                const through = pass(behind, 2, { depthFunc: GreaterDepth });
+                through.userData.copy = true;
+            }
+            // Once more, after the furniture, where furniture now stands over a name drawn in
+            // open view: the name and its halo over it, as strong as the name, so a faded name
+            // close up lets the desk under it show as much as the floor.
+            const over = pass(1, OVER_ORDER, {
+                depthFunc: GreaterDepth,
+                stencilWrite: true,
+                stencilRef: LABEL_STENCIL,
+                stencilFunc: EqualStencilFunc,
+                stencilWriteMask: 0,
+            });
+            over.userData.copy = true;
         });
     };
 
@@ -283,9 +347,11 @@ export function createLabelLayer(options: {
             pages = { field: [], colour: [] };
             for (const child of group.children) {
                 const mesh = child as Mesh<BufferGeometry, ShaderMaterial>;
+                mesh.material.dispose();
+                // A copy (behind a Wall, over furniture) shares its name mesh's geometry and atlas.
+                if (mesh.userData.copy) continue;
                 mesh.geometry.dispose();
                 (mesh.material.uniforms.atlas!.value as DataTexture).dispose();
-                mesh.material.dispose();
             }
         },
         bake() {
