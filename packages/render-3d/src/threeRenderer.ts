@@ -790,7 +790,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
 
     // Draws only when something moved: damping keeps `update` reporting change until it settles.
     let lastFrame: number | null = null;
-    renderer.setAnimationLoop((time) => {
+    let paused = false;
+    const loop = (time: number) => {
         const seconds = lastFrame === null ? 0 : Math.min(0.1, (time - lastFrame) / 1000);
         lastFrame = time;
         hover();
@@ -814,7 +815,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             objectsPending = false;
             drawObjects();
         }
-    });
+    };
+    renderer.setAnimationLoop(loop);
 
     return {
         update(next) {
@@ -968,6 +970,17 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         },
         stopFlight() {
             endFlight(false);
+        },
+        setDamping(on) {
+            controls.enableDamping = on;
+        },
+        setPaused(next) {
+            if (next === paused) return;
+            paused = next;
+            // Back on screen: no time passed for a flight or a tour, and the frame is drawn anew.
+            lastFrame = null;
+            dirty = true;
+            renderer.setAnimationLoop(paused ? null : loop);
         },
         on(event, handler) {
             const set = listeners.get(event) ?? new Set();

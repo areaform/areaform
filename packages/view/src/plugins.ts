@@ -13,6 +13,11 @@ export interface PluginContext {
     overlay: HTMLElement;
     /** The interface translator when the Plugin started. */
     i18n: Translator;
+    /**
+     * Whether the visitor has chosen a Level with the Level switcher since the View opened or was
+     * last `reset`. A Plugin that starts late, once its code has loaded, leaves their choice shown.
+     */
+    levelChosen: () => boolean;
 }
 
 /** A Plugin: it subscribes to what it needs and returns how to undo it, if anything. */
