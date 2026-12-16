@@ -13,6 +13,7 @@ import {
     Graphics,
     Sprite,
     Texture,
+    Ticker,
 } from 'pixi.js';
 import {
     applyWheel,
@@ -65,6 +66,19 @@ const ORIGIN_CROSS_PX = 6;
 const ORIGIN_ARROW_PX = 28;
 const ORIGIN_HEAD_PX = 4;
 
+/**
+ * The 2D renderers on this page drawing frames now. Each Pixi renderer also schedules its clean-ups
+ * on Pixi's page-wide system ticker, which asks for a frame 60 times a second for as long as the
+ * page is open; it runs only while one of these draws, so plans paused or out of sight cost
+ * nothing. Clean-ups wait meanwhile, as nothing is drawn to clean up after.
+ */
+let drawing = 0;
+const drawingChanged = (by: 1 | -1) => {
+    drawing += by;
+    if (drawing > 0) Ticker.system.start();
+    else Ticker.system.stop();
+};
+
 export async function createPixiRenderer(options: RendererOptions): Promise<Renderer> {
     const { container } = options;
     const theme = options.theme ?? defaultTheme;
@@ -79,6 +93,8 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
         resolution: globalThis.devicePixelRatio ?? 1,
     });
     container.appendChild(app.canvas);
+    let paused = false;
+    drawingChanged(1);
 
     // Plan coordinates are Y-up; the world container flips Y so children use metres directly.
     const world = new Container();
@@ -578,11 +594,16 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             return () => set.delete(handler as (e: never) => void);
         },
         // Pixi's ticker draws the stage every frame; stopping it is what stops the work.
-        setPaused(paused) {
+        setPaused(next) {
+            if (next === paused) return;
+            paused = next;
             if (paused) app.stop();
             else app.start();
+            drawingChanged(paused ? -1 : 1);
         },
         destroy() {
+            if (!paused) drawingChanged(-1);
+            paused = true;
             resizeObserver.disconnect();
             canvas.removeEventListener('wheel', onWheel);
             canvas.removeEventListener('pointerdown', onPointerDown);

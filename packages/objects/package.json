@@ -1,6 +1,6 @@
 {
     "name": "@areaform/objects",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "license": "MIT AND CC-BY-4.0",
     "description": "Areaform's built-in catalogue of Objects: low-poly furniture and pot plants for plans in 3D",
     "homepage": "https://github.com/areaform/areaform/tree/main/packages/objects#readme",

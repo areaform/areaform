@@ -7,10 +7,10 @@ const switchTo = (page: Page, view: '2D' | '3D') =>
 const canvas3d = (page: Page) => page.locator('.af-canvas-3d canvas');
 
 /**
- * The 3D canvas once it stops changing: orbit damping has settled and the frame is drawn. The
- * camera is watched first, as reading it is cheap, while a screenshot of a WebGL canvas on CI's
- * software renderer is slow and slows the very frames it waits for (damping counts frames, not
- * seconds).
+ * The 3D canvas once it stops changing: the camera is still and the frame is drawn. The camera is
+ * watched first, as reading it is cheap, while a screenshot of a WebGL canvas on CI's software
+ * renderer is slow. Under `?e2e=1` the camera does not coast after a drag (damping is off), so it
+ * is still at once; with `&damping=1` this waits out the easing too.
  */
 async function still3d(page: Page): Promise<Buffer> {
     await expect(canvas3d(page)).toBeVisible();
@@ -27,8 +27,8 @@ async function still3d(page: Page): Promise<Buffer> {
                 camera = next;
                 return settled;
             },
-            // After an orbit, damping redraws for about 200 frames; with the furnished Expo each
-            // frame is slower in CI's software WebGL, past 20 s (2026-12-09).
+            // With damping on, an orbit eases for about 200 frames; with the furnished Expo in CI's
+            // software WebGL that passed 20 s (2026-12-09).
             { intervals: [250], timeout: 40_000 },
         )
         .toBe(true);
@@ -166,13 +166,45 @@ test.describe('3D view', () => {
             if (modifier) await page.keyboard.up(modifier);
         };
 
-        // Checked while the camera still eases: that takes hundreds of frames, too long on CI.
+        const position = async () =>
+            (await page.evaluate(() => globalThis.__fp!.camera3d()))!.position;
         const before = await target();
         await drag();
         // Turning keeps the point it turns around.
         expect(await target()).toEqual(before);
+        // Without damping (the tests' default) the camera stops where the drag left it.
+        const released = await position();
+        await page.waitForTimeout(300);
+        expect(await position()).toEqual(released);
         await drag('Control');
         expect(await target()).not.toEqual(before);
+    });
+
+    test('with damping, the camera coasts on after a quick drag, then comes to rest', async ({
+        page,
+    }) => {
+        // The one test with damping on, as visitors have it: some 200 frames of easing, slow in
+        // CI's software WebGL.
+        test.slow();
+        await open(page, '&damping=1');
+        await switchTo(page, '3D');
+        await still3d(page);
+        const position = async () =>
+            (await page.evaluate(() => globalThis.__fp!.camera3d()))!.position;
+        const box = (await canvas3d(page).boundingBox())!;
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 160, y + 20, { steps: 4 });
+        await page.mouse.up();
+        const released = await position();
+        // It turns on past where the pointer let go…
+        await expect.poll(position, { timeout: 10_000 }).not.toEqual(released);
+        // …eases to a stop, and stays there, to the millimetre (it creeps on far below that).
+        await still3d(page);
+        const rested = await position();
+        await page.waitForTimeout(500);
+        (await position()).forEach((v, i) => expect(v).toBeCloseTo(rested[i]!, 3));
     });
 
     test('top view looks straight down', async ({ page }) => {
@@ -186,8 +218,6 @@ test.describe('3D view', () => {
     });
 
     test('the 3D camera stays where it was left when switching back from 2D', async ({ page }) => {
-        // Three waits for a still frame plus a 3 s hold: on CI's software WebGL that can pass 30 s.
-        test.slow();
         await open(page);
         await switchTo(page, '3D');
         await still3d(page);
@@ -197,8 +227,6 @@ test.describe('3D view', () => {
         await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2 + 40, {
             steps: 8,
         });
-        // Hold still before letting go, so orbit damping has nothing left to coast on.
-        await page.waitForTimeout(3000);
         await page.mouse.up();
         const orbited = await still3d(page);
 
@@ -267,6 +295,47 @@ test.describe('3D view', () => {
             await expect.poll(() => drawsIn(300)).toBeGreaterThan(0);
         });
     }
+
+    test('a plan out of sight draws no frames, in 2D and in 3D, and draws again once back', async ({
+        page,
+    }) => {
+        // Every frame either renderer draws, or checks for something to draw, asks for the next.
+        await page.addInitScript(() => {
+            const g = globalThis as unknown as { __frames: number };
+            g.__frames = 0;
+            const ask = globalThis.requestAnimationFrame.bind(globalThis);
+            globalThis.requestAnimationFrame = (callback) => {
+                g.__frames++;
+                return ask(callback);
+            };
+        });
+        const framesIn = async (ms: number) => {
+            await page.evaluate(() => {
+                (globalThis as unknown as { __frames: number }).__frames = 0;
+            });
+            await page.waitForTimeout(ms);
+            return page.evaluate(() => (globalThis as unknown as { __frames: number }).__frames);
+        };
+        // As scrolled off the page: moved out of the window, where no IntersectionObserver sees it.
+        const outOfSight = (away: boolean) =>
+            page.evaluate((away) => {
+                document.querySelector<HTMLElement>('.af-view')!.style.translate = away
+                    ? '0 300vh'
+                    : '';
+            }, away);
+        const pausesAndGoesOn = async () => {
+            expect(await framesIn(500)).toBeGreaterThan(0);
+            await outOfSight(true);
+            await expect.poll(() => framesIn(300)).toBe(0);
+            await outOfSight(false);
+            await expect.poll(() => framesIn(300)).toBeGreaterThan(0);
+        };
+        await open(page);
+        await pausesAndGoesOn();
+        await switchTo(page, '3D');
+        await still3d(page);
+        await pausesAndGoesOn();
+    });
 
     test('in the editor, a click in 3D selects; drawing tools wait in 2D while edits show up in 3D', async ({
         page,

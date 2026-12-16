@@ -166,7 +166,7 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
     /** Its `route` and `clear`, while it runs. */
     let routed: ((zoneId: string) => boolean) | null = null;
     let cleared: (() => void) | null = null;
-    const plugin: ViewPlugin = ({ view, overlay }) => {
+    const plugin: ViewPlugin = ({ view, overlay, levelChosen }) => {
         /** Whether the Space shown has Directions (ADR-0034): without, nothing of this Plugin shows. */
         const directions = () => options.directionsIn?.(view.getDocument()) ?? true;
         /** Here as the options give it: visitors stand inside the building, so one outside is asked again. */
@@ -912,8 +912,9 @@ export function wayfinding(options: WayfindingOptions = {}): WayfindingPlugin {
             stepFree = options.stepFree ?? false;
             // A route still being found is for the visitor before.
             asked += 1;
-            // Opened from a QR code on another floor: show the floor the visitor stands on.
-            if (here) view.setLevel(here.levelId);
+            // Opened from a QR code on another floor: show the floor the visitor stands on, unless
+            // they chose one themselves while this Plugin's code was still loading.
+            if (here && !levelChosen()) view.setLevel(here.levelId);
             if (!show(options.to)) draw();
         };
         /**

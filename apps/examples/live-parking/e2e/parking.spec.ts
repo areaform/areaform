@@ -43,14 +43,17 @@ test('finds a free spot and shows the trip from the gate', async ({ page }) => {
 
 test('offers the next spot when the one it chose is taken, and leads to it', async ({ page }) => {
     // A clock of our own, so the simulated feed runs minutes in a moment and the same way each time.
+    // `fastForward` jumps it, firing each timer once: the feed's next car, and one frame drawn.
+    // `runFor` would draw every frame on the way, some 90 a step, which on CI's software WebGL left
+    // the browser too busy for the next test to start.
     await page.clock.install();
     await page.goto('/');
-    await page.clock.runFor(3000);
+    await page.clock.fastForward(3000);
     await page.getByRole('button', { name: 'Find a free spot' }).click();
     await page.locator('.level', { hasText: 'P1' }).click();
     const before = await page.locator('#suggestion').innerText();
     for (let i = 0; i < 200; i++) {
-        await page.clock.runFor(1500);
+        await page.clock.fastForward(1500);
         if ((await page.locator('#suggestion').innerText()) !== before) break;
     }
     // Labels repeat on every Level, so the message names the Level of the spot taken.
