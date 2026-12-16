@@ -492,8 +492,8 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         r.update(doc);
         r.setLevel(levelId);
         r.fitLevel();
-        // Opened in 3D: the plan underneath waits, undrawn, for a switch to 2D.
-        if (!in2d()) r.setPaused(true);
+        // Opened in 3D, or out of sight: the plan underneath waits, undrawn.
+        syncPaused();
         emit('ready', r);
         rendererReady();
     });
@@ -502,13 +502,25 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
 
     let r3: Renderer3D | null = null;
     let canvas3d: HTMLElement | null = null;
+    /** Whether any of the View shows in the page's window; as an IntersectionObserver last said. */
+    let onScreen = true;
+    /**
+     * Each renderer draws only while it is seen: 2D while the View is on screen and no 3D canvas (or
+     * its message) covers it, 3D while the View is on screen. A plan scrolled off a page costs
+     * nothing meanwhile; the motion holds by itself (`motion.ts`).
+     */
+    const syncPaused = () => {
+        if (destroyed) return;
+        r2?.setPaused(!onScreen || canvas3d !== null);
+        r3?.setPaused(!onScreen);
+    };
     const canShow3d = isWebGLAvailable();
     const show3d = () => {
-        // The 3D canvas, or its message when 3D fails, covers the plan: stop drawing it meanwhile.
-        r2?.setPaused(true);
         const holder = document.createElement('div');
         holder.className = 'af-canvas af-canvas-3d';
+        // The 3D canvas, or its message when 3D fails, covers the plan: stop drawing it meanwhile.
         canvas3d = holder;
+        syncPaused();
         element.insertBefore(holder, overlay);
         // Objects take the brand colour (the page's `--af-accent`, else the plan's), else stay grey.
         const accent = brandAccent(element);
@@ -542,6 +554,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             (r) => {
                 if (canvas3d !== holder) return r.destroy(); // left 3D before it was ready
                 r3 = r;
+                syncPaused();
                 r.update(doc);
                 r.setLevel(levelId);
                 r.highlight(highlighted);
@@ -583,13 +596,25 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         r3 = null;
         canvas3d?.remove();
         canvas3d = null;
-        if (!destroyed) r2?.setPaused(false);
+        syncPaused();
     };
     // Without WebGL 2 the 3D button is greyed out, so a plan asked to start in 3D starts in 2D,
     // unless 2D is not one of its views; then it shows the 3D view's message.
     if (mode === '3d' && !canShow3d && views.includes('2d')) mode = '2d';
     if (mode === '3d') show3d();
     const startMode = mode;
+    // Out of sight, scrolled off the page, nothing draws (`syncPaused`); a hidden tab draws no
+    // frames anyway.
+    const sightObserver =
+        typeof IntersectionObserver === 'undefined'
+            ? null
+            : new IntersectionObserver((entries) => {
+                  const entry = entries[entries.length - 1];
+                  if (!entry || entry.isIntersecting === onScreen) return;
+                  onScreen = entry.isIntersecting;
+                  syncPaused();
+              });
+    sightObserver?.observe(element);
 
     // --- Idle, for a Kiosk -----------------------------------------------------------------------
 
@@ -632,6 +657,8 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     // --- Level switcher ------------------------------------------------------------------------
 
     let levelSwitcher: LevelSwitcher | null = null;
+    /** The visitor chose a Level with the switcher since the View opened or was last reset. */
+    let levelChosen = false;
     const switcherState = () => ({
         doc,
         levelId,
@@ -642,6 +669,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
     if (options.levelSwitcher) {
         levelSwitcher = createLevelSwitcher((id) => {
             if (id === levelId) return;
+            levelChosen = true;
             api.highlight([]);
             api.setLevel(id);
             // The visitor chose this Level: its tour, or the turn, plays from here. A Level set by
@@ -957,6 +985,7 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
             stopPageMove();
             pageMoves += 1;
             progress = null;
+            levelChosen = false;
             camera3d = options.camera3d;
             // A Kiosk always starts again on its own Space, not the shop a visitor went into.
             api.showSpace(null, startLevel);
@@ -1135,11 +1164,17 @@ export function createView(container: HTMLElement, options: ViewOptions): View {
         async use(source) {
             const loaded = await loadPlugin(source);
             if (destroyed) return;
-            const cleanup = loaded({ view: api, overlay, i18n: api.getTranslator() });
+            const cleanup = loaded({
+                view: api,
+                overlay,
+                i18n: api.getTranslator(),
+                levelChosen: () => levelChosen,
+            });
             if (cleanup) cleanups.push(cleanup);
         },
         destroy() {
             destroyed = true;
+            sightObserver?.disconnect();
             stopPageMove();
             unlistenPage();
             idle.destroy();

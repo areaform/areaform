@@ -174,6 +174,17 @@ export interface Renderer3D {
     setCamera(camera: Camera3D): void;
     setGestures(gestures: Gestures): void;
     /**
+     * Whether the camera coasts on and eases to a stop after a drag or a zoom; on by default. Off,
+     * it stops where the pointer leaves it: for tests and screenshots, which then need not wait.
+     */
+    setDamping(on: boolean): void;
+    /**
+     * Stops the frame loop while the plan is out of sight, e.g. scrolled off the page, and starts
+     * it again when unpaused. Changes made meanwhile are kept and show then; a flight or a tour goes
+     * on from where it was.
+     */
+    setPaused(paused: boolean): void;
+    /**
      * CSS pixels on the canvas's left that the host covers, e.g. with a card of text: the camera
      * frames, orbits and looks at the rest, while the canvas still fills its container. At most
      * half the canvas; 0 by default.

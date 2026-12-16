@@ -4,6 +4,19 @@ What changed in each release of the Areaform packages. Each package's own `CHANG
 
 The packages are at 0.x: a minor version (0.2.0) can change the API, a patch (0.1.1) does not. `@areaform/core`, `render-2d`, `render-3d`, `view`, `wayfinding`, `objects` and `editor` always share one version; `@areaform/mcp` has its own.
 
+## 0.4.0
+
+Furniture in plans: a new package with a built-in catalogue of Objects, furnished by rules; windows; a complete set of Zone Categories; the owner's brand colour in the plan; and a lighter 3D look.
+
+- [`@areaform/objects`](packages/objects/CHANGELOG.md), new: the built-in catalogue of Objects, low-poly furniture and pot plants for plans in 3D, with groups and descriptions in every language. The code is MIT, the models CC BY 4.0.
+- [`@areaform/core`](packages/core/CHANGELOG.md): a Level's `objects`, turned to any angle; `furnishZone` proposes furniture for a Zone from rules per Zone Category; the Problems `object-blocks-door` and `object-in-walkway`; the Opening kind `window` with `sill` and `top`; Zone Categories of your own and a complete built-in set; the Document's `accent` brand colour; `refExists`; new ids on pages served over plain HTTP.
+- [`@areaform/view`](packages/view/CHANGELOG.md): `focus(zoneIds)` and `setLevelNotes` for a page with its own panel, as a kiosk has; a plan scrolled out of sight stops drawing; a floor the visitor chose stays shown when Wayfinding arrives late; a host page's prose rules no longer reach inside the View.
+- [`@areaform/render-3d`](packages/render-3d/CHANGELOG.md): Objects in 3D, contact shadows and Zone plinths, white Walls, names that show through Walls and fade close up, `createObjectViewer`, `createObjectPictures` and `setDamping`.
+- [`@areaform/render-2d`](packages/render-2d/CHANGELOG.md): Objects on the 2D plan and a halo round every Zone name.
+- [`@areaform/editor`](packages/editor/CHANGELOG.md): the Object tool (key I) with catalogue cards, **Furnish** in a Zone's Properties, Objects that move and turn with their Zone, **To check** for an AI assistant's flags, the host's own sidebar `sections` with `usePlacePick()`, and a selection box with ⌘ or Ctrl held.
+- [`@areaform/mcp`](packages/mcp/CHANGELOG.md) 0.2.0: `furnish_zone` for one Zone or many, `flag` that clears flags with `done`, a title and hints on every tool, windows from Figma, smaller replies on large plans, and `mcpName` for the MCP Registry.
+- `@areaform/wayfinding` moves to 0.4.0 with them.
+
 ## 0.3.0
 
 Plans inside plans: a Zone can show another Space inside it, at any depth; building blocks for a kiosk; a self-storage Space Kind; and brand colours set by the page.

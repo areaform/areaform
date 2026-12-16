@@ -128,6 +128,16 @@ function exposeForTests(getDocument: () => AreaformDocument, renderer: Renderer)
     });
 }
 
+/**
+ * A 3D renderer is ready. Under `?e2e=1` its camera does not coast after a drag, so tests need not
+ * wait some 200 frames for it to settle, slow on CI's software WebGL; `&damping=1` keeps it, for
+ * the one test that checks it.
+ */
+function onReady3d(renderer: NonNullable<typeof shown3d> & { setDamping(on: boolean): void }) {
+    shown3d = renderer;
+    if (params.get('e2e') === '1' && params.get('damping') !== '1') renderer.setDamping(false);
+}
+
 /** The 3D renderer while one is shown, for `toPage3d` and `camera3d`. */
 let shown3d: {
     toScreen(point: [number, number], height?: number): [number, number] | null;
@@ -701,7 +711,7 @@ export function App() {
                         grid={prefs.grid}
                         onGridChange={(grid) => setPref({ grid })}
                         onReady={(r) => exposeForTests(() => editor.getDocument(), r)}
-                        onReady3d={(r) => (shown3d = r)}
+                        onReady3d={onReady3d}
                         onToolChange={(tool) => logEvent(`tool:${tool}`)}
                         onLevelChange={(id) => logEvent(`level:${id}`)}
                         onSelectionChange={(refs) => logEvent(`selection:${refs.length}`)}
@@ -894,7 +904,7 @@ function Viewer({
                     }}
                     onZoomChange={setZoom}
                     onReady={(r) => exposeForTests(() => doc, r)}
-                    onReady3d={(r) => (shown3d = r)}
+                    onReady3d={onReady3d}
                     plugins={VIEW_PLUGINS}
                     {...(KIOSK.idleAfter && {
                         idleAfter: KIOSK.idleAfter,
