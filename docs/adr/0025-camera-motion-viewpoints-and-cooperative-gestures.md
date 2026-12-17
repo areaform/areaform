@@ -52,7 +52,7 @@ interface Viewpoint {
 
 - **Add this viewpoint** saves the camera as it is.
 - Each row has its name, **Go to**, **Use this view** (the camera as it is saved in that Viewpoint's place), its flight and pause times, a way to move it up or down, and delete.
-- **Play tour** plays it in place, and any interaction stops it.
+- **Play tour** plays it in place, and any interaction stops it. (Changed 2026-12-17, see the update below.)
 - In 2D the section lists the Viewpoints with a note to open 3D to add them, and the plan shows each one as a small numbered camera mark.
 - Texts in all four UI languages.
 
@@ -113,3 +113,8 @@ Decided on 2026-11-16, after the release, and built in its own change.
 - **Auto-resume, off by default.** `data-motion-resume="<seconds>"` on the snippet, `motionResume` on the View, at least 5 s. A camera a touch stopped moves again after that long without an interaction or the mouse moving over the plan, counted only while the plan is on screen and the tab is shown. This reverses "stops for good" for the snippets that ask for it, for a plan nobody reads for long, such as a Kiosk or a screen on a stand; on an ordinary page the visitor is reading, so it stays off.
 - **It waits while something is read.** A Plugin holds it with `view.holdMotion(reason, on)`. Wayfinding holds it while its place card, its route or its "where are you" question is shown (the question too, since a visitor is answering it); with Wayfinding on, a tap on the plan opens a card, so it resumes after the card is closed. Resetting a Kiosk to its first view (closing the card, clearing the route) is a later idea, for real Kiosk owners to decide.
 - **Later:** a Publish dialog setting for auto-resume, beside **Camera in 3D**.
+
+## Update 2026-12-17: Play and Pause in the Editor, the visitors' button plain
+
+- **The visitors' Play / Pause stays an icon in the plain colour.** On 2026-12-17 (#87) it got its word beside the icon and the accent colour while the camera moved, to be easier to find. The owner took that back the same day: on the plan it should look like the other buttons.
+- **The Editor plays and holds the tour.** In the Viewpoints section **Play tour** has a play icon and becomes **Pause tour** with a pause icon while the tour plays. Pause holds the camera where it is, and **Play tour** goes on from there. In 3D the Editor's plan buttons get the same Play / Pause as the View's, for the same tour, so the two always agree. **Stop tour** is gone: a touch of the plan still ends the tour, as before, and so do another Level, leaving 3D or a change to the Viewpoints; Play then starts again from the first.

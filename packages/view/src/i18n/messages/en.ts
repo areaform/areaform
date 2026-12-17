@@ -35,8 +35,6 @@ export const en = {
     'plan.fitTitle': 'Fit the whole Level on screen',
     'plan.pauseMotion': 'Pause the camera',
     'plan.playMotion': 'Play the camera',
-    'plan.pauseShort': 'Pause',
-    'plan.playShort': 'Play',
     'attribution.madeWith': 'Made with Areaform',
     'gestures.wheelMac': 'Use ⌘ or Ctrl + scroll to zoom the plan, and drag to move it',
     'gestures.wheelMac3d': 'Use ⌘ or Ctrl + scroll to zoom the plan, and Ctrl + drag to move it',

@@ -458,7 +458,7 @@ export const en = {
     'viewpoint.pauseField': 'Seconds to stay at viewpoint {{number}}',
     'viewpoint.seconds': 's',
     'viewpoint.play': 'Play tour',
-    'viewpoint.stop': 'Stop tour',
+    'viewpoint.pauseTour': 'Pause tour',
     'viewpoint.copy': 'Copy',
     'viewpoint.copyTitle': 'Copy a line for your page that flies the camera here',
     'page.copyCamera': 'Copy camera',

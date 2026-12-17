@@ -479,7 +479,7 @@ export const ru: EditorMessages = {
     'viewpoint.pauseField': 'Секунды остановки у вида {{number}}',
     'viewpoint.seconds': 'с',
     'viewpoint.play': 'Запустить облёт',
-    'viewpoint.stop': 'Остановить облёт',
+    'viewpoint.pauseTour': 'Приостановить облёт',
     'viewpoint.copy': 'Копировать',
     'viewpoint.copyTitle': 'Скопировать строку для вашей страницы, которая переносит камеру сюда',
     'page.copyCamera': 'Копировать камеру',

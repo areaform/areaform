@@ -1379,3 +1379,16 @@
 .af-warning {
     color: var(--af-danger);
 }
+
+/* A sidebar button with an icon before its word, such as the tour's Play and Pause. */
+.af-button.af-icon-text {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Add this viewpoint and Play tour: the sidebar's full width, one under the other. */
+.af-viewpoint-actions .af-button {
+    width: 100%;
+    justify-content: center;
+}
