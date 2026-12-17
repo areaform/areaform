@@ -1,0 +1,102 @@
+{
+    "$schema": "https://areaform.app/schema/v1/document.json",
+    "schemaVersion": 1,
+    "id": "storage-shelf",
+    "name": "Shelf A",
+    "kind": "Shelf",
+    "units": "m",
+    "grid": {
+        "step": 0.05,
+        "snap": true
+    },
+    "levels": [
+        {
+            "id": "shelf",
+            "name": "Shelf",
+            "ordinal": 0,
+            "elevation": 0,
+            "height": 3,
+            "outline": {
+                "outer": [
+                    [0, 0],
+                    [2.7, 0],
+                    [2.7, 0.55],
+                    [0, 0.55]
+                ]
+            },
+            "wallNodes": [],
+            "walls": [],
+            "openings": [
+                {
+                    "id": "shelf-front",
+                    "kind": "passage",
+                    "width": 2.6,
+                    "host": "free",
+                    "position": [1.35, 0],
+                    "angle": 0
+                }
+            ],
+            "zones": [
+                {
+                    "id": "box-12",
+                    "shape": {
+                        "outer": [
+                            [0.06000000000000005, 0.05],
+                            [0.66, 0.05],
+                            [0.66, 0.5],
+                            [0.06000000000000005, 0.5]
+                        ]
+                    },
+                    "label": "Box 12 · Christmas lights",
+                    "walkAround": true,
+                    "labelSize": 0.08
+                },
+                {
+                    "id": "box-13",
+                    "shape": {
+                        "outer": [
+                            [0.7200000000000001, 0.05],
+                            [1.32, 0.05],
+                            [1.32, 0.5],
+                            [0.7200000000000001, 0.5]
+                        ]
+                    },
+                    "label": "Box 13 · Books",
+                    "walkAround": true,
+                    "labelSize": 0.08
+                },
+                {
+                    "id": "box-14",
+                    "shape": {
+                        "outer": [
+                            [1.3800000000000001, 0.05],
+                            [1.98, 0.05],
+                            [1.98, 0.5],
+                            [1.3800000000000001, 0.5]
+                        ]
+                    },
+                    "label": "Box 14 · Ski gear",
+                    "walkAround": true,
+                    "labelSize": 0.08
+                },
+                {
+                    "id": "box-15",
+                    "shape": {
+                        "outer": [
+                            [2.04, 0.05],
+                            [2.64, 0.05],
+                            [2.64, 0.5],
+                            [2.04, 0.5]
+                        ]
+                    },
+                    "label": "Box 15 · Documents",
+                    "walkAround": true,
+                    "labelSize": 0.08
+                }
+            ],
+            "obstacles": [],
+            "underlays": []
+        }
+    ],
+    "connections": []
+}

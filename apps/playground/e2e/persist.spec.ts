@@ -1,9 +1,11 @@
 import type { Vec2 } from '@areaform/core';
 import { test as base, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import {
     colourAt,
     documentOf,
     dragAt,
+    fromMenu,
     loadDemo,
     open,
     openAsSaved,
@@ -41,6 +43,42 @@ test('the playground opens with the Office demo when nothing is saved', async ({
     await openAsSaved(page);
     expect((await documentOf(page)).name).toBe('Areaform Office');
     await expect(page.getByRole('button', { name: 'Demos', exact: true })).toBeVisible();
+});
+
+test('the Demos menu opens every plan in samples/, and `?sample=` one that loads when picked', async ({
+    page,
+}) => {
+    /** The plan's name in its file, which is what the menu should open. */
+    const nameIn = (file: string) =>
+        (
+            JSON.parse(
+                readFileSync(new URL(`../../../samples/${file}.json`, import.meta.url), 'utf8'),
+            ) as { name: string }
+        ).name;
+    await openAsSaved(page);
+    const demos: [string, string][] = [
+        ['Café', 'cafe'],
+        ['Shopping centre', 'mall'],
+        ['Shop', 'volt'],
+        ['Self-storage', 'storage'],
+        ['Storage unit', 'storage-unit'],
+        ['Storage shelf', 'storage-shelf'],
+        ['Expo', 'expo'],
+        ['Office', 'office'],
+    ];
+    // Nothing is edited in between, so each replaces the last without asking.
+    for (const [item, file] of demos) {
+        await loadDemo(page, item);
+        await expect.poll(() => documentOf(page).then((d) => d.name)).toBe(nameIn(file));
+    }
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+    await openAsSaved(page, '&sample=mall');
+    await expect.poll(() => documentOf(page).then((d) => d.name)).toBe(nameIn('mall'));
+    // Exported under its file's name, to replace samples/mall.json as it is.
+    const download = page.waitForEvent('download');
+    await fromMenu(page, 'File', /^Export plan \(JSON\)/);
+    expect((await download).suggestedFilename()).toBe('mall.json');
 });
 
 // Playwright's own test: a new visitor, without the sections the other tests open.

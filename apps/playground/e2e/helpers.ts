@@ -161,6 +161,7 @@ export async function fromMenu(page: Page, menu: 'Demos' | 'File', item: string 
 }
 
 /** Opens a demo from the Demos menu; its item starts with the demo's name. */
-export async function loadDemo(page: Page, name: 'Office' | 'Expo' | 'Stress') {
-    await fromMenu(page, 'Demos', new RegExp(`^${name}\\b`));
+export async function loadDemo(page: Page, name: string) {
+    // The name, then the hint after a space: `\b` would not end a name like Café.
+    await fromMenu(page, 'Demos', new RegExp(`^${name}(?=\\s|$)`));
 }

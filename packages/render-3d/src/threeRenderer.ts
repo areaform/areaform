@@ -37,6 +37,7 @@ import {
     ZeroFactor,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { panCursor, panKeyHeld, pansOnPress } from './panCursor.ts';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -709,8 +710,33 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         hovered = key;
         emit('elementHover', { ref: found.ref, point: found.point, screen });
     };
+    /** The hand: a pan key held, the mouse over the view, a pan under way (panCursor.ts). */
+    const hand = { keyHeld: false, over: false, panning: false };
+    const showHand = () => {
+        canvas.style.cursor = panCursor(hand);
+    };
+    const onKey = (e: KeyboardEvent) => {
+        const held = panKeyHeld(e);
+        if (held === hand.keyHeld) return;
+        hand.keyHeld = held;
+        showHand();
+    };
+    const onBlur = () => {
+        hand.keyHeld = false;
+        showHand();
+    };
+    const onPointerEnter = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        hand.over = true;
+        hand.keyHeld = panKeyHeld(e);
+        showHand();
+    };
     const onPointerDown = (e: PointerEvent) => {
         down.add(e.pointerId);
+        if (e.pointerType === 'mouse' && pansOnPress(e)) {
+            hand.panning = true;
+            showHand();
+        }
         press =
             e.button === 0 && down.size === 1
                 ? {
@@ -724,6 +750,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
     const onPointerMove = (e: PointerEvent) => {
         const screen = local(e);
+        if (e.pointerType === 'mouse' && panKeyHeld(e) !== hand.keyHeld) {
+            hand.keyHeld = panKeyHeld(e);
+            showHand();
+        }
         if (down.size > 0) {
             if (press?.id === e.pointerId) {
                 const [x, y] = press.start;
@@ -736,6 +766,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
     const onPointerUp = (e: PointerEvent) => {
         down.delete(e.pointerId);
+        if (hand.panning && down.size === 0) {
+            hand.panning = false;
+            showHand();
+        }
         const clicked = press?.id === e.pointerId && !press.moved && e.button === 0;
         press = null;
         if (!clicked) return;
@@ -749,9 +783,13 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     const onPointerCancel = (e: PointerEvent) => {
         down.delete(e.pointerId);
         press = null;
+        hand.panning = false;
+        showHand();
     };
     const onPointerLeave = () => {
         hoverAt = null;
+        hand.over = false;
+        showHand();
         if (hovered === null || press) return;
         hovered = null;
         emit('elementHover', {
@@ -760,8 +798,12 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             screen: [-1, -1],
         });
     };
+    canvas.addEventListener('pointerenter', onPointerEnter);
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('blur', onBlur);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('pointercancel', onPointerCancel);
@@ -996,6 +1038,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             resizeObserver.disconnect();
             controls.removeEventListener('change', onChange);
             controls.removeEventListener('start', onStart);
+            canvas.removeEventListener('pointerenter', onPointerEnter);
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('keyup', onKey);
+            window.removeEventListener('blur', onBlur);
             canvas.removeEventListener('pointerdown', onPointerDown);
             canvas.removeEventListener('pointermove', onPointerMove);
             canvas.removeEventListener('pointerup', onPointerUp);
