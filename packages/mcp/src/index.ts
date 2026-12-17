@@ -1,6 +1,8 @@
+export { descriptionProblems, TOOL_NAMES, type ListedTool } from './toolDescriptions.ts';
 export {
     createServer,
     INSTRUCTIONS,
+    WORKING_NOTES,
     type HostedOptions,
     type ServerOptions,
     type ToolCall,

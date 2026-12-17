@@ -479,7 +479,7 @@ export const uk: EditorMessages = {
     'viewpoint.pauseField': 'Секунди зупинки біля вигляду {{number}}',
     'viewpoint.seconds': 'с',
     'viewpoint.play': 'Запустити проліт',
-    'viewpoint.stop': 'Зупинити проліт',
+    'viewpoint.pauseTour': 'Призупинити проліт',
     'viewpoint.copy': 'Копіювати',
     'viewpoint.copyTitle': 'Скопіювати рядок для вашої сторінки, що переносить камеру сюди',
     'page.copyCamera': 'Копіювати камеру',

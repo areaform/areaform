@@ -2,6 +2,7 @@
 import {
     createPlanControls,
     type PlanControls as Controls,
+    type MotionState,
     type PlanControlsHandlers,
     type ViewMode,
 } from '@areaform/view';
@@ -14,7 +15,8 @@ export type { ViewMode } from '@areaform/view';
 /**
  * The buttons for looking at the plan, in its bottom-right corner: a **2D / 3D** switch (left out
  * without `onViewChange`), then **Show grid** in 2D (left out without `onToggleGrid`) or **Top
- * view** and **Angled view** in 3D, and **Fit**. Place it inside a positioned box over the canvas.
+ * view** and **Angled view** in 3D, **Fit**, and **Play / Pause** in 3D while `motion` is set.
+ * Place it inside a positioned box over the canvas.
  */
 export function PlanControls({
     view = '2d',
@@ -24,6 +26,8 @@ export function PlanControls({
     onToggleGrid,
     onViewAngle,
     onFit,
+    motion = null,
+    onMotionToggle,
 }: {
     view?: ViewMode;
     onViewChange?: ((view: ViewMode) => void) | undefined;
@@ -33,6 +37,9 @@ export function PlanControls({
     onToggleGrid?: (() => void) | undefined;
     onViewAngle?: ((angle: ViewPreset) => void) | undefined;
     onFit: () => void;
+    /** Whether the camera moves on its own, for **Play / Pause** in 3D; `null` hides it. */
+    motion?: MotionState | null;
+    onMotionToggle?: (() => void) | undefined;
 }) {
     const i18n = useI18n();
     const holder = useRef<HTMLDivElement>(null);
@@ -44,6 +51,7 @@ export function PlanControls({
         handlers.onViewChange = onViewChange;
         handlers.onToggleGrid = onToggleGrid;
         handlers.onViewAngle = onViewAngle;
+        handlers.onMotionToggle = onMotionToggle;
     });
     useEffect(() => {
         const created = createPlanControls(handlers);
@@ -53,7 +61,7 @@ export function PlanControls({
     }, [handlers]);
     useEffect(() => controls?.setTranslator(i18n), [controls, i18n]);
     // Which buttons show depends on which handlers are given, so this runs on every render.
-    useEffect(() => controls?.update({ view, canShow3d, grid }));
+    useEffect(() => controls?.update({ view, canShow3d, grid, motion }));
     // Adds no box of its own, so the controls are placed against the plan as before.
     return <div ref={holder} style={{ display: 'contents' }} />;
 }

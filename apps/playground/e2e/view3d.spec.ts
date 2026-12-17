@@ -401,10 +401,29 @@ test.describe('Viewpoints in the editor (ADR-0025)', () => {
 
         // From the top view, the tour flies to Viewpoint 2 (the same view), then on to Entrance.
         await section.getByRole('button', { name: 'Play tour' }).click();
-        await expect(section.getByRole('button', { name: 'Stop tour' })).toBeVisible();
+        await expect(section.getByRole('button', { name: 'Pause tour' })).toBeVisible();
         const before = await canvas3d(page).screenshot();
         await page.waitForTimeout(4000);
         expect((await canvas3d(page).screenshot()).equals(before)).toBe(false);
+
+        // Pause holds the camera where it is; Play goes on from there.
+        await section.getByRole('button', { name: 'Pause tour' }).click();
+        const held = await still3d(page);
+        await page.waitForTimeout(1000);
+        expect((await canvas3d(page).screenshot()).equals(held)).toBe(true);
+        await section.getByRole('button', { name: 'Play tour' }).click();
+        await expect(section.getByRole('button', { name: 'Pause tour' })).toBeVisible();
+        await page.waitForTimeout(1000);
+        expect((await canvas3d(page).screenshot()).equals(held)).toBe(false);
+
+        // The plan's own Play / Pause, as on a client's page, holds and moves the same tour.
+        await page.getByRole('button', { name: 'Pause the camera' }).click();
+        await expect(section.getByRole('button', { name: 'Play tour' })).toBeVisible();
+        const heldOnPlan = await still3d(page);
+        await page.getByRole('button', { name: 'Play the camera' }).click();
+        await expect(section.getByRole('button', { name: 'Pause tour' })).toBeVisible();
+        await page.waitForTimeout(1000);
+        expect((await canvas3d(page).screenshot()).equals(heldOnPlan)).toBe(false);
 
         await canvas3d(page).click({ position: { x: 10, y: 10 } });
         await expect(section.getByRole('button', { name: 'Play tour' })).toBeVisible();

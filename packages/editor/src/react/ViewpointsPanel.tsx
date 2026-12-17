@@ -1,49 +1,32 @@
 // The sidebar's Viewpoints section (ADR-0025): the cameras saved on the Level shown, in tour order.
 // In 3D, the camera as it is becomes a Viewpoint, **Go to** flies to a row's camera and **Use this
-// view** saves the camera in its place, and the tour plays in place until the plan is touched. In 2D the list stays, and the plan
-// shows each one as a numbered mark.
+// view** saves the camera in its place, and **Play tour** / **Pause tour** play and hold the tour
+// (`useTour`). In 2D the list stays, and the plan shows each one as a numbered mark.
 import type { Changes, Editor, Level, Viewpoint } from '@areaform/core';
 import { poseOfCamera, type Pose, type Renderer3D } from '@areaform/render-3d';
-import { onInteraction, ORBIT_TURNS_PER_MINUTE } from '@areaform/view';
-import { useEffect, useState, type RefObject } from 'react';
 import { formatDecimal, parseDecimal } from '../interaction/units.ts';
 import { flyToLine } from '../document/pageLines.ts';
 import { nextViewpointName } from '../document/viewpoints.ts';
 import { CopyButton } from './CopyButton.tsx';
 import { CommitInput } from './CommitInput.tsx';
+import { Icon } from './Icon.tsx';
 import { useI18n } from './i18n.ts';
+import type { Tour } from './useTour.ts';
 
 export function ViewpointsPanel({
     editor,
     level,
     renderer3d,
-    stage,
+    tour,
 }: {
     editor: Editor;
     level: Level;
-    /** The 3D view while it is shown. */
+    /** The 3D view while it is shown: new Viewpoints take its camera. */
     renderer3d: Renderer3D | null;
-    /** The plan's stage: touching it stops a tour or a flight, as on a client's page. */
-    stage: RefObject<HTMLElement | null>;
+    tour: Tour;
 }) {
     const i18n = useI18n();
     const viewpoints = level.viewpoints ?? [];
-    /** The camera flies: a whole tour, or to one Viewpoint. */
-    const [flying, setFlying] = useState<'tour' | 'one' | null>(null);
-
-    const stop = () => {
-        renderer3d?.stopTour();
-        setFlying(null);
-    };
-    // A touch of the plan ends the flight, as on a client's page, so the camera is the person's
-    // again. The Editor's plan takes every gesture.
-    useEffect(() => {
-        const element = stage.current;
-        if (!flying || !element) return;
-        return onInteraction(element, () => 'greedy', stop);
-    }, [flying, stage, renderer3d]);
-    // Another Level, another 3D view or a changed list: the flight is over.
-    useEffect(() => stop, [renderer3d, level.id, level.viewpoints]);
 
     const here = (): Pose | null =>
         renderer3d ? tidy(poseOfCamera(renderer3d.getCamera())) : null;
@@ -75,14 +58,6 @@ export function ViewpointsPanel({
             viewpointId: viewpoint.id,
             index,
         });
-    const goTo = (viewpoint: Viewpoint) => {
-        renderer3d?.playTour([{ ...viewpoint, pause: 0 }]);
-        setFlying('one');
-    };
-    const play = () => {
-        renderer3d?.playTour(viewpoints, { orbitAfter: ORBIT_TURNS_PER_MINUTE });
-        setFlying('tour');
-    };
     const seconds = (text: string): number | undefined => {
         const value = parseDecimal(text);
         return value === undefined || value < 0 ? undefined : value;
@@ -162,7 +137,7 @@ export function ViewpointsPanel({
                                         <>
                                             <button
                                                 className="af-button"
-                                                onClick={() => goTo(viewpoint)}
+                                                onClick={() => tour.goTo(viewpoint)}
                                             >
                                                 {i18n.t('viewpoint.goTo')}
                                             </button>
@@ -217,18 +192,20 @@ export function ViewpointsPanel({
                 </ol>
             )}
             {renderer3d && (
-                <div className="af-buttons">
+                <div className="af-buttons af-viewpoint-actions">
                     <button className="af-button" onClick={add}>
                         {i18n.t('viewpoint.add')}
                     </button>
 
                     {viewpoints.length > 0 &&
-                        (flying === 'tour' ? (
-                            <button className="af-button" aria-pressed="true" onClick={stop}>
-                                {i18n.t('viewpoint.stop')}
+                        (tour.state === 'playing' ? (
+                            <button className="af-button af-icon-text" onClick={tour.pause}>
+                                <Icon name="pause" />
+                                {i18n.t('viewpoint.pauseTour')}
                             </button>
                         ) : (
-                            <button className="af-button" onClick={play}>
+                            <button className="af-button af-icon-text" onClick={tour.play}>
+                                <Icon name="play" />
                                 {i18n.t('viewpoint.play')}
                             </button>
                         ))}

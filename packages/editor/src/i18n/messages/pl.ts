@@ -481,7 +481,7 @@ export const pl: EditorMessages = {
     'viewpoint.pauseField': 'Sekundy postoju przy widoku {{number}}',
     'viewpoint.seconds': 's',
     'viewpoint.play': 'Odtwórz przelot',
-    'viewpoint.stop': 'Zatrzymaj przelot',
+    'viewpoint.pauseTour': 'Wstrzymaj przelot',
     'viewpoint.copy': 'Kopiuj',
     'viewpoint.copyTitle': 'Skopiuj linię dla swojej strony, która przenosi tu kamerę',
     'page.copyCamera': 'Kopiuj kamerę',
