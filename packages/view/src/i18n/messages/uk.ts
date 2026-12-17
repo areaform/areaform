@@ -35,8 +35,6 @@ export const uk: Messages = {
     'plan.fitTitle': 'Вписати весь рівень в екран',
     'plan.pauseMotion': 'Призупинити камеру',
     'plan.playMotion': 'Запустити камеру',
-    'plan.pauseShort': 'Пауза',
-    'plan.playShort': 'Пуск',
     'attribution.madeWith': 'Створено в Areaform',
     'gestures.wheelMac':
         'Використовуйте ⌘ або Ctrl + прокручування, щоб масштабувати план, і перетягуйте, щоб його рухати',

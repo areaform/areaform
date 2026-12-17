@@ -84,9 +84,7 @@ export function createPlanControls(
     const angled = button(() => handlers.onViewAngle?.('perspective'), 'angledView');
     const fit = button(() => handlers.onFit(), 'fit');
     // Not a touch of the plan: it says what the camera does rather than moving it.
-    // An icon and a word, in the accent while it moves (owner, 2026-12-17: hard to find as an icon).
     const toggle = button(() => handlers.onMotionToggle?.());
-    toggle.className = 'af-button af-motion-toggle';
     toggle.setAttribute(CHOOSES_VIEW, '');
 
     const render = () => {
@@ -108,10 +106,7 @@ export function createPlanControls(
         fit.setAttribute('aria-label', i18n.t('plan.fit'));
         fit.title = i18n.t('plan.fitTitle');
         const moving = state.motion === 'moving';
-        const word = document.createElement('span');
-        word.textContent = i18n.t(moving ? 'plan.pauseShort' : 'plan.playShort');
-        toggle.replaceChildren(createIcon(moving ? 'pause' : 'play'), word);
-        toggle.toggleAttribute('data-moving', moving);
+        toggle.replaceChildren(createIcon(moving ? 'pause' : 'play'));
         toggle.setAttribute('aria-label', i18n.t(moving ? 'plan.pauseMotion' : 'plan.playMotion'));
         toggle.title = i18n.t(moving ? 'plan.pauseMotion' : 'plan.playMotion');
         const showToggle = view === '3d' && state.motion !== null && !!handlers.onMotionToggle;

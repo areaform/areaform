@@ -39,17 +39,30 @@ const json = (value: unknown, isError = false): CallToolResult => ({
 
 const point = z.tuple([z.number(), z.number()]);
 
+/**
+ * How to use the tools well, sent with the instructions of both servers: the tools' own descriptions
+ * say only what each does, as Claude's connector directory asks (2026-12-17).
+ */
+export const WORKING_NOTES = `Good to know:
+- Plan coordinates are metres, Y up. A Level's id is in the Document.
+- Once calibrated, the Source image stays where calibrate put it: never move, scale, turn or fade its Underlay with Commands. If the plan and the image disagree, fix the plan, or calibrate again.
+- Set a Level's height when the Source gives one. Change the Space Kind when the place turns out to be another kind. Set the Content Languages when the Source shows which language its names are in, and the Space's own Zone Categories when it names kinds of place the Space Kind does not suggest.
+- Set the brand colour (accent) only when the person gives one, and innerSpace only when the person names that Space.
+- Furniture: keep about 1 m clear in front of doors and 1.2 m walkways; a shelf against a Wall faces away from it, and along a slanted Wall takes the Wall's angle.
+- furnish_zone: choose desks in pairs only when the person chose.
+- For a camera Viewpoint, take the distance from frame_viewpoint rather than guessing it.`;
+
 /** How to work with the server, sent to the agent when it connects (docs/guides/mcp.md has the long form). */
 export const INSTRUCTIONS = `Builds a Draft of a Space from a design Source (a Figma frame or an image) for a person to review, and updates plans saved earlier from the person's own data.
 
 Work in this order:
 1. create_draft with the Space Kind (exhibition, office, store, warehouse, cafe, mall, storage, flat); ask if the Source doesn't make it clear.
 2. calibrate from a dimension shown on the Source. Never guess the scale: if the Source shows no known length, ask the person for one.
-3. attach_source with an image of the whole Source: a file path, or a URL such as the one the Figma MCP's get_screenshot returns.
-4. For a Figma frame, figma_extract first: it proposes Commands for layers named by the convention and lists the layers it skipped.
+3. attach_source with an image of the whole Source: a file path, or a URL such as the one the Figma MCP's get_screenshot returns (use it straight away: those links expire). For a Figma frame, take the whole frame at any resolution and pass the frame link as figmaUrl.
+4. For a Figma frame, figma_extract first: it proposes Commands for layers named by the convention and lists the layers it skipped. Check the Commands, apply them, then draw the skipped layers yourself from the screenshot.
 5. apply_commands in batches; convert every Source point with source_to_plan. Fix what is rejected and look at the Diagnostics.
 6. render_preview and compare with the Source underneath; fix and repeat until they match.
-7. flag every Element you are unsure of, with the reason: a guessed category, an exit read from a coloured mark, an Outline traced from a shadow.
+7. flag every Element you are unsure of, with the reason: a guessed category, an exit read from a coloured mark, an Outline traced from a shadow. Once the person has answered one, or you have fixed it, clear it (flag with done).
 8. save_document to the folder the person names, then report the folder, the scale used and the flags.
 
 To update a plan saved earlier from the person's own data (an exhibitor list, a booking export):
@@ -63,9 +76,13 @@ To make a camera tour for the 3D view (the Viewpoints of a Level, flown through 
 2. apply_commands with those Commands, in tour order. Name each one as the person would.
 3. render_preview: each camera shows as a numbered mark with a wedge towards a crossed target. Check the order and the directions, then save_document.
 
-To furnish a plan (furniture and pot plants, for looks in 3D): furnish_zone, with all the Zones of a Level in one call (zoneIds), for the Zones the person names or every Zone whose Category has a rule; ask before replacing Objects already there. render_preview, then save_document.
+To furnish a plan (furniture and pot plants, for looks in 3D): furnish_zone, with all the Zones of a Level in one call (zoneIds), for the Zones the person names or every Zone whose Category has a rule; ask before replacing Objects already there, and when its answer asks something (how to seat a small open space), ask the person. render_preview, then save_document.
 
-The Draft lives only in this server process: save it before ending.`;
+save_document goes to the folder the person names. After save_geojson, tell the person whether its coordinates are longitude and latitude or local metres, since a map shows a local file near 0°, 0°.
+
+The Draft lives only in this server process: save it before ending.
+
+${WORKING_NOTES}`;
 
 // A tool used out of order is the agent's mistake, so it is reported as a tool error, not a crash.
 const guarded =
@@ -199,7 +216,7 @@ export function createServer(
                 'Open a plan saved earlier, dropping the current Draft: a Draft folder or its ' +
                 'plan.json. The plan is checked as on any load; Elements that break an Invariant ' +
                 'are dropped and listed in repairs. Its Source image is found next to it. Returns ' +
-                'the Document; change it with apply_commands and write it back with save_document.',
+                'the Document.',
             inputSchema: {
                 path: z.string().describe('Folder holding plan.json, or the plan file itself'),
             },
@@ -224,9 +241,8 @@ export function createServer(
                 'Apply Commands to the Draft in order, as one undo step. If any is rejected, none ' +
                 'is applied, and the result names the first failing Command and the Invariants it ' +
                 'broke. On success, returns the Diagnostics (non-blocking problems) of the Draft. ' +
-                'Coordinates are metres, Y up (convert Source points with source_to_plan); ids are ' +
-                'yours to choose, and levelId is the one create_draft returned. The Commands, by ' +
-                'example:\n' +
+                "Coordinates are metres, Y up; ids are the caller's to choose, and levelId is a " +
+                "Level's id from the Document. The Commands, by example:\n" +
                 commandReference(),
             inputSchema: {
                 commands: z
@@ -254,9 +270,8 @@ export function createServer(
             },
             description:
                 'Return the Draft as a Document. A large plan can be more than one result ' +
-                'holds: ask for less with levelId (one Level), include (only some parts of each ' +
-                'Level) or summary (counts and Zone names, no geometry). With none, the whole ' +
-                'Document.',
+                'holds: levelId (one Level), include (only some parts of each Level) or summary ' +
+                '(counts and Zone names, no geometry) return less. With none, the whole Document.',
             inputSchema: {
                 levelId: z.string().optional().describe('Only this Level'),
                 include: z
@@ -309,7 +324,7 @@ export function createServer(
                 'each matched Zone. Nothing is applied. Unless exact, case, spaces and - _ . / are ' +
                 'ignored, so "A-12" matches "a12". Only one-to-one matches get Commands; the ' +
                 'result lists records naming no Zone, records naming several Zones, Zones named ' +
-                'by several records, and Zones no record names, for you to resolve with the person.',
+                'by several records, and Zones no record names.',
             inputSchema: {
                 rows: z
                     .array(z.record(z.string(), z.unknown()))
@@ -360,9 +375,8 @@ export function createServer(
                 'Set the scale of the Source: two points in Source units (Figma points or image ' +
                 'pixels, X right, Y down from the top-left corner) that are `distance` metres apart ' +
                 'in reality, and the size of the whole Source in the same units. The Source then ' +
-                'maps onto the plan with its bottom-left corner at the origin and Y up. Use a ' +
-                'dimension shown on the Source; if there is none, ask the person for one. Geometry ' +
-                'already drawn is not rescaled.',
+                'maps onto the plan with its bottom-left corner at the origin and Y up, and an ' +
+                'attached Source image is placed over it. Geometry already drawn is not rescaled.',
             inputSchema: {
                 p1: point.describe('First point, in Source units'),
                 p2: point.describe('Second point, in Source units'),
@@ -389,8 +403,7 @@ export function createServer(
                 openWorldHint: false,
             },
             description:
-                'Convert points from Source units to plan metres with the current calibration. ' +
-                'Use it for every coordinate taken from the Source rather than converting by hand.',
+                'Convert points from Source units to plan metres with the current calibration.',
             inputSchema: { points: z.array(point).min(1).describe('Points in Source units') },
         },
         guarded(({ points }) => json(session.toPlan(points))),
@@ -409,10 +422,8 @@ export function createServer(
             description:
                 'Show an image of the Source (PNG or JPEG) as a locked, half-transparent Underlay ' +
                 'under the Draft, placed by the calibration, so the reviewer sees the Draft over ' +
-                'the original. Pass either a local file path or an https URL to download, such ' +
-                "as the link the Figma MCP's get_screenshot returns (use it straight away: those " +
-                'links expire). For a Figma frame, take the whole frame at any resolution and ' +
-                'pass the frame link as figmaUrl. Replaces an earlier Source image.',
+                'the original. Takes either a local file path or an https URL to download; ' +
+                'figmaUrl records the Figma frame the image shows. Replaces an earlier Source image.',
             inputSchema: {
                 path: z.string().optional().describe('Path of the image file'),
                 url: z.string().optional().describe('https URL of the image, to download'),
@@ -443,15 +454,13 @@ export function createServer(
             },
             description:
                 'Mark something on the Draft for the reviewer to check, with the reason: a guessed ' +
-                'category or label, an unclear door, a Wall read from a faint line. Pass the id of ' +
-                'an Element (Wall, Wall Node, Opening, Zone, Obstacle) or of the Level, for its ' +
-                'Outline. Flag whatever you are not sure of; the reviewer works through the list. ' +
-                'Flags on Elements later deleted are dropped. Pass one flag, or several in flags ' +
-                '(all are added or, if one is wrong, none). The person sees them under To check ' +
-                'in the Editor and clears each when done. Once the person has answered one, or ' +
-                'you have fixed it, clear it with done, in a call of its own (all are cleared ' +
-                'or, if one has no flag, none). Answers with the flags added, those cleared and how many there are; ' +
-                'get_document shows them all.',
+                'category or label, an unclear door, a Wall read from a faint line. Takes the id ' +
+                'of an Element (Wall, Wall Node, Opening, Zone, Obstacle) or of the Level, for its ' +
+                'Outline. Flags on Elements later deleted are dropped. One flag, or several in ' +
+                'flags (all are added or, if one is wrong, none). The person sees them under To ' +
+                'check in the Editor and clears each when done. done clears flags, in a call of ' +
+                'its own (all are cleared or, if one has no flag, none). Answers with the flags ' +
+                'added, those cleared and how many there are; the Document holds them all.',
             inputSchema: {
                 elementId: z
                     .string()
@@ -666,8 +675,8 @@ export function createServer(
                 'Frame a camera for the 3D view: a Viewpoint looking at Zones (or at a point and ' +
                 'the radius around it) from a compass bearing and a tilt, as far away as it takes ' +
                 'for them to fill the view, as the 3D view frames a Level. Returns the Viewpoint ' +
-                'and the viewpoint.add Command that puts it last in the tour; nothing changes ' +
-                'until you apply it.',
+                'and the viewpoint.add Command that puts it last in the tour; it changes nothing ' +
+                'itself.',
             inputSchema: {
                 levelId: z.string(),
                 zoneIds: z.array(z.string()).optional().describe('The Zones to show'),
@@ -724,13 +733,12 @@ export function createServer(
                 'counter for a booth, plants for corridors), rows along its longest side, walkways ' +
                 'and doors kept clear, nothing that would be a Problem. Applies it as one undo ' +
                 'step and returns what was added with the Diagnostics; with dryRun, only says what ' +
-                'it would add. A Zone that already holds Objects is refused until the person ' +
-                'agrees to replace them (replace: true); Zones inside it keep theirs. Not for a ' +
-                'Restricted Zone or a Category without a rule. Check the result with render_preview. ' +
-                'To furnish many Zones, such as every stand of a hall, pass them all in zoneIds: ' +
-                'one call and one undo step; a Zone it cannot furnish is skipped with the reason, ' +
-                'and each runs along its longest side. When the answer has ask, put that question ' +
-                'to the person before going on.',
+                'it would add. A Zone that already holds Objects is refused unless replace is ' +
+                'true; Zones inside it keep theirs. Not for a Restricted Zone or a Category ' +
+                'without a rule. Many Zones, such as every stand of a hall, go in zoneIds: one ' +
+                'call and one undo step; a Zone it cannot furnish is skipped with the reason, and ' +
+                'each runs along its longest side. An answer may carry ask: a choice the rules ' +
+                'leave open, such as how to seat a small open space.',
             inputSchema: {
                 levelId: z.string(),
                 zoneId: z.string().optional().describe('The Zone to furnish'),
@@ -757,17 +765,13 @@ export function createServer(
                     .describe(
                         'Another mix of the rule’s variants, as Shuffle gives; same number, same layout',
                     ),
-                replace: z
-                    .boolean()
-                    .default(false)
-                    .describe('Replace the Objects the Zone holds; only once the person agreed'),
+                replace: z.boolean().default(false).describe('Replace the Objects the Zone holds'),
                 desks: z
                     .enum(['groups', 'pairs'])
                     .optional()
                     .describe(
                         'An open space: desks in groups of four (the default) or in pairs and ' +
-                            'single desks, which seat more in a small room. Set it only when the ' +
-                            'person chose; an answer with ask says when to ask them',
+                            'single desks, which seat more in a small room',
                     ),
                 dryRun: z.boolean().default(false).describe('Only say what it would add'),
             },
@@ -834,9 +838,8 @@ export function createServer(
             description:
                 'Write the Draft folder for the reviewer: plan.json and the Source image under ' +
                 'the name its Underlay refers to. Creates the folder if needed, anywhere this ' +
-                'process may write, so use the folder the person named. Never replaces a plan ' +
-                'unless overwrite is set. Report the folder path, the scale used and the Import ' +
-                'Flags to the person when done.',
+                'process may write. Never replaces a plan unless overwrite is set. Returns the ' +
+                'folder, the scale used and the Import Flags.',
             inputSchema: {
                 dir: z.string().describe('Folder to write the Draft into'),
                 overwrite: z
@@ -865,8 +868,8 @@ export function createServer(
                 'Write plan.geojson into a folder, for map and GIS tools such as QGIS or Mapbox: ' +
                 "each Level's outline, Walls, Openings, Zones, Obstacles and Connection Stops as " +
                 'GeoJSON Features. Coordinates are longitude and latitude when the Document has a ' +
-                'georeference (geo), and metres on the plan otherwise (coordinateSystem "local"); ' +
-                'tell the person which, since a map shows a local file near 0°, 0°.',
+                'georeference (geo), and metres on the plan otherwise (coordinateSystem "local", ' +
+                'which a map shows near 0°, 0°).',
             inputSchema: {
                 dir: z.string().describe('Folder to write plan.geojson into'),
                 overwrite: z
@@ -893,9 +896,9 @@ export function createServer(
                 'named by the convention into Commands in metres: "Outline" or "Floor", "Wall", ' +
                 '"Door", "Entrance", "Passage", "Emergency exit", "Column", "Shaft", "Void", ' +
                 '"Zone <label>", "Restricted <label>", a Zone Category such as "Booth A1", and ' +
-                '"Dimension 60 m" for the scale. Nothing is applied: check the Commands, apply them ' +
-                'with apply_commands, then draw the skipped layers yourself from the screenshot. ' +
-                'Calibrates from a Dimension layer when the Draft is not calibrated yet.',
+                '"Dimension 60 m" for the scale. Nothing is applied; layers it cannot read are ' +
+                'listed as skipped. Calibrates from a Dimension layer when the Draft is not ' +
+                'calibrated yet.',
             inputSchema: {
                 url: z.string().describe('Link to the Figma frame, with its node-id'),
             },

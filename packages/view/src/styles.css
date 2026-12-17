@@ -170,27 +170,6 @@
 .af-plan-controls .af-button {
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
 }
-/* The others stay square; the camera's Play or Pause, with its word, reaches out to the left. */
-.af-plan-controls {
-    align-items: flex-end;
-}
-.af-motion-toggle {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    height: calc(1.4em + 10px);
-    font-weight: 600;
-}
-.af-motion-toggle[data-moving] {
-    color: var(--af-on-accent);
-    background: var(--af-accent);
-    border-color: var(--af-accent);
-}
-.af-large .af-motion-toggle {
-    height: 52px;
-    padding-inline: 16px;
-    font-size: 18px;
-}
 
 .af-view-switch {
     display: flex;

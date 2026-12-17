@@ -80,6 +80,7 @@ import { ToCheckPanel } from './ToCheckPanel.tsx';
 import { toCheck } from '../document/toCheck.ts';
 import { toolHint } from '../interaction/toolHint.ts';
 import { ViewpointsPanel } from './ViewpointsPanel.tsx';
+import { useTour } from './useTour.ts';
 import { viewpointMarks } from '../document/viewpoints.ts';
 import { HerePrompt, type HereLink } from './HereValue.tsx';
 import { cachedInnerSpaces, type InnerSpaceSource } from '../document/innerSpaces.ts';
@@ -450,6 +451,7 @@ export function AreaformEditor({
     /** The brand colour Objects take in 3D: the page's, else the plan's; none keeps them grey. */
     const brand = pageAccent(root.current) ?? doc?.accent;
     const stage = useRef<HTMLDivElement>(null);
+    const tour = useTour(level, in3d ? renderer3d : null, stage);
     // The Level's Viewpoints as numbered camera marks over the tool's own overlay.
     const overlay = useMemo(() => {
         const marks = viewpointMarks(level, markSize(level));
@@ -638,6 +640,9 @@ export function AreaformEditor({
                                     onFit={() =>
                                         in3d ? renderer3d?.fitLevel() : renderer?.fitLevel()
                                     }
+                                    // The same Play / Pause as on a client's page, for the tour.
+                                    motion={tour.motion}
+                                    onMotionToggle={tour.toggle}
                                 />
                                 {state?.message && <div className="af-toast">{state.message}</div>}
                                 {state && toolHint(state) && (
@@ -879,7 +884,7 @@ export function AreaformEditor({
                                             editor={editor}
                                             level={level}
                                             renderer3d={in3d ? renderer3d : null}
-                                            stage={stage}
+                                            tour={tour}
                                         />
                                     </Section>
                                     <Section

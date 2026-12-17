@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { Fetch } from './figma/figma.ts';
-import { createServer, INSTRUCTIONS, type ServerOptions } from './server.ts';
+import { createServer, INSTRUCTIONS, WORKING_NOTES, type ServerOptions } from './server.ts';
+import { descriptionProblems, TOOL_NAMES } from './toolDescriptions.ts';
 import { png } from './testImages.ts';
 
 async function connect(options: ServerOptions = {}) {
@@ -98,6 +99,18 @@ describe('createServer', () => {
         const { tools } = await client.listTools();
         const apply = tools.find((t) => t.name === 'apply_commands')!;
         expect(apply.description).toContain('"type":"opening.add"');
+    });
+
+    // Claude's connector directory: a tool's description says what it does, with no word on
+    // other tools or on how to behave; that goes in the instructions (2026-12-17).
+    it('describes each tool on its own, with no other tool or advice in it', async () => {
+        const { client } = await connect();
+        const { tools } = await client.listTools();
+        for (const tool of tools) {
+            expect(TOOL_NAMES, 'a new tool goes in TOOL_NAMES').toContain(tool.name);
+            expect(descriptionProblems(tool), tool.name).toEqual([]);
+        }
+        expect(client.getInstructions()).toContain(WORKING_NOTES);
     });
 
     it('reports a missing Draft as a tool error', async () => {

@@ -72,7 +72,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "A Zone. category: one of the Preset's Zone Categories (create_draft lists them); restricted: true for a walkable area where nothing may be placed (aisles, fire lanes); walkAround: true for a Zone visitors' routes go around, not through (booths, bays; set from the category when it says so); label is shown on the plan.",
+        note: "A Zone. category: one of the Preset's Zone Categories; restricted: true for a walkable area where nothing may be placed (aisles, fire lanes); walkAround: true for a Zone visitors' routes go around, not through (booths, bays: the Preset's Zone Categories with walkAround: true); label is shown on the plan.",
         command: {
             type: 'zone.add',
             levelId: LEVEL,
@@ -111,7 +111,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: `Furniture or a pot plant standing on the floor, for looks only: it never changes routes. type is one of the built-in catalogue's (width × depth × height, metres, at rotation 0): ${OBJECT_TYPES.map((t) => `${t.id} ${t.footprint[0]}×${t.footprint[1]}×${t.height}`).join(', ')}. position is the centre of its footprint; rotation is degrees counter-clockwise, any angle (kept within 0 to 360, to a tenth): at 0 its front (a desk's knee side, a shelf's open side, a counter's customer side) faces −Y, 90 +X, 180 +Y, 270 −X, so a shelf against a Wall faces away from it; along a slanted Wall, use the Wall's angle. Keep about 1 m clear in front of doors and 1.2 m walkways. object.update moves or turns one, object.delete removes it.`,
+        note: `Furniture or a pot plant standing on the floor, for looks only: it never changes routes. type is one of the built-in catalogue's (width × depth × height, metres, at rotation 0): ${OBJECT_TYPES.map((t) => `${t.id} ${t.footprint[0]}×${t.footprint[1]}×${t.height}`).join(', ')}. position is the centre of its footprint; rotation is degrees counter-clockwise, any angle (kept within 0 to 360, to a tenth): at 0 its front (a desk's knee side, a shelf's open side, a counter's customer side) faces −Y, 90 +X, 180 +Y, 270 −X. object.update moves or turns one, object.delete removes it.`,
         command: {
             type: 'object.add',
             levelId: LEVEL,
@@ -119,7 +119,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "Changes to a Zone's fields (label, category, restricted, walkAround, innerSpace, shape, …); innerSpace: { space, fit? } names another Space shown inside the Zone, such as a shop's own plan in a mall's unit, with fit { x, y, rotation } placing its coordinates in this one (rotation in radians); set it only when the person names that Space. opening.update, obstacle.update and wall.update (thickness) work the same way with their own id field.",
+        note: "Changes to a Zone's fields (label, category, restricted, walkAround, innerSpace, shape, …); innerSpace: { space, fit? } names another Space shown inside the Zone, such as a shop's own plan in a mall's unit, with fit { x, y, rotation } placing its coordinates in this one (rotation in radians). opening.update, obstacle.update and wall.update (thickness) work the same way with their own id field.",
         command: {
             type: 'zone.update',
             levelId: LEVEL,
@@ -128,22 +128,22 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "A Level's fields: name, elevation (metres of its floor above the ground) and height (floor to ceiling in metres; create_space takes the Space Kind's usual one, so set it when the Source gives one: its Walls are drawn that tall in 3D).",
+        note: "A Level's fields: name, elevation (metres of its floor above the ground) and height (floor to ceiling in metres, the Space Kind's usual one at first; its Walls are drawn that tall in 3D).",
         command: { type: 'level.update', levelId: LEVEL, changes: { height: 3.05 } },
     },
     {
-        note: 'The Space Kind: exhibition | office | store | warehouse | cafe | mall | storage | flat. It picks the Zone Categories offered and the Furnish rules; change it when the Space turns out to be another kind than first read. Zones keep their categories.',
+        note: 'The Space Kind: exhibition | office | store | warehouse | cafe | mall | storage | flat. It picks the Zone Categories offered and the Furnish rules. Zones keep their categories when it changes.',
         command: { type: 'space.update', changes: { kind: 'office' } },
     },
     {
-        note: "The Content Languages the plan's text is in: label and name fields are in the default; others are offered as translations. BCP 47 tags. Set it when the source shows which language its names are in.",
+        note: "The Content Languages the plan's text is in: label and name fields are in the default; others are offered as translations. BCP 47 tags.",
         command: {
             type: 'space.update',
             changes: { languages: { default: 'en', others: ['pl'] } },
         },
     },
     {
-        note: `The Space's own Zone Categories, read before the built-in ones: id (what a Zone's category stores), label (its name in the default language; translate it with text.set and a category target), color (#rrggbb, the Zones' fill) and icon (an id from the collection: ${Object.keys(iconCollection).join(', ')}). One with a built-in id (wc, cafe, …) renames or recolours it. Use it when the source names kinds of place the Space Kind does not suggest. The whole list is set at once.`,
+        note: `The Space's own Zone Categories, read before the built-in ones: id (what a Zone's category stores), label (its name in the default language; translate it with text.set and a category target), color (#rrggbb, the Zones' fill) and icon (an id from the collection: ${Object.keys(iconCollection).join(', ')}). One with a built-in id (wc, cafe, …) renames or recolours it. The whole list is set at once.`,
         command: {
             type: 'space.update',
             changes: {
@@ -152,7 +152,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "The owner's brand colour, #rrggbb: what visitors see on pressed buttons, the route and Objects outside any Zone. Set it only when the person gives one; undefined goes back to Areaform's own.",
+        note: "The owner's brand colour, #rrggbb: what visitors see on pressed buttons, the route and Objects outside any Zone; undefined goes back to Areaform's own.",
         command: { type: 'space.update', changes: { accent: '#c2410c' } },
     },
     {
@@ -165,7 +165,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: "A camera for the 3D view's tour, last in the Level's order (or at index). target is the floor point it looks at; bearing and tilt are degrees: bearing is the compass direction it looks towards (0 north, 90 east), tilt goes from 0 (straight down) to 87 (just above the floor). Get the distance from frame_viewpoint rather than guessing it. viewpoint.update, viewpoint.move (to index) and viewpoint.delete take a viewpointId.",
+        note: "A camera for the 3D view's tour, last in the Level's order (or at index). target is the floor point it looks at; bearing and tilt are degrees: bearing is the compass direction it looks towards (0 north, 90 east), tilt goes from 0 (straight down) to 87 (just above the floor); distance is metres from the target. viewpoint.update, viewpoint.move (to index) and viewpoint.delete take a viewpointId.",
         command: {
             type: 'viewpoint.add',
             levelId: LEVEL,
