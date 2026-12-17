@@ -16,6 +16,8 @@
    right. 44px (plus its line) on one row: 6px above and below a 32px tray, 28px for the rest. */
 .af-toolbar {
     grid-area: toolbar;
+    /* For the picked tool's name, shown only where the toolbar has room (below). */
+    container: af-toolbar / inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 4px 12px;
@@ -87,6 +89,43 @@
     background: var(--af-bg);
     border-color: var(--af-border);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--af-text) 8%, transparent);
+}
+
+/* The picked tool stands out (owner, 2026-12-17): filled with the accent, its icon on it, and its
+   name beside the icon where the toolbar is wide enough, so nothing wraps on a narrow Editor. The
+   button grows into its name, so the tools after it slide over rather than jump (where supported). */
+.af-toolbar .af-tool-button {
+    interpolate-size: allow-keywords;
+    transition:
+        width 160ms ease-out,
+        background-color 120ms ease-out,
+        color 120ms ease-out;
+}
+.af-toolbar .af-tool-button[aria-pressed='true'],
+.af-toolbar .af-tool-button[aria-pressed='true']:hover:not(:disabled) {
+    color: var(--af-on-accent, #ffffff);
+    background: var(--af-accent);
+    border-color: var(--af-accent);
+}
+.af-tool-name {
+    display: none;
+}
+@container af-toolbar (min-width: 900px) {
+    .af-toolbar .af-tool-button[aria-pressed='true'] {
+        gap: 6px;
+        width: auto;
+        padding: 0 10px 0 6px;
+    }
+    .af-tool-name {
+        display: inline;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .af-toolbar .af-tool-button {
+        transition: none;
+    }
 }
 
 .af-toolbar .af-tool-tray .af-button {
@@ -655,6 +694,30 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* What the tool in hand does, a quiet line at the plan's bottom-left (interaction/toolHint.ts);
+   clear of the plan's buttons at the right, and gone while a tool's toast shows. */
+.af-tool-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    max-width: calc(100% - 96px);
+    margin: 0;
+    padding: 5px 10px;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--af-muted, #77776f);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: rgb(255 255 255 / 85%);
+    border: 1px solid var(--af-border, #deded8);
+    border-radius: var(--af-radius);
+    pointer-events: none;
+}
+.af-tool-hint strong {
+    font-weight: 600;
+    color: var(--af-text);
 }
 
 .af-toast {

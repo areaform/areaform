@@ -35,6 +35,8 @@ export const pl: Messages = {
     'plan.fitTitle': 'Dopasuj cały poziom do ekranu',
     'plan.pauseMotion': 'Zatrzymaj kamerę',
     'plan.playMotion': 'Uruchom kamerę',
+    'plan.pauseShort': 'Pauza',
+    'plan.playShort': 'Start',
     'attribution.madeWith': 'Stworzone w Areaform',
     'gestures.wheelMac':
         'Użyj ⌘ lub Ctrl + przewijania, aby powiększyć plan, i przeciągnij, aby go przesunąć',

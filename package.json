@@ -20,6 +20,7 @@
         "e2e": "pnpm --filter \"./apps/**\" --workspace-concurrency=1 --no-bail e2e",
         "coverage": "vitest run --coverage",
         "build": "pnpm -r build",
+        "samples:format": "node packages/samples/src/format.ts",
         "docs:api": "typedoc",
         "size": "node scripts/size/check.ts",
         "prepare": "husky"

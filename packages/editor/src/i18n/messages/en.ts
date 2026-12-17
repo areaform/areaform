@@ -331,6 +331,22 @@ export const en = {
     'create.submit': 'Create',
 
     // Messages from tools
+    // The line under the plan: what the tool in hand does
+    'hint.select': 'Click to select, Shift+click to add. Drag on an empty spot to select in a box.',
+    'hint.selected':
+        'Drag to move. Delete removes, Esc clears the selection, ⌘D or Ctrl+D duplicates.',
+    'hint.wall':
+        'Click where the Wall starts, then at each corner. Type a length and Enter to place it; Esc finishes.',
+    'hint.shapeRectangle': 'Drag from one corner to the opposite one.',
+    'hint.shapePolygon':
+        'Click each corner; Enter or a click on the first corner closes it, Esc stops.',
+    'hint.door': 'Click on a Wall to put the opening there.',
+    'hint.outline': 'Drag a corner to move it. Delete removes the highlighted corner.',
+    'hint.outlineHole': 'Click each corner of the hole; Enter closes it, Esc stops.',
+    'hint.ruler': 'Click two points to measure between them; Esc clears.',
+    'hint.object': 'Pick a card in the catalogue to place it, or click an Object to move it.',
+    'hint.objectPlacing':
+        'Click to place it; near a Wall it stands against it. R turns it, Esc stops.',
     'message.cannotPaste': 'Cannot paste here.',
     'message.holesOverlap': 'Holes must not overlap.',
 

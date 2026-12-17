@@ -22,7 +22,6 @@ import {
     sortDraftFiles,
     type BuiltInLocale,
 } from '@areaform/editor';
-import { stressSpace } from '@areaform/core/testing';
 import {
     worldToScreen,
     type AssetResolver,
@@ -36,23 +35,17 @@ import { compactJSON } from './compactJSON.ts';
 import { Menu, MenuSeparator } from './Menu.tsx';
 import { Toast } from './Toast.tsx';
 import { offersSignUp, SIGN_UP_URL, SignUpCard, signUpClosed } from './SignUpCard.tsx';
-import { sampleExpo } from './sampleExpo.ts';
-import { sampleOffice } from './sampleOffice.ts';
+import {
+    bundledDemo,
+    DEMOS,
+    isBundled,
+    isDemo,
+    loadDemo,
+    sampleFileOf,
+    type Demo,
+} from './demos.ts';
 import { demoLabels, demoTheme } from './demoTheme.ts';
 import { createStore, type KeyValueStorage, type Prefs } from './storage.ts';
-
-type Demo = 'expo' | 'office' | 'stress';
-
-// In the order of the demo buttons: the Office first, as the plan the playground opens with.
-const DEMO_NAMES: Record<Demo, string> = { office: 'Office', expo: 'Expo', stress: 'Stress' };
-/** What each demo shows, beside its name in the Demos menu. */
-const DEMO_HINTS: Record<Demo, string> = {
-    office: 'Three Levels and a camera tour',
-    expo: 'A hall with 40 booths',
-    stress: '5,000 booths, 10,000 Walls',
-};
-
-const isDemo = (name: string | null): name is Demo => name !== null && name in DEMO_NAMES;
 
 const STATUS_COLOURS: Record<string, string> = {
     available: '#bfe5c0',
@@ -67,12 +60,6 @@ const statusResolver: StyleResolver = (ref, element) => {
     const fill = typeof status === 'string' ? STATUS_COLOURS[status] : undefined;
     return fill ? { fill } : undefined;
 };
-
-function demo(name: Demo): AreaformDocument {
-    if (name === 'expo') return sampleExpo();
-    if (name === 'office') return sampleOffice();
-    return stressSpace({ booths: 5000, walls: 10000 });
-}
 
 /**
  * The View's Plugins, imported only when the View starts: the tooltip card, and Wayfinding with
@@ -199,20 +186,26 @@ interface Startup {
     stored: AreaformDocument | null;
     canRevert: boolean;
     notice: string | null;
+    /** A `?sample=` demo fetched when the page opens: the Office shows until it is in. */
+    pendingDemo?: Demo;
 }
 
 /** The saved plan if it loads, otherwise the Office demo, keeping an unreadable saved copy. */
 function startup(): Startup {
     const sample = params.get('sample');
     if (isDemo(sample)) {
-        const doc = demo(sample);
+        if (!isBundled(sample)) {
+            const doc = bundledDemo('office');
+            return { doc, stored: doc, canRevert: false, notice: null, pendingDemo: sample };
+        }
+        const doc = bundledDemo(sample);
         return { doc, stored: doc, canRevert: false, notice: null };
     }
     const saved = store.loadDocument();
     if (saved.status === 'loaded') {
         return { doc: saved.doc, stored: saved.doc, canRevert: true, notice: null };
     }
-    const doc = demo('office');
+    const doc = bundledDemo('office');
     if (saved.status === 'unreadable') {
         const notice = `${saved.message} The Office demo is open; the saved copy is kept until you change something.`;
         return { doc, stored: doc, canRevert: false, notice };
@@ -374,12 +367,21 @@ export function App() {
         if (unsaved) setConfirmation({ message, action, run });
         else run();
     };
-    const loadDemo = (name: Demo) =>
-        replace(
-            demo(name),
-            `Replace the current plan with the ${DEMO_NAMES[name]} demo? Your unsaved changes will be lost; Export first to keep a copy.`,
-            'Replace',
+    /** Opens a demo from the Demos menu or `?sample=`, asking first as `replace` does. */
+    const pickDemo = (name: Demo) =>
+        loadDemo(name).then(
+            (next) =>
+                replace(
+                    next,
+                    `Replace the current plan with the ${DEMOS[name].name} demo? Your unsaved changes will be lost; Export first to keep a copy.`,
+                    'Replace',
+                ),
+            (error: unknown) => setNotice(error instanceof Error ? error.message : String(error)),
         );
+    // A `?sample=` demo fetched when the page opens takes the Office's place once it is in.
+    useEffect(() => {
+        if (initial.pendingDemo) void pickDemo(initial.pendingDemo);
+    }, []);
     const revert = () => {
         const saved = store.loadDocument();
         if (saved.status !== 'loaded') return setNotice('There is no saved plan to go back to.');
@@ -397,7 +399,10 @@ export function App() {
         const url = URL.createObjectURL(new Blob([text], { type }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = `${doc.name || 'areaform'}.${extension}`;
+        // On `pnpm dev`, a demo's plan goes out under its file's name in samples/, to replace it
+        // as it is (samples/README.md); visitors to the site's playground get the plan's name.
+        const file = import.meta.env.DEV && extension === 'json' ? sampleFileOf(doc.id) : undefined;
+        link.download = `${file ?? (doc.name || 'areaform')}.${extension}`;
         link.click();
         URL.revokeObjectURL(url);
     };
@@ -490,17 +495,17 @@ export function App() {
                 <span className="bar-group">
                     <Menu label="Demos" title="Open a demo plan in place of this one">
                         {(close) =>
-                            (Object.keys(DEMO_NAMES) as Demo[]).map((name) => (
+                            (Object.keys(DEMOS) as Demo[]).map((name) => (
                                 <button
                                     key={name}
                                     role="menuitem"
                                     onClick={() => {
                                         close();
-                                        loadDemo(name);
+                                        void pickDemo(name);
                                     }}
                                 >
-                                    {DEMO_NAMES[name]}
-                                    <span className="menu-hint">{DEMO_HINTS[name]}</span>
+                                    {DEMOS[name].name}
+                                    <span className="menu-hint">{DEMOS[name].hint}</span>
                                 </button>
                             ))
                         }

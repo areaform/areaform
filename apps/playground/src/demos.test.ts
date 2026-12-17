@@ -2,7 +2,10 @@ import { diagnose } from '@areaform/core';
 import { objectType } from '@areaform/objects';
 import { describe, expect, it } from 'vitest';
 import { toCheck } from '@areaform/editor';
-import { sampleOffice } from './sampleOffice.ts';
+import { readFileSync } from 'node:fs';
+import { bundledDemo, DEMOS, sampleFileOf, type Demo } from './demos.ts';
+
+const sampleOffice = () => bundledDemo('office');
 
 describe('the Office demo', () => {
     it('loads three Levels joined by stairs, lifts and a car ramp, with no Diagnostics', () => {
@@ -32,5 +35,18 @@ describe('the Office demo', () => {
         const ground = sampleOffice().levels[0]!;
 
         expect(ground.underlays.map((u) => u.src)).toEqual(['sample-office-source.png']);
+    });
+});
+
+describe('the Demos menu', () => {
+    it('knows each file in samples/ by its Document id, so Export names it as the file', () => {
+        for (const name of Object.keys(DEMOS) as Demo[]) {
+            if (name === 'stress') continue;
+            const file = new URL(`../../../samples/${name}.json`, import.meta.url);
+            const { id } = JSON.parse(readFileSync(file, 'utf8')) as { id: string };
+            expect(DEMOS[name].id, name).toBe(id);
+            expect(sampleFileOf(id)).toBe(name);
+        }
+        expect(sampleFileOf('a-plan-of-your-own')).toBeUndefined();
     });
 });
