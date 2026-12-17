@@ -351,6 +351,24 @@ export const pl: EditorMessages = {
     'create.language': 'Język tekstów',
     'create.submit': 'Utwórz',
 
+    // The line under the plan: what the tool in hand does
+    'hint.select':
+        'Kliknij, aby zaznaczyć, Shift+klik dodaje. Przeciągnij na pustym miejscu, aby zaznaczyć ramką.',
+    'hint.selected':
+        'Przeciągnij, aby przesunąć. Delete usuwa, Esc czyści zaznaczenie, ⌘D lub Ctrl+D powiela.',
+    'hint.wall':
+        'Kliknij, gdzie zaczyna się ściana, potem w każdym narożniku. Wpisz długość i Enter; Esc kończy.',
+    'hint.shapeRectangle': 'Przeciągnij od jednego narożnika do przeciwległego.',
+    'hint.shapePolygon':
+        'Klikaj kolejne narożniki; Enter lub klik w pierwszy zamyka kształt, Esc przerywa.',
+    'hint.door': 'Kliknij ścianę, aby wstawić w niej otwór.',
+    'hint.outline': 'Przeciągnij narożnik, aby go przesunąć. Delete usuwa podświetlony narożnik.',
+    'hint.outlineHole': 'Klikaj narożniki otworu; Enter zamyka, Esc przerywa.',
+    'hint.ruler': 'Kliknij dwa punkty, aby zmierzyć odległość; Esc czyści.',
+    'hint.object':
+        'Wybierz kartę w katalogu, aby ją postawić, lub kliknij obiekt, aby go przesunąć.',
+    'hint.objectPlacing':
+        'Kliknij, aby postawić; przy ścianie stanie przy niej. R obraca, Esc kończy.',
     'message.cannotPaste': 'Nie można tu wkleić.',
     'message.holesOverlap': 'Otwory nie mogą na siebie nachodzić.',
 

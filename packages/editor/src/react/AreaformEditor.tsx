@@ -78,6 +78,7 @@ import { LocationPanel } from './LocationPanel.tsx';
 import { ProblemsPanel, useProblems } from './ProblemsPanel.tsx';
 import { ToCheckPanel } from './ToCheckPanel.tsx';
 import { toCheck } from '../document/toCheck.ts';
+import { toolHint } from '../interaction/toolHint.ts';
 import { ViewpointsPanel } from './ViewpointsPanel.tsx';
 import { viewpointMarks } from '../document/viewpoints.ts';
 import { HerePrompt, type HereLink } from './HereValue.tsx';
@@ -235,6 +236,9 @@ const TOOLS = SHORTCUTS.flatMap((s) =>
         ? [{ name: s.action.tool as PickableTool & IconName, label: s.label, keys: s.keys[0]! }]
         : [],
 );
+
+/** A tool's name, as its button says it, for the line under the plan. */
+const toolLabel = (tool: ToolName) => TOOLS.find((t) => t.name === tool)?.label ?? 'tool.select';
 
 /** A button's tooltip and `aria-keyshortcuts` for its keys. */
 const withKeys = (
@@ -636,6 +640,13 @@ export function AreaformEditor({
                                     }
                                 />
                                 {state?.message && <div className="af-toast">{state.message}</div>}
+                                {state && toolHint(state) && (
+                                    <p className="af-tool-hint">
+                                        <strong>{i18n.t(toolLabel(state.tool))}</strong>
+                                        {' · '}
+                                        {i18n.t(toolHint(state)!)}
+                                    </p>
+                                )}
                                 {controller && state?.calibration && (
                                     <CalibrationPrompt controller={controller} state={state} />
                                 )}
@@ -1005,7 +1016,7 @@ function Toolbar({
                         <Fragment key={t.name}>
                             {divided && <span className="af-toolbar-divider" aria-hidden="true" />}
                             <button
-                                className="af-button af-icon-button"
+                                className="af-button af-icon-button af-tool-button"
                                 aria-label={label}
                                 aria-pressed={state.tool === t.name}
                                 disabled={view === '3d'}
@@ -1015,6 +1026,12 @@ function Toolbar({
                                 onClick={() => controller.setTool(t.name)}
                             >
                                 <Icon name={t.name} />
+                                {/* The picked tool's name beside its icon, where the toolbar has room. */}
+                                {state.tool === t.name && (
+                                    <span className="af-tool-name" aria-hidden="true">
+                                        {label}
+                                    </span>
+                                )}
                             </button>
                         </Fragment>
                     );

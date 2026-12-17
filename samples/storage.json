@@ -1,0 +1,3902 @@
+{
+    "$schema": "https://areaform.app/schema/v1/document.json",
+    "schemaVersion": 1,
+    "id": "d13127b4-efbc-49fb-bc4f-6de68c9637fb",
+    "name": "Boxwell Storage",
+    "kind": "storage",
+    "units": "m",
+    "grid": {
+        "step": 0.25,
+        "snap": true
+    },
+    "levels": [
+        {
+            "id": "level-0",
+            "name": "Ground floor",
+            "ordinal": 0,
+            "elevation": 0,
+            "height": 3,
+            "outline": {
+                "outer": [
+                    [0, -14],
+                    [30, -14],
+                    [30, 16],
+                    [0, 16]
+                ]
+            },
+            "wallNodes": [
+                {
+                    "id": "cefbf601-0022-40ae-b3e8-7e3c9d82ce1f",
+                    "position": [0, 0]
+                },
+                {
+                    "id": "f6c2c41b-f3c0-4ccd-86dc-4f6f173b69f3",
+                    "position": [30, 0]
+                },
+                {
+                    "id": "cded73a0-97b2-4d42-b1af-7cdf64e09474",
+                    "position": [30, 16]
+                },
+                {
+                    "id": "aa9a1cee-f0de-4446-8b45-88939a94bce6",
+                    "position": [0, 16]
+                },
+                {
+                    "id": "acf828bb-16d5-4131-b135-3c27b1f864ec",
+                    "position": [0, 6]
+                },
+                {
+                    "id": "c4ee52d9-442a-4352-a5ae-13afd6f52fcb",
+                    "position": [30, 6]
+                },
+                {
+                    "id": "7d620371-1444-4476-a897-c7df30ff36b3",
+                    "position": [1.6, 6]
+                },
+                {
+                    "id": "78ad1c89-f758-4b4a-8693-330ca61a5e07",
+                    "position": [1.6, 10]
+                },
+                {
+                    "id": "b7c8983a-a40b-4bc5-b181-97c49609ef1c",
+                    "position": [3.2, 6]
+                },
+                {
+                    "id": "d32b4a34-dfbc-426a-a778-20fe23f71720",
+                    "position": [3.2, 10]
+                },
+                {
+                    "id": "345c7e49-a539-43f9-b41c-4d5f07994cf5",
+                    "position": [4.800000000000001, 6]
+                },
+                {
+                    "id": "9969287f-ab9e-4191-83e1-3a104fa8d1b7",
+                    "position": [4.800000000000001, 10]
+                },
+                {
+                    "id": "26321848-339b-4195-83c6-b88c1f408d58",
+                    "position": [6.4, 6]
+                },
+                {
+                    "id": "f3f93fb8-4865-4d27-a357-3112dc2ca20f",
+                    "position": [6.4, 10]
+                },
+                {
+                    "id": "c0412741-f748-4953-ae3c-5a44d6864fef",
+                    "position": [8, 6]
+                },
+                {
+                    "id": "f2807520-06d6-4286-9bbd-755b5615c676",
+                    "position": [8, 10]
+                },
+                {
+                    "id": "2df9751a-c7ca-4140-8d9e-f76a31e31356",
+                    "position": [10, 6]
+                },
+                {
+                    "id": "196aef5f-7271-4a05-9c08-76173564d81e",
+                    "position": [10, 10]
+                },
+                {
+                    "id": "a20ceb02-7812-40df-9c54-4e8e9b750815",
+                    "position": [11.5, 6]
+                },
+                {
+                    "id": "a671ce25-703d-4a26-9d1f-f185bdeed661",
+                    "position": [11.5, 10]
+                },
+                {
+                    "id": "564a1d93-fb4b-48ff-afae-e866bd0e55cc",
+                    "position": [13, 6]
+                },
+                {
+                    "id": "12076597-c614-4362-9d98-21443fb88493",
+                    "position": [13, 10]
+                },
+                {
+                    "id": "e0039166-3cb9-4f6b-b8b8-60fa07f6bdb8",
+                    "position": [14.5, 6]
+                },
+                {
+                    "id": "94e9a4b4-52c5-4d6f-97e2-16944b357d72",
+                    "position": [14.5, 10]
+                },
+                {
+                    "id": "41210c8b-e1c6-447c-9874-3f7b6c8c1494",
+                    "position": [16, 6]
+                },
+                {
+                    "id": "471c08d6-4abb-42d5-ac84-2f9d435f8f64",
+                    "position": [16, 10]
+                },
+                {
+                    "id": "9c577f53-ca60-4b6b-827e-42838a3c34d4",
+                    "position": [17.5, 6]
+                },
+                {
+                    "id": "4aecc43d-cddd-43dc-af96-e373f58d405f",
+                    "position": [17.5, 10]
+                },
+                {
+                    "id": "4646fef7-5b67-46fb-9236-d6db296ced0b",
+                    "position": [19, 6]
+                },
+                {
+                    "id": "eacf1639-e2ba-4cde-8fc4-81679bb18da8",
+                    "position": [19, 10]
+                },
+                {
+                    "id": "7e4bb930-c23b-4e2c-85f3-523da4cf85d0",
+                    "position": [20.5, 6]
+                },
+                {
+                    "id": "ed6fa7b9-95a8-4528-a9aa-c39ef9e70add",
+                    "position": [20.5, 10]
+                },
+                {
+                    "id": "0f278f8f-c570-47fa-8e24-fc5d5723eac7",
+                    "position": [22, 6]
+                },
+                {
+                    "id": "b842cee3-61e4-4633-8ee3-3e42dd8f59f6",
+                    "position": [22, 10]
+                },
+                {
+                    "id": "82773de5-d361-4cae-8b00-37cd7254bd8e",
+                    "position": [24, 6]
+                },
+                {
+                    "id": "484aa665-b3c8-4024-a410-3f0403b26897",
+                    "position": [24, 10]
+                },
+                {
+                    "id": "0f970f5c-a408-47b3-95f4-d8948e99955b",
+                    "position": [27, 6]
+                },
+                {
+                    "id": "84be1070-7f3c-4dc8-b1b6-f357350559b1",
+                    "position": [27, 10]
+                },
+                {
+                    "id": "4509d0eb-5711-4d28-a538-f628b1fbde01",
+                    "position": [3, 12]
+                },
+                {
+                    "id": "1c33bbc7-4dd0-4ef9-a07c-531bfbf58b9f",
+                    "position": [3, 16]
+                },
+                {
+                    "id": "dfef2243-e620-41ad-ac5e-dd32a866d75d",
+                    "position": [6, 12]
+                },
+                {
+                    "id": "cdeb16ff-3c0e-44d6-b552-15de7900cfed",
+                    "position": [6, 16]
+                },
+                {
+                    "id": "9f85d78c-d1a1-4c86-8168-b2801286ede2",
+                    "position": [9, 12]
+                },
+                {
+                    "id": "7348cdeb-1ed0-41db-9ba9-29668237a5f0",
+                    "position": [9, 16]
+                },
+                {
+                    "id": "0bc3d1ce-dc76-4463-b88d-2b54eaa49892",
+                    "position": [12, 12]
+                },
+                {
+                    "id": "19a2b9e1-5e6c-4e12-ac07-480b1d9ce165",
+                    "position": [12, 16]
+                },
+                {
+                    "id": "b4f1a65e-da1f-4154-8a6c-08630aee8123",
+                    "position": [13.5, 12]
+                },
+                {
+                    "id": "3017883e-bb24-45c7-bbb5-07f368945825",
+                    "position": [13.5, 16]
+                },
+                {
+                    "id": "f0484e97-4e91-464d-b68b-366d7b992f3d",
+                    "position": [15, 12]
+                },
+                {
+                    "id": "1d299dbd-3e56-42fa-a4c4-e3d07fe0cf23",
+                    "position": [15, 16]
+                },
+                {
+                    "id": "09c8ee74-ca5a-4bc6-b3cc-d18186f5076f",
+                    "position": [16.5, 12]
+                },
+                {
+                    "id": "75d0267c-33bd-4ab2-b53f-e25833719d8c",
+                    "position": [16.5, 16]
+                },
+                {
+                    "id": "4d90e752-9e52-4ead-ba05-dd6a7e5fdd50",
+                    "position": [18, 12]
+                },
+                {
+                    "id": "a9e6488c-3a64-432e-a04d-6371e98c9d92",
+                    "position": [18, 16]
+                },
+                {
+                    "id": "a5f78949-24b0-4345-85e6-77a68acee380",
+                    "position": [19.5, 12]
+                },
+                {
+                    "id": "7751a228-0c69-44cf-92a2-dd96c75d71c5",
+                    "position": [19.5, 16]
+                },
+                {
+                    "id": "cab7027d-f0b0-4a80-b495-848119b160b7",
+                    "position": [21, 12]
+                },
+                {
+                    "id": "590aa369-630c-46ae-9563-4c5b38c6650c",
+                    "position": [21, 16]
+                },
+                {
+                    "id": "1e2978a9-962e-40ce-add9-94c1b0b4acfe",
+                    "position": [22.5, 12]
+                },
+                {
+                    "id": "bc61b914-22fd-4a32-b468-9e75944a7444",
+                    "position": [22.5, 16]
+                },
+                {
+                    "id": "378213e6-7d7a-4410-9c44-89a48113f235",
+                    "position": [24, 12]
+                },
+                {
+                    "id": "f6801c99-15a3-4b7e-b1b2-43d0810d2602",
+                    "position": [24, 16]
+                },
+                {
+                    "id": "13d58329-01a3-45ec-a61e-392074403dfe",
+                    "position": [27, 12]
+                },
+                {
+                    "id": "85609482-7f1c-4749-aadb-2f71d143e3ea",
+                    "position": [27, 16]
+                },
+                {
+                    "id": "abdc48c3-5bfe-491a-a38a-305e9c3a4d53",
+                    "position": [8, 0]
+                },
+                {
+                    "id": "72e97b78-ac45-47b3-b4e5-283da24383fd",
+                    "position": [14, 0]
+                },
+                {
+                    "id": "d1c54ab2-92ba-40de-99c7-e0d7178da6c1",
+                    "position": [14, 6]
+                },
+                {
+                    "id": "e549c3b2-75a5-4adf-a552-17610203a9d6",
+                    "position": [17, 0]
+                },
+                {
+                    "id": "22f3e4c0-e1b8-458e-99a3-e89cb3faea03",
+                    "position": [17, 6]
+                },
+                {
+                    "id": "5e070047-8b0f-4c50-8d77-4a637e482a54",
+                    "position": [20, 0]
+                },
+                {
+                    "id": "1d05f34e-9029-43ef-b19e-ed04a450449d",
+                    "position": [20, 6]
+                }
+            ],
+            "walls": [
+                {
+                    "id": "3538ef4c-9249-4fd2-bcf9-18d1177f486f",
+                    "a": "cefbf601-0022-40ae-b3e8-7e3c9d82ce1f",
+                    "b": "abdc48c3-5bfe-491a-a38a-305e9c3a4d53",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "d24eb59b-e330-4432-884b-1971fb74f5ba",
+                    "a": "abdc48c3-5bfe-491a-a38a-305e9c3a4d53",
+                    "b": "72e97b78-ac45-47b3-b4e5-283da24383fd",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "84180822-b1a6-4562-900b-705b8ba8cb17",
+                    "a": "72e97b78-ac45-47b3-b4e5-283da24383fd",
+                    "b": "e549c3b2-75a5-4adf-a552-17610203a9d6",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "c486eac2-9528-47a9-b7bb-4c0427ed06d3",
+                    "a": "e549c3b2-75a5-4adf-a552-17610203a9d6",
+                    "b": "5e070047-8b0f-4c50-8d77-4a637e482a54",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "f04ae16f-066a-4a3b-82a7-1fc55c665fee",
+                    "a": "5e070047-8b0f-4c50-8d77-4a637e482a54",
+                    "b": "f6c2c41b-f3c0-4ccd-86dc-4f6f173b69f3",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "02c5cbd2-6a74-4acd-9386-190f528259f4",
+                    "a": "f6c2c41b-f3c0-4ccd-86dc-4f6f173b69f3",
+                    "b": "c4ee52d9-442a-4352-a5ae-13afd6f52fcb",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "0429decb-9873-4544-9972-c7a5dfd378a4",
+                    "a": "c4ee52d9-442a-4352-a5ae-13afd6f52fcb",
+                    "b": "cded73a0-97b2-4d42-b1af-7cdf64e09474",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "dc748821-e1b3-47a7-9494-db31fee87e63",
+                    "a": "cded73a0-97b2-4d42-b1af-7cdf64e09474",
+                    "b": "85609482-7f1c-4749-aadb-2f71d143e3ea",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "ebeab220-aa9c-4f7e-bb8c-d13bccfc6587",
+                    "a": "85609482-7f1c-4749-aadb-2f71d143e3ea",
+                    "b": "f6801c99-15a3-4b7e-b1b2-43d0810d2602",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "26297991-acd1-421d-90e0-249dd84af7c1",
+                    "a": "f6801c99-15a3-4b7e-b1b2-43d0810d2602",
+                    "b": "bc61b914-22fd-4a32-b468-9e75944a7444",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "24d8673a-5595-499a-9365-91b9da4de862",
+                    "a": "bc61b914-22fd-4a32-b468-9e75944a7444",
+                    "b": "590aa369-630c-46ae-9563-4c5b38c6650c",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "51a82e94-9065-49a4-886b-adc918a59875",
+                    "a": "590aa369-630c-46ae-9563-4c5b38c6650c",
+                    "b": "7751a228-0c69-44cf-92a2-dd96c75d71c5",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "001fb690-f531-48dc-83cd-5bb8a7eec3d5",
+                    "a": "7751a228-0c69-44cf-92a2-dd96c75d71c5",
+                    "b": "a9e6488c-3a64-432e-a04d-6371e98c9d92",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "49772600-22e4-40f9-a574-5eceab92f611",
+                    "a": "a9e6488c-3a64-432e-a04d-6371e98c9d92",
+                    "b": "75d0267c-33bd-4ab2-b53f-e25833719d8c",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "edc0cb60-29db-4549-968c-e64e8a352b4b",
+                    "a": "75d0267c-33bd-4ab2-b53f-e25833719d8c",
+                    "b": "1d299dbd-3e56-42fa-a4c4-e3d07fe0cf23",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "7291fa8b-1631-4b84-bf05-eae31988b89f",
+                    "a": "1d299dbd-3e56-42fa-a4c4-e3d07fe0cf23",
+                    "b": "3017883e-bb24-45c7-bbb5-07f368945825",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "7dcb2c56-d6c0-4ab5-996b-255d78de0892",
+                    "a": "3017883e-bb24-45c7-bbb5-07f368945825",
+                    "b": "19a2b9e1-5e6c-4e12-ac07-480b1d9ce165",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "10e01ab1-4ec1-46c5-b801-6e9f124f61bd",
+                    "a": "19a2b9e1-5e6c-4e12-ac07-480b1d9ce165",
+                    "b": "7348cdeb-1ed0-41db-9ba9-29668237a5f0",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "e396ffae-fdfd-4a49-9c60-b98a58760e21",
+                    "a": "7348cdeb-1ed0-41db-9ba9-29668237a5f0",
+                    "b": "cdeb16ff-3c0e-44d6-b552-15de7900cfed",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "bf047dfa-284e-4bbb-a664-59431d0c8dc8",
+                    "a": "cdeb16ff-3c0e-44d6-b552-15de7900cfed",
+                    "b": "1c33bbc7-4dd0-4ef9-a07c-531bfbf58b9f",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "0defd10d-b30f-4591-973f-92c9bbc252c5",
+                    "a": "1c33bbc7-4dd0-4ef9-a07c-531bfbf58b9f",
+                    "b": "aa9a1cee-f0de-4446-8b45-88939a94bce6",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "061ded48-459c-4462-aa0d-8d577f010192",
+                    "a": "aa9a1cee-f0de-4446-8b45-88939a94bce6",
+                    "b": "acf828bb-16d5-4131-b135-3c27b1f864ec",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "5fcd37cb-6992-4f93-81cf-ff7c6261f87e",
+                    "a": "acf828bb-16d5-4131-b135-3c27b1f864ec",
+                    "b": "cefbf601-0022-40ae-b3e8-7e3c9d82ce1f",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "70df6754-9917-4895-bfc2-338d39e62600",
+                    "a": "acf828bb-16d5-4131-b135-3c27b1f864ec",
+                    "b": "7d620371-1444-4476-a897-c7df30ff36b3",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "17d7f220-7f71-45be-b0ac-d43ba199d3aa",
+                    "a": "7d620371-1444-4476-a897-c7df30ff36b3",
+                    "b": "b7c8983a-a40b-4bc5-b181-97c49609ef1c",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d85ed90d-31b7-4d56-a034-147a2613cfc6",
+                    "a": "b7c8983a-a40b-4bc5-b181-97c49609ef1c",
+                    "b": "345c7e49-a539-43f9-b41c-4d5f07994cf5",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "17ea5989-4543-4f7c-b79c-dea974b9f200",
+                    "a": "345c7e49-a539-43f9-b41c-4d5f07994cf5",
+                    "b": "26321848-339b-4195-83c6-b88c1f408d58",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "e8b6263e-bbf6-40b1-897f-12898aa40d88",
+                    "a": "26321848-339b-4195-83c6-b88c1f408d58",
+                    "b": "c0412741-f748-4953-ae3c-5a44d6864fef",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "471ab2cd-2c08-4d02-a4d1-2339b6ed242a",
+                    "a": "c0412741-f748-4953-ae3c-5a44d6864fef",
+                    "b": "2df9751a-c7ca-4140-8d9e-f76a31e31356",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "48af8c9d-e793-49e9-8e47-c20c6fb198ca",
+                    "a": "2df9751a-c7ca-4140-8d9e-f76a31e31356",
+                    "b": "a20ceb02-7812-40df-9c54-4e8e9b750815",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "2e73ac8d-14a6-490f-9921-eca2d656858e",
+                    "a": "a20ceb02-7812-40df-9c54-4e8e9b750815",
+                    "b": "564a1d93-fb4b-48ff-afae-e866bd0e55cc",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d56cf45f-799b-4e74-a302-53b97f72d8b8",
+                    "a": "564a1d93-fb4b-48ff-afae-e866bd0e55cc",
+                    "b": "d1c54ab2-92ba-40de-99c7-e0d7178da6c1",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d69b6ad7-9624-4193-9a5c-104697d2bcd4",
+                    "a": "d1c54ab2-92ba-40de-99c7-e0d7178da6c1",
+                    "b": "e0039166-3cb9-4f6b-b8b8-60fa07f6bdb8",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "98098a12-e1a9-45bc-890f-e8b103c5d918",
+                    "a": "e0039166-3cb9-4f6b-b8b8-60fa07f6bdb8",
+                    "b": "41210c8b-e1c6-447c-9874-3f7b6c8c1494",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "e019d968-d611-423a-b221-84e45e715936",
+                    "a": "41210c8b-e1c6-447c-9874-3f7b6c8c1494",
+                    "b": "22f3e4c0-e1b8-458e-99a3-e89cb3faea03",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "f9b9e5e0-0038-492c-97f0-ad1f03e0e7dc",
+                    "a": "22f3e4c0-e1b8-458e-99a3-e89cb3faea03",
+                    "b": "9c577f53-ca60-4b6b-827e-42838a3c34d4",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "ea6697c9-b7ab-4780-b67c-927f51d455c5",
+                    "a": "9c577f53-ca60-4b6b-827e-42838a3c34d4",
+                    "b": "4646fef7-5b67-46fb-9236-d6db296ced0b",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "cddee24a-31ae-4d26-ad40-d85213bb9eea",
+                    "a": "4646fef7-5b67-46fb-9236-d6db296ced0b",
+                    "b": "1d05f34e-9029-43ef-b19e-ed04a450449d",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "4d7ca5b0-7b02-4b05-acb6-6c61437f8e02",
+                    "a": "1d05f34e-9029-43ef-b19e-ed04a450449d",
+                    "b": "7e4bb930-c23b-4e2c-85f3-523da4cf85d0",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "3e96bf91-44c4-486c-a54e-c0748334e752",
+                    "a": "7e4bb930-c23b-4e2c-85f3-523da4cf85d0",
+                    "b": "0f278f8f-c570-47fa-8e24-fc5d5723eac7",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d642a2fa-0bd5-4102-8888-046f2fc3ebbc",
+                    "a": "0f278f8f-c570-47fa-8e24-fc5d5723eac7",
+                    "b": "82773de5-d361-4cae-8b00-37cd7254bd8e",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "eec2244a-5548-4071-ac3c-4f39d294c0f2",
+                    "a": "82773de5-d361-4cae-8b00-37cd7254bd8e",
+                    "b": "0f970f5c-a408-47b3-95f4-d8948e99955b",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "6a5144af-365e-40ff-9f76-e5cdc75780b7",
+                    "a": "0f970f5c-a408-47b3-95f4-d8948e99955b",
+                    "b": "c4ee52d9-442a-4352-a5ae-13afd6f52fcb",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "773de0f6-35c5-4962-b349-ed40c256c1aa",
+                    "a": "7d620371-1444-4476-a897-c7df30ff36b3",
+                    "b": "78ad1c89-f758-4b4a-8693-330ca61a5e07",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "7b178b6f-486f-4494-86bc-4bcefb548146",
+                    "a": "b7c8983a-a40b-4bc5-b181-97c49609ef1c",
+                    "b": "d32b4a34-dfbc-426a-a778-20fe23f71720",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "8bb419e7-2121-4c09-9667-15eb2e2e797f",
+                    "a": "345c7e49-a539-43f9-b41c-4d5f07994cf5",
+                    "b": "9969287f-ab9e-4191-83e1-3a104fa8d1b7",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "931a7193-96f5-43c7-bf98-01187683c28f",
+                    "a": "26321848-339b-4195-83c6-b88c1f408d58",
+                    "b": "f3f93fb8-4865-4d27-a357-3112dc2ca20f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "60efb146-bc3d-4487-a0a1-e1731ae0b828",
+                    "a": "c0412741-f748-4953-ae3c-5a44d6864fef",
+                    "b": "f2807520-06d6-4286-9bbd-755b5615c676",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "99c6ea2f-26a2-4505-82b9-fdf86c8e3425",
+                    "a": "2df9751a-c7ca-4140-8d9e-f76a31e31356",
+                    "b": "196aef5f-7271-4a05-9c08-76173564d81e",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "69c559b9-eb27-4886-80ef-fd886be22485",
+                    "a": "a20ceb02-7812-40df-9c54-4e8e9b750815",
+                    "b": "a671ce25-703d-4a26-9d1f-f185bdeed661",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "0971731b-5ed7-454c-80e3-a62b947c84f6",
+                    "a": "564a1d93-fb4b-48ff-afae-e866bd0e55cc",
+                    "b": "12076597-c614-4362-9d98-21443fb88493",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "480a037f-2967-4f90-8f09-251013810ca9",
+                    "a": "e0039166-3cb9-4f6b-b8b8-60fa07f6bdb8",
+                    "b": "94e9a4b4-52c5-4d6f-97e2-16944b357d72",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "c0a2a8d3-9eed-4c4c-970c-4303e6b4ddeb",
+                    "a": "41210c8b-e1c6-447c-9874-3f7b6c8c1494",
+                    "b": "471c08d6-4abb-42d5-ac84-2f9d435f8f64",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "2dcade2d-86d9-4afe-b15b-0f34d744d64d",
+                    "a": "9c577f53-ca60-4b6b-827e-42838a3c34d4",
+                    "b": "4aecc43d-cddd-43dc-af96-e373f58d405f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "ba442b28-b4a0-4621-ad13-6dca375169f4",
+                    "a": "4646fef7-5b67-46fb-9236-d6db296ced0b",
+                    "b": "eacf1639-e2ba-4cde-8fc4-81679bb18da8",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "14732552-0d75-429b-bc9e-73b7675d3851",
+                    "a": "7e4bb930-c23b-4e2c-85f3-523da4cf85d0",
+                    "b": "ed6fa7b9-95a8-4528-a9aa-c39ef9e70add",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "761a0b30-df4a-465c-b8aa-3dcbcf310c26",
+                    "a": "0f278f8f-c570-47fa-8e24-fc5d5723eac7",
+                    "b": "b842cee3-61e4-4633-8ee3-3e42dd8f59f6",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "ad2cf35a-388a-4290-bb64-5876e0892833",
+                    "a": "82773de5-d361-4cae-8b00-37cd7254bd8e",
+                    "b": "484aa665-b3c8-4024-a410-3f0403b26897",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "650d738b-7116-4a30-8cd4-e3c363ed24eb",
+                    "a": "0f970f5c-a408-47b3-95f4-d8948e99955b",
+                    "b": "84be1070-7f3c-4dc8-b1b6-f357350559b1",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "0bdbd2d9-ee23-4bf3-9ec3-65a23b75fb2e",
+                    "a": "4509d0eb-5711-4d28-a538-f628b1fbde01",
+                    "b": "1c33bbc7-4dd0-4ef9-a07c-531bfbf58b9f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "07737529-cc61-4ac0-82dd-50864eeffda9",
+                    "a": "dfef2243-e620-41ad-ac5e-dd32a866d75d",
+                    "b": "cdeb16ff-3c0e-44d6-b552-15de7900cfed",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "3f0f7311-79d9-4bb9-bdd3-e38ac61bc0a6",
+                    "a": "9f85d78c-d1a1-4c86-8168-b2801286ede2",
+                    "b": "7348cdeb-1ed0-41db-9ba9-29668237a5f0",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "b3508a94-26e8-45ee-a849-6ed73a1690cf",
+                    "a": "0bc3d1ce-dc76-4463-b88d-2b54eaa49892",
+                    "b": "19a2b9e1-5e6c-4e12-ac07-480b1d9ce165",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "8098930c-fd92-49cd-8621-cb8387d7cb12",
+                    "a": "b4f1a65e-da1f-4154-8a6c-08630aee8123",
+                    "b": "3017883e-bb24-45c7-bbb5-07f368945825",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "ae9bcc66-c7c7-4234-b4bc-dd0b8a922fea",
+                    "a": "f0484e97-4e91-464d-b68b-366d7b992f3d",
+                    "b": "1d299dbd-3e56-42fa-a4c4-e3d07fe0cf23",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "2ee1e594-7aa7-4651-b37c-625c7cfb81f3",
+                    "a": "09c8ee74-ca5a-4bc6-b3cc-d18186f5076f",
+                    "b": "75d0267c-33bd-4ab2-b53f-e25833719d8c",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "2be82937-ee72-47ac-9c4f-3d8a9f572e44",
+                    "a": "4d90e752-9e52-4ead-ba05-dd6a7e5fdd50",
+                    "b": "a9e6488c-3a64-432e-a04d-6371e98c9d92",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "da8c0b64-cf61-433b-891b-335cffdd0d4d",
+                    "a": "a5f78949-24b0-4345-85e6-77a68acee380",
+                    "b": "7751a228-0c69-44cf-92a2-dd96c75d71c5",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "a9f2027b-e68c-40cc-b965-8ffd37c90730",
+                    "a": "cab7027d-f0b0-4a80-b495-848119b160b7",
+                    "b": "590aa369-630c-46ae-9563-4c5b38c6650c",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "d2a8f23a-949f-4209-9d71-df95b7454cba",
+                    "a": "1e2978a9-962e-40ce-add9-94c1b0b4acfe",
+                    "b": "bc61b914-22fd-4a32-b468-9e75944a7444",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "7445615c-0d8a-4695-83d0-d277cc09e34b",
+                    "a": "378213e6-7d7a-4410-9c44-89a48113f235",
+                    "b": "f6801c99-15a3-4b7e-b1b2-43d0810d2602",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "db9f6c90-1f69-484e-af92-f5509759ea0a",
+                    "a": "13d58329-01a3-45ec-a61e-392074403dfe",
+                    "b": "85609482-7f1c-4749-aadb-2f71d143e3ea",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "f76f2802-74ea-4768-99e8-ceb1431b9a61",
+                    "a": "abdc48c3-5bfe-491a-a38a-305e9c3a4d53",
+                    "b": "c0412741-f748-4953-ae3c-5a44d6864fef",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "6a5b943b-83cb-4e2b-8d2b-8d214c11acaf",
+                    "a": "72e97b78-ac45-47b3-b4e5-283da24383fd",
+                    "b": "d1c54ab2-92ba-40de-99c7-e0d7178da6c1",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "e20e27ee-af91-4c79-944a-9d4e191159a3",
+                    "a": "e549c3b2-75a5-4adf-a552-17610203a9d6",
+                    "b": "22f3e4c0-e1b8-458e-99a3-e89cb3faea03",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "75540151-817b-47a6-800e-9689d073170e",
+                    "a": "5e070047-8b0f-4c50-8d77-4a637e482a54",
+                    "b": "1d05f34e-9029-43ef-b19e-ed04a450449d",
+                    "thickness": 0.1
+                }
+            ],
+            "openings": [
+                {
+                    "id": "level-0-gap-1",
+                    "kind": "passage",
+                    "width": 2,
+                    "host": "wall",
+                    "wallId": "471ab2cd-2c08-4d02-a4d1-2339b6ed242a",
+                    "offset": 1.0000000000000007
+                },
+                {
+                    "id": "level-0-gap-2",
+                    "kind": "passage",
+                    "width": 2,
+                    "host": "wall",
+                    "wallId": "d642a2fa-0bd5-4102-8888-046f2fc3ebbc",
+                    "offset": 0.9999999999999982
+                },
+                {
+                    "id": "entrance",
+                    "kind": "entrance",
+                    "width": 1.8,
+                    "host": "wall",
+                    "wallId": "3538ef4c-9249-4fd2-bcf9-18d1177f486f",
+                    "offset": 4
+                },
+                {
+                    "id": "reception-lobby",
+                    "kind": "door",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "f76f2802-74ea-4768-99e8-ceb1431b9a61",
+                    "offset": 4.6
+                },
+                {
+                    "id": "wc-door",
+                    "kind": "door",
+                    "width": 0.9,
+                    "host": "wall",
+                    "wallId": "6a5b943b-83cb-4e2b-8d2b-8d214c11acaf",
+                    "offset": 3
+                },
+                {
+                    "id": "office-door",
+                    "kind": "door",
+                    "width": 0.9,
+                    "host": "wall",
+                    "wallId": "75540151-817b-47a6-800e-9689d073170e",
+                    "offset": 3
+                },
+                {
+                    "id": "roller-door",
+                    "kind": "entrance",
+                    "width": 4,
+                    "host": "wall",
+                    "wallId": "f04ae16f-066a-4a3b-82a7-1fc55c665fee",
+                    "offset": 6
+                },
+                {
+                    "id": "bay-exit",
+                    "kind": "emergency-exit",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "02c5cbd2-6a74-4acd-9386-190f528259f4",
+                    "offset": 3
+                }
+            ],
+            "zones": [
+                {
+                    "id": "unit-g01",
+                    "shape": {
+                        "outer": [
+                            [0.15, 6.05],
+                            [1.55, 6.05],
+                            [1.55, 10],
+                            [0.15, 10]
+                        ]
+                    },
+                    "label": "G01",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G01",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g02",
+                    "shape": {
+                        "outer": [
+                            [1.6500000000000001, 6.05],
+                            [3.1500000000000004, 6.05],
+                            [3.1500000000000004, 10],
+                            [1.6500000000000001, 10]
+                        ]
+                    },
+                    "label": "G02",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G02",
+                        "size": 5.9,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g03",
+                    "shape": {
+                        "outer": [
+                            [3.25, 6.05],
+                            [4.750000000000001, 6.05],
+                            [4.750000000000001, 10],
+                            [3.25, 10]
+                        ]
+                    },
+                    "label": "G03",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G03",
+                        "size": 5.9,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g04",
+                    "shape": {
+                        "outer": [
+                            [4.8500000000000005, 6.05],
+                            [6.3500000000000005, 6.05],
+                            [6.3500000000000005, 10],
+                            [4.8500000000000005, 10]
+                        ]
+                    },
+                    "label": "G04",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G04",
+                        "size": 5.9,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g05",
+                    "shape": {
+                        "outer": [
+                            [6.45, 6.05],
+                            [7.95, 6.05],
+                            [7.95, 10],
+                            [6.45, 10]
+                        ]
+                    },
+                    "label": "G05",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G05",
+                        "size": 5.9,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g06",
+                    "shape": {
+                        "outer": [
+                            [10.05, 6.05],
+                            [11.45, 6.05],
+                            [11.45, 10],
+                            [10.05, 10]
+                        ]
+                    },
+                    "label": "G06",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G06",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g07",
+                    "shape": {
+                        "outer": [
+                            [11.55, 6.05],
+                            [12.95, 6.05],
+                            [12.95, 10],
+                            [11.55, 10]
+                        ]
+                    },
+                    "label": "G07",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G07",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g08",
+                    "shape": {
+                        "outer": [
+                            [13.05, 6.05],
+                            [14.45, 6.05],
+                            [14.45, 10],
+                            [13.05, 10]
+                        ]
+                    },
+                    "label": "G08",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G08",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g09",
+                    "shape": {
+                        "outer": [
+                            [14.55, 6.05],
+                            [15.95, 6.05],
+                            [15.95, 10],
+                            [14.55, 10]
+                        ]
+                    },
+                    "label": "G09",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G09",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g10",
+                    "shape": {
+                        "outer": [
+                            [16.05, 6.05],
+                            [17.45, 6.05],
+                            [17.45, 10],
+                            [16.05, 10]
+                        ]
+                    },
+                    "label": "G10",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G10",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g11",
+                    "shape": {
+                        "outer": [
+                            [17.55, 6.05],
+                            [18.95, 6.05],
+                            [18.95, 10],
+                            [17.55, 10]
+                        ]
+                    },
+                    "label": "G11",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G11",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g12",
+                    "shape": {
+                        "outer": [
+                            [19.05, 6.05],
+                            [20.45, 6.05],
+                            [20.45, 10],
+                            [19.05, 10]
+                        ]
+                    },
+                    "label": "G12",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G12",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g13",
+                    "shape": {
+                        "outer": [
+                            [20.55, 6.05],
+                            [21.95, 6.05],
+                            [21.95, 10],
+                            [20.55, 10]
+                        ]
+                    },
+                    "label": "G13",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G13",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g14",
+                    "shape": {
+                        "outer": [
+                            [24.05, 6.05],
+                            [26.95, 6.05],
+                            [26.95, 10],
+                            [24.05, 10]
+                        ]
+                    },
+                    "label": "G14",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G14",
+                        "size": 11.5,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g15",
+                    "shape": {
+                        "outer": [
+                            [27.05, 6.05],
+                            [29.85, 6.05],
+                            [29.85, 10],
+                            [27.05, 10]
+                        ]
+                    },
+                    "label": "G15",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G15",
+                        "size": 11.1,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g16",
+                    "shape": {
+                        "outer": [
+                            [0.15, 12],
+                            [2.95, 12],
+                            [2.95, 15.85],
+                            [0.15, 15.85]
+                        ]
+                    },
+                    "label": "G16",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G16",
+                        "size": 10.8,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g17",
+                    "shape": {
+                        "outer": [
+                            [3.05, 12],
+                            [5.95, 12],
+                            [5.95, 15.85],
+                            [3.05, 15.85]
+                        ]
+                    },
+                    "label": "G17",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G17",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    },
+                    "innerSpace": {
+                        "space": "sp_demo-storage-unit",
+                        "fit": {
+                            "x": 3.05,
+                            "y": 12,
+                            "rotation": 0
+                        }
+                    }
+                },
+                {
+                    "id": "unit-g18",
+                    "shape": {
+                        "outer": [
+                            [6.05, 12],
+                            [8.95, 12],
+                            [8.95, 15.85],
+                            [6.05, 15.85]
+                        ]
+                    },
+                    "label": "G18",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G18",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g19",
+                    "shape": {
+                        "outer": [
+                            [9.05, 12],
+                            [11.95, 12],
+                            [11.95, 15.85],
+                            [9.05, 15.85]
+                        ]
+                    },
+                    "label": "G19",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G19",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g20",
+                    "shape": {
+                        "outer": [
+                            [12.05, 12],
+                            [13.45, 12],
+                            [13.45, 15.85],
+                            [12.05, 15.85]
+                        ]
+                    },
+                    "label": "G20",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G20",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g21",
+                    "shape": {
+                        "outer": [
+                            [13.55, 12],
+                            [14.95, 12],
+                            [14.95, 15.85],
+                            [13.55, 15.85]
+                        ]
+                    },
+                    "label": "G21",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G21",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g22",
+                    "shape": {
+                        "outer": [
+                            [15.05, 12],
+                            [16.45, 12],
+                            [16.45, 15.85],
+                            [15.05, 15.85]
+                        ]
+                    },
+                    "label": "G22",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G22",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g23",
+                    "shape": {
+                        "outer": [
+                            [16.55, 12],
+                            [17.95, 12],
+                            [17.95, 15.85],
+                            [16.55, 15.85]
+                        ]
+                    },
+                    "label": "G23",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G23",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g24",
+                    "shape": {
+                        "outer": [
+                            [18.05, 12],
+                            [19.45, 12],
+                            [19.45, 15.85],
+                            [18.05, 15.85]
+                        ]
+                    },
+                    "label": "G24",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G24",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g25",
+                    "shape": {
+                        "outer": [
+                            [19.55, 12],
+                            [20.95, 12],
+                            [20.95, 15.85],
+                            [19.55, 15.85]
+                        ]
+                    },
+                    "label": "G25",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G25",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g26",
+                    "shape": {
+                        "outer": [
+                            [21.05, 12],
+                            [22.45, 12],
+                            [22.45, 15.85],
+                            [21.05, 15.85]
+                        ]
+                    },
+                    "label": "G26",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G26",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g27",
+                    "shape": {
+                        "outer": [
+                            [22.55, 12],
+                            [23.95, 12],
+                            [23.95, 15.85],
+                            [22.55, 15.85]
+                        ]
+                    },
+                    "label": "G27",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G27",
+                        "size": 5.4,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-g28",
+                    "shape": {
+                        "outer": [
+                            [24.05, 12],
+                            [26.95, 12],
+                            [26.95, 15.85],
+                            [24.05, 15.85]
+                        ]
+                    },
+                    "label": "G28",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G28",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-g29",
+                    "shape": {
+                        "outer": [
+                            [27.05, 12],
+                            [29.85, 12],
+                            [29.85, 15.85],
+                            [27.05, 15.85]
+                        ]
+                    },
+                    "label": "G29",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "G29",
+                        "size": 10.8,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "level-0-corridor",
+                    "shape": {
+                        "outer": [
+                            [0.15, 10],
+                            [8.05, 10],
+                            [8.05, 6.05],
+                            [9.95, 6.05],
+                            [9.95, 10],
+                            [22.05, 10],
+                            [22.05, 6.05],
+                            [23.95, 6.05],
+                            [23.95, 10],
+                            [29.85, 10],
+                            [29.85, 12],
+                            [0.15, 12]
+                        ]
+                    },
+                    "label": "Corridor",
+                    "category": "corridor",
+                    "labelAnchor": [16, 11],
+                    "labelSize": 0.4
+                },
+                {
+                    "id": "level-0-lobby",
+                    "shape": {
+                        "outer": [
+                            [8.05, 0.15],
+                            [13.95, 0.15],
+                            [13.95, 5.95],
+                            [8.05, 5.95]
+                        ],
+                        "holes": [
+                            [
+                                [8.6, 3],
+                                [10.6, 3],
+                                [10.6, 0.6],
+                                [8.6, 0.6]
+                            ],
+                            [
+                                [11.6, 4.4],
+                                [13, 4.4],
+                                [13, 0.6],
+                                [11.6, 0.6]
+                            ]
+                        ]
+                    },
+                    "label": "Lift lobby",
+                    "category": "corridor",
+                    "labelAnchor": [11, 5.5],
+                    "labelSize": 0.3
+                },
+                {
+                    "id": "reception",
+                    "shape": {
+                        "outer": [
+                            [0.15, 0.15],
+                            [7.95, 0.15],
+                            [7.95, 5.95],
+                            [0.15, 5.95]
+                        ]
+                    },
+                    "label": "Reception",
+                    "category": "reception",
+                    "labelSize": 0.6
+                },
+                {
+                    "id": "wc",
+                    "shape": {
+                        "outer": [
+                            [14.05, 0.15],
+                            [16.95, 0.15],
+                            [16.95, 5.95],
+                            [14.05, 5.95]
+                        ]
+                    },
+                    "label": "WC",
+                    "category": "wc",
+                    "labelSize": 0.35
+                },
+                {
+                    "id": "office",
+                    "shape": {
+                        "outer": [
+                            [17.05, 0.15],
+                            [19.95, 0.15],
+                            [19.95, 5.95],
+                            [17.05, 5.95]
+                        ]
+                    },
+                    "label": "Office",
+                    "category": "office",
+                    "labelSize": 0.35
+                },
+                {
+                    "id": "loading-bay",
+                    "shape": {
+                        "outer": [
+                            [20.05, 0.15],
+                            [29.85, 0.15],
+                            [29.85, 5.95],
+                            [20.05, 5.95]
+                        ]
+                    },
+                    "label": "Loading bay",
+                    "category": "loading-dock",
+                    "labelSize": 0.6
+                },
+                {
+                    "id": "car-park",
+                    "shape": {
+                        "outer": [
+                            [0.5, -13],
+                            [18, -13],
+                            [18, -2],
+                            [0.5, -2]
+                        ]
+                    },
+                    "label": "Car park · 10 spaces",
+                    "category": "parking",
+                    "labelSize": 0.8,
+                    "data": {
+                        "spaces": 10
+                    }
+                },
+                {
+                    "id": "apron",
+                    "shape": {
+                        "outer": [
+                            [20, -13],
+                            [29.5, -13],
+                            [29.5, -1],
+                            [20, -1]
+                        ]
+                    },
+                    "label": "Unloading · 3 bays",
+                    "category": "parking",
+                    "labelSize": 0.6,
+                    "data": {
+                        "spaces": 3
+                    }
+                }
+            ],
+            "obstacles": [],
+            "underlays": [],
+            "viewpoints": [
+                {
+                    "id": "tour-1",
+                    "name": "From the car park",
+                    "target": [15, 4],
+                    "bearing": 0,
+                    "tilt": 50,
+                    "distance": 38,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-2",
+                    "name": "The loading bay",
+                    "target": [25, 6],
+                    "bearing": 330,
+                    "tilt": 55,
+                    "distance": 18,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-3",
+                    "name": "The corridor",
+                    "target": [15, 11],
+                    "bearing": 90,
+                    "tilt": 50,
+                    "distance": 20,
+                    "flight": 4,
+                    "pause": 2.5
+                }
+            ]
+        },
+        {
+            "id": "level-1",
+            "name": "First floor",
+            "ordinal": 1,
+            "elevation": 3,
+            "height": 3,
+            "outline": {
+                "outer": [
+                    [0, 0],
+                    [30, 0],
+                    [30, 16],
+                    [0, 16]
+                ]
+            },
+            "wallNodes": [
+                {
+                    "id": "9b818808-6257-4f99-807b-34b8c7388bc1",
+                    "position": [0, 0]
+                },
+                {
+                    "id": "2b848215-7c47-4c5c-9612-86ed40385547",
+                    "position": [30, 0]
+                },
+                {
+                    "id": "e1309930-724b-4a70-a79b-dd5a6f2a3867",
+                    "position": [30, 16]
+                },
+                {
+                    "id": "5b9e2174-0a79-4d4f-9666-aecafc7945b4",
+                    "position": [0, 16]
+                },
+                {
+                    "id": "532489e1-b512-43ac-ac94-ec35d1f6e467",
+                    "position": [0, 6]
+                },
+                {
+                    "id": "31483db5-addd-4a8c-9177-5fe8dc1bba0b",
+                    "position": [30, 6]
+                },
+                {
+                    "id": "0f89b047-6db7-409f-b506-b017cf3ae1d0",
+                    "position": [0.8888888888888888, 6]
+                },
+                {
+                    "id": "17b35da0-b661-4f8e-be08-19745621736d",
+                    "position": [0.8888888888888888, 10]
+                },
+                {
+                    "id": "882726c1-b03b-4714-b423-90515daca060",
+                    "position": [1.7777777777777777, 6]
+                },
+                {
+                    "id": "9f5cd613-eaf7-40c5-94da-086ce94bfafe",
+                    "position": [1.7777777777777777, 10]
+                },
+                {
+                    "id": "5a47f32c-3b81-4960-b4c8-f368b108fe2b",
+                    "position": [2.6666666666666665, 6]
+                },
+                {
+                    "id": "37793409-727d-4ba4-abd1-73bb16ad7b30",
+                    "position": [2.6666666666666665, 10]
+                },
+                {
+                    "id": "80612af8-6ff9-43c3-851e-d589da3a64cc",
+                    "position": [3.5555555555555554, 6]
+                },
+                {
+                    "id": "c9663e5d-9969-4db3-afe0-44b583986111",
+                    "position": [3.5555555555555554, 10]
+                },
+                {
+                    "id": "7045cffb-024e-42aa-940f-ba5565a00c2d",
+                    "position": [4.444444444444445, 6]
+                },
+                {
+                    "id": "4c94ba7c-4b64-4ceb-9245-d4c0be3e8cae",
+                    "position": [4.444444444444445, 10]
+                },
+                {
+                    "id": "2043b4e6-869a-423c-9b31-04ca16c37ac4",
+                    "position": [5.333333333333333, 6]
+                },
+                {
+                    "id": "cc27178c-ca4f-4f1f-9d2d-1661c3685d5f",
+                    "position": [5.333333333333333, 10]
+                },
+                {
+                    "id": "ca59eddc-6c65-4a61-b670-eac3250be0e8",
+                    "position": [6.222222222222221, 6]
+                },
+                {
+                    "id": "45a4612a-c8d0-4c19-b853-2f132b8fd9a7",
+                    "position": [6.222222222222221, 10]
+                },
+                {
+                    "id": "9faa4303-c837-419a-bfa4-5856ebdf2f8b",
+                    "position": [7.111111111111111, 6]
+                },
+                {
+                    "id": "640a1714-c9fe-4b5c-9579-e26af37e0c06",
+                    "position": [7.111111111111111, 10]
+                },
+                {
+                    "id": "1111c475-5d28-42ba-a72d-85c08bc153cc",
+                    "position": [8, 6]
+                },
+                {
+                    "id": "0a727088-4965-4517-adb4-d20cf42c69f4",
+                    "position": [8, 10]
+                },
+                {
+                    "id": "fa644d2f-fa31-43aa-978f-2f2b306d55c1",
+                    "position": [10, 6]
+                },
+                {
+                    "id": "e2483ab3-94fd-429d-acfb-1f2e24eccdc3",
+                    "position": [10, 10]
+                },
+                {
+                    "id": "f2479fb7-df61-425c-bee5-4c4ab8f63cd9",
+                    "position": [11.5, 6]
+                },
+                {
+                    "id": "d963b161-187f-48a4-a023-4b50e2d7ebcf",
+                    "position": [11.5, 10]
+                },
+                {
+                    "id": "265bd038-0922-4da1-a8fe-130c5060c6b8",
+                    "position": [13, 6]
+                },
+                {
+                    "id": "da79d982-1aad-4346-b272-0a0042115a67",
+                    "position": [13, 10]
+                },
+                {
+                    "id": "0eb7dd07-37d4-44d9-b26f-a4ffb5092732",
+                    "position": [14.5, 6]
+                },
+                {
+                    "id": "d8855033-e703-4a7e-a3da-9da1910b2684",
+                    "position": [14.5, 10]
+                },
+                {
+                    "id": "040ca82f-686e-47c7-8a67-04e450e9950c",
+                    "position": [16, 6]
+                },
+                {
+                    "id": "63df2a84-1496-4c09-8b5c-24af74a80d08",
+                    "position": [16, 10]
+                },
+                {
+                    "id": "f781bf7c-5226-4345-9e0b-7c3c5c22f0c2",
+                    "position": [17.5, 6]
+                },
+                {
+                    "id": "f3b94733-89bb-433d-8dd9-4a083de3b2bd",
+                    "position": [17.5, 10]
+                },
+                {
+                    "id": "ccbdabe7-e18a-4bfb-bc42-9a6ffc438ece",
+                    "position": [19, 6]
+                },
+                {
+                    "id": "0ed60ad7-ce93-4752-b8a5-e367f3bc6b23",
+                    "position": [19, 10]
+                },
+                {
+                    "id": "b948e11e-0dfc-4bb2-9934-1d367e717853",
+                    "position": [20.5, 6]
+                },
+                {
+                    "id": "4f00ac6c-0109-46ff-8991-fc77dd2662c2",
+                    "position": [20.5, 10]
+                },
+                {
+                    "id": "4caa1f69-f927-4fe0-83ee-7bba901efb28",
+                    "position": [22, 6]
+                },
+                {
+                    "id": "96c7c5e4-2647-46ef-8e2c-e30f1827b4b3",
+                    "position": [22, 10]
+                },
+                {
+                    "id": "71f0c71d-e0ac-46ee-af76-543da3aa5749",
+                    "position": [24, 6]
+                },
+                {
+                    "id": "f8fd3300-f955-440b-bc21-0bbab4f52157",
+                    "position": [24, 10]
+                },
+                {
+                    "id": "057a15fc-01e1-4bf7-82d2-d994be2e6a78",
+                    "position": [27, 6]
+                },
+                {
+                    "id": "c0be9b9f-a409-4f46-968f-a2b61d709ad7",
+                    "position": [27, 10]
+                },
+                {
+                    "id": "cf455ce2-5f05-4623-9c46-c1f8a2dd931e",
+                    "position": [0.9375, 12]
+                },
+                {
+                    "id": "37356cea-aa1c-4fe3-9d83-8f6375e01120",
+                    "position": [0.9375, 16]
+                },
+                {
+                    "id": "6efd7871-6620-4250-8c3a-4ea69e7f82d4",
+                    "position": [1.875, 12]
+                },
+                {
+                    "id": "bc305e2a-3630-4fdf-8eaa-994d78251e2a",
+                    "position": [1.875, 16]
+                },
+                {
+                    "id": "d0a264ff-56fc-45ab-857a-30acd8424710",
+                    "position": [2.8125, 12]
+                },
+                {
+                    "id": "1f16d7a3-0c18-4c6c-a661-166941a9b9ff",
+                    "position": [2.8125, 16]
+                },
+                {
+                    "id": "4d4e3874-a05c-4f71-89c8-24ac36537d3a",
+                    "position": [3.75, 12]
+                },
+                {
+                    "id": "8308ac11-1ff9-4f15-9726-b5e9e13acd16",
+                    "position": [3.75, 16]
+                },
+                {
+                    "id": "7f01aee4-b7ec-4254-9999-d25e767c0ed6",
+                    "position": [4.6875, 12]
+                },
+                {
+                    "id": "5bdcb0a6-4767-49ee-aef7-332416a1750f",
+                    "position": [4.6875, 16]
+                },
+                {
+                    "id": "52491b5f-8ef3-4264-a6ee-ec010edf8f32",
+                    "position": [5.625, 12]
+                },
+                {
+                    "id": "97b0a8f3-4931-4278-bba3-41f74af6f0bc",
+                    "position": [5.625, 16]
+                },
+                {
+                    "id": "9702e487-6b6f-4ad1-9c03-0827533ed5c7",
+                    "position": [6.5625, 12]
+                },
+                {
+                    "id": "10feb9a1-d17b-40ca-b3ba-247246ede372",
+                    "position": [6.5625, 16]
+                },
+                {
+                    "id": "bce5e908-e0ee-40d3-8b94-00a584062a29",
+                    "position": [7.5, 12]
+                },
+                {
+                    "id": "f5849b77-3bde-41a5-8905-1132fa32fc0f",
+                    "position": [7.5, 16]
+                },
+                {
+                    "id": "f4fd7793-a290-4c8a-8a20-d221deff6fec",
+                    "position": [8.4375, 12]
+                },
+                {
+                    "id": "e9b3f24f-8afd-4251-ad56-f937749f6126",
+                    "position": [8.4375, 16]
+                },
+                {
+                    "id": "6fdd5575-63e3-4146-afb5-248a9421fcd4",
+                    "position": [9.375, 12]
+                },
+                {
+                    "id": "d7dc2b08-68f6-4b5b-80e8-fbc737e4c701",
+                    "position": [9.375, 16]
+                },
+                {
+                    "id": "b75f6a46-7b32-4be8-95c1-2c3e795f2bbc",
+                    "position": [10.3125, 12]
+                },
+                {
+                    "id": "5ad3e97f-86aa-4fc9-b04f-6d072f86109c",
+                    "position": [10.3125, 16]
+                },
+                {
+                    "id": "b6f4cc59-2699-491a-b38b-364092d64a10",
+                    "position": [11.25, 12]
+                },
+                {
+                    "id": "18d89d8c-caf8-41ad-8399-c22c9cc81712",
+                    "position": [11.25, 16]
+                },
+                {
+                    "id": "70ade39e-135f-4913-90f4-91f90d626bb2",
+                    "position": [12.1875, 12]
+                },
+                {
+                    "id": "a3b9df6f-cb64-461b-bf09-fd0f4e903711",
+                    "position": [12.1875, 16]
+                },
+                {
+                    "id": "7ea17fdb-9edc-4ae9-af5d-0849291d94fa",
+                    "position": [13.125, 12]
+                },
+                {
+                    "id": "76aafc7f-340a-4580-a945-535257620338",
+                    "position": [13.125, 16]
+                },
+                {
+                    "id": "1c12c0a9-fbc3-4306-9723-6f523a99f35e",
+                    "position": [14.0625, 12]
+                },
+                {
+                    "id": "a1ebd0bd-0e41-4213-aae5-fa780dca3712",
+                    "position": [14.0625, 16]
+                },
+                {
+                    "id": "ec649019-b139-40cb-a7c0-d4c4745f786f",
+                    "position": [15, 12]
+                },
+                {
+                    "id": "8f020955-30f7-4e88-8338-c162b7b55a46",
+                    "position": [15, 16]
+                },
+                {
+                    "id": "446325b2-effa-4335-aa98-9ef3b50b5172",
+                    "position": [18, 12]
+                },
+                {
+                    "id": "079e0fd4-7dec-431e-a5d1-1272a0de4d43",
+                    "position": [18, 16]
+                },
+                {
+                    "id": "2285dfc9-1d5f-4be7-a27f-2c1b62a93065",
+                    "position": [21, 12]
+                },
+                {
+                    "id": "1852f1d0-2051-4a85-bc90-2f7c91392602",
+                    "position": [21, 16]
+                },
+                {
+                    "id": "82594184-ca74-4934-b62c-937a635642d6",
+                    "position": [24, 12]
+                },
+                {
+                    "id": "63eac3b0-e546-4946-998d-ad971113558e",
+                    "position": [24, 16]
+                },
+                {
+                    "id": "033d1099-e800-4d8b-96ed-c7a394a5f31b",
+                    "position": [27, 12]
+                },
+                {
+                    "id": "968c29f6-4b25-4d1b-a680-9b374edf59c9",
+                    "position": [27, 16]
+                },
+                {
+                    "id": "b8cef4e7-b160-4154-aae7-bdaae4980b8b",
+                    "position": [8, 0]
+                },
+                {
+                    "id": "962f4576-3df0-492d-9969-69e99dc5b0f3",
+                    "position": [14, 0]
+                },
+                {
+                    "id": "7fc24fee-57a5-4099-b703-83a70c8ce4aa",
+                    "position": [14, 6]
+                }
+            ],
+            "walls": [
+                {
+                    "id": "c0f82ffd-bec3-48cc-96d2-ea5c7374f228",
+                    "a": "9b818808-6257-4f99-807b-34b8c7388bc1",
+                    "b": "b8cef4e7-b160-4154-aae7-bdaae4980b8b",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "0ffee703-cd22-44c8-b68c-d19d741effb4",
+                    "a": "b8cef4e7-b160-4154-aae7-bdaae4980b8b",
+                    "b": "962f4576-3df0-492d-9969-69e99dc5b0f3",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "f1b4c23c-af3a-4f78-93a2-86414e36feb0",
+                    "a": "962f4576-3df0-492d-9969-69e99dc5b0f3",
+                    "b": "2b848215-7c47-4c5c-9612-86ed40385547",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "34809d00-c774-4af9-b888-b4bb81e7696c",
+                    "a": "2b848215-7c47-4c5c-9612-86ed40385547",
+                    "b": "31483db5-addd-4a8c-9177-5fe8dc1bba0b",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "aecbfefa-b391-4f89-965f-756904307ff8",
+                    "a": "31483db5-addd-4a8c-9177-5fe8dc1bba0b",
+                    "b": "e1309930-724b-4a70-a79b-dd5a6f2a3867",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "691d5794-4df6-4f98-9dbd-e52aa881e7c8",
+                    "a": "e1309930-724b-4a70-a79b-dd5a6f2a3867",
+                    "b": "968c29f6-4b25-4d1b-a680-9b374edf59c9",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "82542903-4bbc-40a3-b1f6-d147a7c6a0d2",
+                    "a": "968c29f6-4b25-4d1b-a680-9b374edf59c9",
+                    "b": "63eac3b0-e546-4946-998d-ad971113558e",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "8fd3da94-5ee0-420e-9d9f-d72f157ee732",
+                    "a": "63eac3b0-e546-4946-998d-ad971113558e",
+                    "b": "1852f1d0-2051-4a85-bc90-2f7c91392602",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "2d196d19-83bc-47eb-8c03-291c83ac1940",
+                    "a": "1852f1d0-2051-4a85-bc90-2f7c91392602",
+                    "b": "079e0fd4-7dec-431e-a5d1-1272a0de4d43",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "1b59a7a4-30d3-4931-b9d0-1fa795a3ac08",
+                    "a": "079e0fd4-7dec-431e-a5d1-1272a0de4d43",
+                    "b": "8f020955-30f7-4e88-8338-c162b7b55a46",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "383c8463-ec14-4d7e-b1fc-7dec80cd6ccd",
+                    "a": "8f020955-30f7-4e88-8338-c162b7b55a46",
+                    "b": "a1ebd0bd-0e41-4213-aae5-fa780dca3712",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "79482143-daa1-46bf-a7d2-dc7ac78bb47a",
+                    "a": "a1ebd0bd-0e41-4213-aae5-fa780dca3712",
+                    "b": "76aafc7f-340a-4580-a945-535257620338",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "0fb32f6b-c7de-4277-8ccb-4e49c942a594",
+                    "a": "76aafc7f-340a-4580-a945-535257620338",
+                    "b": "a3b9df6f-cb64-461b-bf09-fd0f4e903711",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "465add61-a03b-49ce-96f2-7f20c00fb95a",
+                    "a": "a3b9df6f-cb64-461b-bf09-fd0f4e903711",
+                    "b": "18d89d8c-caf8-41ad-8399-c22c9cc81712",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "512847ca-5bfd-49a5-af53-3c38478de2a0",
+                    "a": "18d89d8c-caf8-41ad-8399-c22c9cc81712",
+                    "b": "5ad3e97f-86aa-4fc9-b04f-6d072f86109c",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "fe5d675b-fc26-4ca9-a20c-29a8c47980dd",
+                    "a": "5ad3e97f-86aa-4fc9-b04f-6d072f86109c",
+                    "b": "d7dc2b08-68f6-4b5b-80e8-fbc737e4c701",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "c826bf1d-0379-468d-bc53-0ea81cbc4baf",
+                    "a": "d7dc2b08-68f6-4b5b-80e8-fbc737e4c701",
+                    "b": "e9b3f24f-8afd-4251-ad56-f937749f6126",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "63c4fd67-bfdf-46ba-a9b8-dd715a10efae",
+                    "a": "e9b3f24f-8afd-4251-ad56-f937749f6126",
+                    "b": "f5849b77-3bde-41a5-8905-1132fa32fc0f",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "ac9f4fc9-c6b8-4aef-8b8f-3783cfa49f6b",
+                    "a": "f5849b77-3bde-41a5-8905-1132fa32fc0f",
+                    "b": "10feb9a1-d17b-40ca-b3ba-247246ede372",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "edc87106-16df-4d43-be5b-f0503cbbd435",
+                    "a": "10feb9a1-d17b-40ca-b3ba-247246ede372",
+                    "b": "97b0a8f3-4931-4278-bba3-41f74af6f0bc",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "a4ee185d-7035-43f5-8408-2e705a3f6f56",
+                    "a": "97b0a8f3-4931-4278-bba3-41f74af6f0bc",
+                    "b": "5bdcb0a6-4767-49ee-aef7-332416a1750f",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "063bfcbc-74b3-40a3-8626-3dd44a99db47",
+                    "a": "5bdcb0a6-4767-49ee-aef7-332416a1750f",
+                    "b": "8308ac11-1ff9-4f15-9726-b5e9e13acd16",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "f0de1511-7798-4318-81ed-cffee1bea515",
+                    "a": "8308ac11-1ff9-4f15-9726-b5e9e13acd16",
+                    "b": "1f16d7a3-0c18-4c6c-a661-166941a9b9ff",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "a0952fd1-878a-4704-bde3-3c476ce48778",
+                    "a": "1f16d7a3-0c18-4c6c-a661-166941a9b9ff",
+                    "b": "bc305e2a-3630-4fdf-8eaa-994d78251e2a",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "3b7b0ee0-05f5-4170-9fc0-fce85f0c004a",
+                    "a": "bc305e2a-3630-4fdf-8eaa-994d78251e2a",
+                    "b": "37356cea-aa1c-4fe3-9d83-8f6375e01120",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "d11311ab-7611-47e9-b7f3-58047bb13459",
+                    "a": "37356cea-aa1c-4fe3-9d83-8f6375e01120",
+                    "b": "5b9e2174-0a79-4d4f-9666-aecafc7945b4",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "630e84cf-e57b-4fbc-b12b-5385126571e4",
+                    "a": "5b9e2174-0a79-4d4f-9666-aecafc7945b4",
+                    "b": "532489e1-b512-43ac-ac94-ec35d1f6e467",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "3aead5df-3293-425a-bf5e-c517ef9574cf",
+                    "a": "532489e1-b512-43ac-ac94-ec35d1f6e467",
+                    "b": "9b818808-6257-4f99-807b-34b8c7388bc1",
+                    "thickness": 0.3
+                },
+                {
+                    "id": "14783e16-c875-418b-a2ea-afd4695b5730",
+                    "a": "532489e1-b512-43ac-ac94-ec35d1f6e467",
+                    "b": "0f89b047-6db7-409f-b506-b017cf3ae1d0",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "c4a0c5b4-a017-4f05-b4d6-c74107f616bd",
+                    "a": "0f89b047-6db7-409f-b506-b017cf3ae1d0",
+                    "b": "882726c1-b03b-4714-b423-90515daca060",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "07bb67ea-73d5-4a0d-bd5c-f77dcae6665b",
+                    "a": "882726c1-b03b-4714-b423-90515daca060",
+                    "b": "5a47f32c-3b81-4960-b4c8-f368b108fe2b",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "cfb38b83-5126-43a5-bac9-174e1ddf0fa8",
+                    "a": "5a47f32c-3b81-4960-b4c8-f368b108fe2b",
+                    "b": "80612af8-6ff9-43c3-851e-d589da3a64cc",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "234dcefa-5567-4135-9506-c28906d0411e",
+                    "a": "80612af8-6ff9-43c3-851e-d589da3a64cc",
+                    "b": "7045cffb-024e-42aa-940f-ba5565a00c2d",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "bf46a8a5-622d-45d7-ac21-883fabbde07f",
+                    "a": "7045cffb-024e-42aa-940f-ba5565a00c2d",
+                    "b": "2043b4e6-869a-423c-9b31-04ca16c37ac4",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d9fe7938-b071-4a1f-99f7-0e041ca5fd96",
+                    "a": "2043b4e6-869a-423c-9b31-04ca16c37ac4",
+                    "b": "ca59eddc-6c65-4a61-b670-eac3250be0e8",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "e130259d-d399-4a97-bf54-68171ad386f3",
+                    "a": "ca59eddc-6c65-4a61-b670-eac3250be0e8",
+                    "b": "9faa4303-c837-419a-bfa4-5856ebdf2f8b",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "32483f33-5251-4099-809e-ef55be9b62ee",
+                    "a": "9faa4303-c837-419a-bfa4-5856ebdf2f8b",
+                    "b": "1111c475-5d28-42ba-a72d-85c08bc153cc",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "26811ac3-dff7-4ada-bf6c-f906269dea66",
+                    "a": "1111c475-5d28-42ba-a72d-85c08bc153cc",
+                    "b": "fa644d2f-fa31-43aa-978f-2f2b306d55c1",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "2905da30-6a49-4c6f-86db-a5db2d71283b",
+                    "a": "fa644d2f-fa31-43aa-978f-2f2b306d55c1",
+                    "b": "f2479fb7-df61-425c-bee5-4c4ab8f63cd9",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "89c78a86-ddcc-4cb6-b185-827e2418eb27",
+                    "a": "f2479fb7-df61-425c-bee5-4c4ab8f63cd9",
+                    "b": "265bd038-0922-4da1-a8fe-130c5060c6b8",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "3dad3a49-5564-4109-97b7-4be40adbd785",
+                    "a": "265bd038-0922-4da1-a8fe-130c5060c6b8",
+                    "b": "7fc24fee-57a5-4099-b703-83a70c8ce4aa",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "f2917a65-2d2d-4b4a-be69-c4ddc40c101e",
+                    "a": "7fc24fee-57a5-4099-b703-83a70c8ce4aa",
+                    "b": "0eb7dd07-37d4-44d9-b26f-a4ffb5092732",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d49179b4-7b98-4f14-90c8-b5e055bf04f1",
+                    "a": "0eb7dd07-37d4-44d9-b26f-a4ffb5092732",
+                    "b": "040ca82f-686e-47c7-8a67-04e450e9950c",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "e8c0f0bd-b447-452b-8079-472132c6a696",
+                    "a": "040ca82f-686e-47c7-8a67-04e450e9950c",
+                    "b": "f781bf7c-5226-4345-9e0b-7c3c5c22f0c2",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "1c113476-c49d-4f91-9788-e359693bc32f",
+                    "a": "f781bf7c-5226-4345-9e0b-7c3c5c22f0c2",
+                    "b": "ccbdabe7-e18a-4bfb-bc42-9a6ffc438ece",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "d782b9e8-c8cc-4fe7-b689-4533e2eeee6f",
+                    "a": "ccbdabe7-e18a-4bfb-bc42-9a6ffc438ece",
+                    "b": "b948e11e-0dfc-4bb2-9934-1d367e717853",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "852d6da7-31c4-4172-816a-7b552af2278e",
+                    "a": "b948e11e-0dfc-4bb2-9934-1d367e717853",
+                    "b": "4caa1f69-f927-4fe0-83ee-7bba901efb28",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "36c463f9-1422-4049-8834-425f4ab1ac43",
+                    "a": "4caa1f69-f927-4fe0-83ee-7bba901efb28",
+                    "b": "71f0c71d-e0ac-46ee-af76-543da3aa5749",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "f7962c31-e5c2-457c-b362-85358bc77458",
+                    "a": "71f0c71d-e0ac-46ee-af76-543da3aa5749",
+                    "b": "057a15fc-01e1-4bf7-82d2-d994be2e6a78",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "cb616cd7-e287-45ee-9e0d-34f4955af756",
+                    "a": "057a15fc-01e1-4bf7-82d2-d994be2e6a78",
+                    "b": "31483db5-addd-4a8c-9177-5fe8dc1bba0b",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "c4281de1-9f63-4708-b693-cdc30a33b782",
+                    "a": "0f89b047-6db7-409f-b506-b017cf3ae1d0",
+                    "b": "17b35da0-b661-4f8e-be08-19745621736d",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "7f476aa6-6e72-4393-9194-9aa33c3bab64",
+                    "a": "882726c1-b03b-4714-b423-90515daca060",
+                    "b": "9f5cd613-eaf7-40c5-94da-086ce94bfafe",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "497c09ad-612f-49ae-abb3-5ba083aa20c3",
+                    "a": "5a47f32c-3b81-4960-b4c8-f368b108fe2b",
+                    "b": "37793409-727d-4ba4-abd1-73bb16ad7b30",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "e53f5aa2-8b2c-477e-8439-47d7083ad8ba",
+                    "a": "80612af8-6ff9-43c3-851e-d589da3a64cc",
+                    "b": "c9663e5d-9969-4db3-afe0-44b583986111",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "ef1a1f74-e87c-4512-956a-9123a466ae30",
+                    "a": "7045cffb-024e-42aa-940f-ba5565a00c2d",
+                    "b": "4c94ba7c-4b64-4ceb-9245-d4c0be3e8cae",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "768159f9-d322-4109-84c4-a2c7c513f112",
+                    "a": "2043b4e6-869a-423c-9b31-04ca16c37ac4",
+                    "b": "cc27178c-ca4f-4f1f-9d2d-1661c3685d5f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "7dcbf6ca-4a1c-4743-aa29-be944f0adbff",
+                    "a": "ca59eddc-6c65-4a61-b670-eac3250be0e8",
+                    "b": "45a4612a-c8d0-4c19-b853-2f132b8fd9a7",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "ded1903c-2e03-4dfb-97c4-c152fd5b6548",
+                    "a": "9faa4303-c837-419a-bfa4-5856ebdf2f8b",
+                    "b": "640a1714-c9fe-4b5c-9579-e26af37e0c06",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "b7302c2a-f13a-46c0-aef2-dadc7b731aaf",
+                    "a": "1111c475-5d28-42ba-a72d-85c08bc153cc",
+                    "b": "0a727088-4965-4517-adb4-d20cf42c69f4",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "a6afd430-fe23-4ad2-8c65-5019628a8584",
+                    "a": "fa644d2f-fa31-43aa-978f-2f2b306d55c1",
+                    "b": "e2483ab3-94fd-429d-acfb-1f2e24eccdc3",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "1ce15c2b-2ba8-494b-8652-574ba88f53cb",
+                    "a": "f2479fb7-df61-425c-bee5-4c4ab8f63cd9",
+                    "b": "d963b161-187f-48a4-a023-4b50e2d7ebcf",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "55ae3027-9658-406a-b3f8-7dc27a19920b",
+                    "a": "265bd038-0922-4da1-a8fe-130c5060c6b8",
+                    "b": "da79d982-1aad-4346-b272-0a0042115a67",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "01435872-9a6c-4bcc-aaa3-979fd39e51a4",
+                    "a": "0eb7dd07-37d4-44d9-b26f-a4ffb5092732",
+                    "b": "d8855033-e703-4a7e-a3da-9da1910b2684",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "69117232-b180-4d68-b921-0cdebe9317ca",
+                    "a": "040ca82f-686e-47c7-8a67-04e450e9950c",
+                    "b": "63df2a84-1496-4c09-8b5c-24af74a80d08",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "44d9f895-3118-4d5a-9d40-00c5d9c8933c",
+                    "a": "f781bf7c-5226-4345-9e0b-7c3c5c22f0c2",
+                    "b": "f3b94733-89bb-433d-8dd9-4a083de3b2bd",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "b86d629e-1dc7-43f1-b12a-b3b8322424ca",
+                    "a": "ccbdabe7-e18a-4bfb-bc42-9a6ffc438ece",
+                    "b": "0ed60ad7-ce93-4752-b8a5-e367f3bc6b23",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "a63e5c36-da76-424a-93be-5cb36a6bf862",
+                    "a": "b948e11e-0dfc-4bb2-9934-1d367e717853",
+                    "b": "4f00ac6c-0109-46ff-8991-fc77dd2662c2",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "e68074c0-1dc1-467b-9282-3c4b3a10e65b",
+                    "a": "4caa1f69-f927-4fe0-83ee-7bba901efb28",
+                    "b": "96c7c5e4-2647-46ef-8e2c-e30f1827b4b3",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "0c30acd5-47e8-44f8-bace-599dcee60e03",
+                    "a": "71f0c71d-e0ac-46ee-af76-543da3aa5749",
+                    "b": "f8fd3300-f955-440b-bc21-0bbab4f52157",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "0fb3a721-6c99-4403-9d6b-ae57d43d6072",
+                    "a": "057a15fc-01e1-4bf7-82d2-d994be2e6a78",
+                    "b": "c0be9b9f-a409-4f46-968f-a2b61d709ad7",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "39001692-f682-412f-9aff-2ae5c2131791",
+                    "a": "cf455ce2-5f05-4623-9c46-c1f8a2dd931e",
+                    "b": "37356cea-aa1c-4fe3-9d83-8f6375e01120",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "17db9f50-34a7-4d93-8c4d-2b7ff2917435",
+                    "a": "6efd7871-6620-4250-8c3a-4ea69e7f82d4",
+                    "b": "bc305e2a-3630-4fdf-8eaa-994d78251e2a",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "02f4ad90-3b10-425c-8cb0-ffb86fd8f3fc",
+                    "a": "d0a264ff-56fc-45ab-857a-30acd8424710",
+                    "b": "1f16d7a3-0c18-4c6c-a661-166941a9b9ff",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "40d894ec-971d-4c21-998b-f71c2150a536",
+                    "a": "4d4e3874-a05c-4f71-89c8-24ac36537d3a",
+                    "b": "8308ac11-1ff9-4f15-9726-b5e9e13acd16",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "f4be2f13-1696-4eee-b3a2-1b8b5589bc00",
+                    "a": "7f01aee4-b7ec-4254-9999-d25e767c0ed6",
+                    "b": "5bdcb0a6-4767-49ee-aef7-332416a1750f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "e85cb8b0-de34-48e5-bf8c-c6e1371399d7",
+                    "a": "52491b5f-8ef3-4264-a6ee-ec010edf8f32",
+                    "b": "97b0a8f3-4931-4278-bba3-41f74af6f0bc",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "4a355891-3aa2-4303-ac71-c9c89a5f05cc",
+                    "a": "9702e487-6b6f-4ad1-9c03-0827533ed5c7",
+                    "b": "10feb9a1-d17b-40ca-b3ba-247246ede372",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "168f9bb1-44ec-4925-8aae-ea1d3cbc3f59",
+                    "a": "bce5e908-e0ee-40d3-8b94-00a584062a29",
+                    "b": "f5849b77-3bde-41a5-8905-1132fa32fc0f",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "be01bcde-c33e-4503-bc6c-a8431a2dcae9",
+                    "a": "f4fd7793-a290-4c8a-8a20-d221deff6fec",
+                    "b": "e9b3f24f-8afd-4251-ad56-f937749f6126",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "d79df1f4-fdc2-4133-a682-d1b1e56c1d63",
+                    "a": "6fdd5575-63e3-4146-afb5-248a9421fcd4",
+                    "b": "d7dc2b08-68f6-4b5b-80e8-fbc737e4c701",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "1ea92066-e595-4c6d-bd9b-4fa9336a0632",
+                    "a": "b75f6a46-7b32-4be8-95c1-2c3e795f2bbc",
+                    "b": "5ad3e97f-86aa-4fc9-b04f-6d072f86109c",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "aebd4ad8-a465-4736-a7a4-9e051bc87c95",
+                    "a": "b6f4cc59-2699-491a-b38b-364092d64a10",
+                    "b": "18d89d8c-caf8-41ad-8399-c22c9cc81712",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "46bbdefc-2b6a-47a5-8ac4-c4c3457cb813",
+                    "a": "70ade39e-135f-4913-90f4-91f90d626bb2",
+                    "b": "a3b9df6f-cb64-461b-bf09-fd0f4e903711",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "314342e3-7dcd-4f8a-9d5a-2eca6dd05a99",
+                    "a": "7ea17fdb-9edc-4ae9-af5d-0849291d94fa",
+                    "b": "76aafc7f-340a-4580-a945-535257620338",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "54969baa-4b7d-4dae-91bd-50de955b91b3",
+                    "a": "1c12c0a9-fbc3-4306-9723-6f523a99f35e",
+                    "b": "a1ebd0bd-0e41-4213-aae5-fa780dca3712",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "9cfe6b23-955c-4b92-a4d0-6a9de926e865",
+                    "a": "ec649019-b139-40cb-a7c0-d4c4745f786f",
+                    "b": "8f020955-30f7-4e88-8338-c162b7b55a46",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "a149b4ef-3ad9-4ba4-830d-6400cb9a08e0",
+                    "a": "446325b2-effa-4335-aa98-9ef3b50b5172",
+                    "b": "079e0fd4-7dec-431e-a5d1-1272a0de4d43",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "7097ac71-2619-4a06-bdc7-dd5178ac4a51",
+                    "a": "2285dfc9-1d5f-4be7-a27f-2c1b62a93065",
+                    "b": "1852f1d0-2051-4a85-bc90-2f7c91392602",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "c55d45f0-0606-4ef6-b360-fa56b33f1687",
+                    "a": "82594184-ca74-4934-b62c-937a635642d6",
+                    "b": "63eac3b0-e546-4946-998d-ad971113558e",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "4515646f-1639-4cf8-8218-015548d1bb33",
+                    "a": "033d1099-e800-4d8b-96ed-c7a394a5f31b",
+                    "b": "968c29f6-4b25-4d1b-a680-9b374edf59c9",
+                    "thickness": 0.1,
+                    "height": 2.4
+                },
+                {
+                    "id": "125c71db-8bc6-4782-9eb8-2ce873104729",
+                    "a": "b8cef4e7-b160-4154-aae7-bdaae4980b8b",
+                    "b": "1111c475-5d28-42ba-a72d-85c08bc153cc",
+                    "thickness": 0.1
+                },
+                {
+                    "id": "edb6de44-98d7-4cc4-8a53-90ee6a4b179d",
+                    "a": "962f4576-3df0-492d-9969-69e99dc5b0f3",
+                    "b": "7fc24fee-57a5-4099-b703-83a70c8ce4aa",
+                    "thickness": 0.1
+                }
+            ],
+            "openings": [
+                {
+                    "id": "level-1-gap-1",
+                    "kind": "passage",
+                    "width": 2,
+                    "host": "wall",
+                    "wallId": "26811ac3-dff7-4ada-bf6c-f906269dea66",
+                    "offset": 0.9999999999999991
+                },
+                {
+                    "id": "level-1-gap-2",
+                    "kind": "passage",
+                    "width": 2,
+                    "host": "wall",
+                    "wallId": "36c463f9-1422-4049-8834-425f4ab1ac43",
+                    "offset": 0.9999999999999964
+                },
+                {
+                    "id": "locker-room-door",
+                    "kind": "door",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "125c71db-8bc6-4782-9eb8-2ce873104729",
+                    "offset": 4.6
+                },
+                {
+                    "id": "plant-door",
+                    "kind": "door",
+                    "width": 0.9,
+                    "host": "wall",
+                    "wallId": "edb6de44-98d7-4cc4-8a53-90ee6a4b179d",
+                    "offset": 3
+                }
+            ],
+            "zones": [
+                {
+                    "id": "unit-f01",
+                    "shape": {
+                        "outer": [
+                            [0.15, 6.05],
+                            [0.8388888888888888, 6.05],
+                            [0.8388888888888888, 10],
+                            [0.15, 10]
+                        ]
+                    },
+                    "label": "F01",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F01",
+                        "size": 2.7,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f02",
+                    "shape": {
+                        "outer": [
+                            [0.9388888888888889, 6.05],
+                            [1.7277777777777776, 6.05],
+                            [1.7277777777777776, 10],
+                            [0.9388888888888889, 10]
+                        ]
+                    },
+                    "label": "F02",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F02",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f03",
+                    "shape": {
+                        "outer": [
+                            [1.8277777777777777, 6.05],
+                            [2.6166666666666667, 6.05],
+                            [2.6166666666666667, 10],
+                            [1.8277777777777777, 10]
+                        ]
+                    },
+                    "label": "F03",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F03",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f04",
+                    "shape": {
+                        "outer": [
+                            [2.7166666666666663, 6.05],
+                            [3.5055555555555555, 6.05],
+                            [3.5055555555555555, 10],
+                            [2.7166666666666663, 10]
+                        ]
+                    },
+                    "label": "F04",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F04",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f05",
+                    "shape": {
+                        "outer": [
+                            [3.605555555555555, 6.05],
+                            [4.394444444444445, 6.05],
+                            [4.394444444444445, 10],
+                            [3.605555555555555, 10]
+                        ]
+                    },
+                    "label": "F05",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F05",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f06",
+                    "shape": {
+                        "outer": [
+                            [4.4944444444444445, 6.05],
+                            [5.283333333333333, 6.05],
+                            [5.283333333333333, 10],
+                            [4.4944444444444445, 10]
+                        ]
+                    },
+                    "label": "F06",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F06",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f07",
+                    "shape": {
+                        "outer": [
+                            [5.383333333333333, 6.05],
+                            [6.172222222222222, 6.05],
+                            [6.172222222222222, 10],
+                            [5.383333333333333, 10]
+                        ]
+                    },
+                    "label": "F07",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F07",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f08",
+                    "shape": {
+                        "outer": [
+                            [6.272222222222221, 6.05],
+                            [7.061111111111111, 6.05],
+                            [7.061111111111111, 10],
+                            [6.272222222222221, 10]
+                        ]
+                    },
+                    "label": "F08",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F08",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f09",
+                    "shape": {
+                        "outer": [
+                            [7.1611111111111105, 6.05],
+                            [7.95, 6.05],
+                            [7.95, 10],
+                            [7.1611111111111105, 10]
+                        ]
+                    },
+                    "label": "F09",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F09",
+                        "size": 3.1,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f10",
+                    "shape": {
+                        "outer": [
+                            [10.05, 6.05],
+                            [11.45, 6.05],
+                            [11.45, 10],
+                            [10.05, 10]
+                        ]
+                    },
+                    "label": "F10",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F10",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f11",
+                    "shape": {
+                        "outer": [
+                            [11.55, 6.05],
+                            [12.95, 6.05],
+                            [12.95, 10],
+                            [11.55, 10]
+                        ]
+                    },
+                    "label": "F11",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F11",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f12",
+                    "shape": {
+                        "outer": [
+                            [13.05, 6.05],
+                            [14.45, 6.05],
+                            [14.45, 10],
+                            [13.05, 10]
+                        ]
+                    },
+                    "label": "F12",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F12",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f13",
+                    "shape": {
+                        "outer": [
+                            [14.55, 6.05],
+                            [15.95, 6.05],
+                            [15.95, 10],
+                            [14.55, 10]
+                        ]
+                    },
+                    "label": "F13",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F13",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f14",
+                    "shape": {
+                        "outer": [
+                            [16.05, 6.05],
+                            [17.45, 6.05],
+                            [17.45, 10],
+                            [16.05, 10]
+                        ]
+                    },
+                    "label": "F14",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F14",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f15",
+                    "shape": {
+                        "outer": [
+                            [17.55, 6.05],
+                            [18.95, 6.05],
+                            [18.95, 10],
+                            [17.55, 10]
+                        ]
+                    },
+                    "label": "F15",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F15",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f16",
+                    "shape": {
+                        "outer": [
+                            [19.05, 6.05],
+                            [20.45, 6.05],
+                            [20.45, 10],
+                            [19.05, 10]
+                        ]
+                    },
+                    "label": "F16",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F16",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f17",
+                    "shape": {
+                        "outer": [
+                            [20.55, 6.05],
+                            [21.95, 6.05],
+                            [21.95, 10],
+                            [20.55, 10]
+                        ]
+                    },
+                    "label": "F17",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F17",
+                        "size": 5.5,
+                        "sizeClass": "medium",
+                        "price": 69,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f18",
+                    "shape": {
+                        "outer": [
+                            [24.05, 6.05],
+                            [26.95, 6.05],
+                            [26.95, 10],
+                            [24.05, 10]
+                        ]
+                    },
+                    "label": "F18",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F18",
+                        "size": 11.5,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f19",
+                    "shape": {
+                        "outer": [
+                            [27.05, 6.05],
+                            [29.85, 6.05],
+                            [29.85, 10],
+                            [27.05, 10]
+                        ]
+                    },
+                    "label": "F19",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F19",
+                        "size": 11.1,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f20",
+                    "shape": {
+                        "outer": [
+                            [0.15, 12],
+                            [0.8875, 12],
+                            [0.8875, 15.85],
+                            [0.15, 15.85]
+                        ]
+                    },
+                    "label": "F20",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F20",
+                        "size": 2.8,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f21",
+                    "shape": {
+                        "outer": [
+                            [0.9875, 12],
+                            [1.825, 12],
+                            [1.825, 15.85],
+                            [0.9875, 15.85]
+                        ]
+                    },
+                    "label": "F21",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F21",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f22",
+                    "shape": {
+                        "outer": [
+                            [1.925, 12],
+                            [2.7625, 12],
+                            [2.7625, 15.85],
+                            [1.925, 15.85]
+                        ]
+                    },
+                    "label": "F22",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F22",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f23",
+                    "shape": {
+                        "outer": [
+                            [2.8625, 12],
+                            [3.7, 12],
+                            [3.7, 15.85],
+                            [2.8625, 15.85]
+                        ]
+                    },
+                    "label": "F23",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F23",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f24",
+                    "shape": {
+                        "outer": [
+                            [3.8, 12],
+                            [4.6375, 12],
+                            [4.6375, 15.85],
+                            [3.8, 15.85]
+                        ]
+                    },
+                    "label": "F24",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F24",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f25",
+                    "shape": {
+                        "outer": [
+                            [4.7375, 12],
+                            [5.575, 12],
+                            [5.575, 15.85],
+                            [4.7375, 15.85]
+                        ]
+                    },
+                    "label": "F25",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F25",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f26",
+                    "shape": {
+                        "outer": [
+                            [5.675, 12],
+                            [6.5125, 12],
+                            [6.5125, 15.85],
+                            [5.675, 15.85]
+                        ]
+                    },
+                    "label": "F26",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F26",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f27",
+                    "shape": {
+                        "outer": [
+                            [6.6125, 12],
+                            [7.45, 12],
+                            [7.45, 15.85],
+                            [6.6125, 15.85]
+                        ]
+                    },
+                    "label": "F27",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F27",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f28",
+                    "shape": {
+                        "outer": [
+                            [7.55, 12],
+                            [8.3875, 12],
+                            [8.3875, 15.85],
+                            [7.55, 15.85]
+                        ]
+                    },
+                    "label": "F28",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F28",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f29",
+                    "shape": {
+                        "outer": [
+                            [8.4875, 12],
+                            [9.325, 12],
+                            [9.325, 15.85],
+                            [8.4875, 15.85]
+                        ]
+                    },
+                    "label": "F29",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F29",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f30",
+                    "shape": {
+                        "outer": [
+                            [9.425, 12],
+                            [10.2625, 12],
+                            [10.2625, 15.85],
+                            [9.425, 15.85]
+                        ]
+                    },
+                    "label": "F30",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F30",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f31",
+                    "shape": {
+                        "outer": [
+                            [10.3625, 12],
+                            [11.2, 12],
+                            [11.2, 15.85],
+                            [10.3625, 15.85]
+                        ]
+                    },
+                    "label": "F31",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F31",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f32",
+                    "shape": {
+                        "outer": [
+                            [11.3, 12],
+                            [12.1375, 12],
+                            [12.1375, 15.85],
+                            [11.3, 15.85]
+                        ]
+                    },
+                    "label": "F32",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F32",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f33",
+                    "shape": {
+                        "outer": [
+                            [12.2375, 12],
+                            [13.075, 12],
+                            [13.075, 15.85],
+                            [12.2375, 15.85]
+                        ]
+                    },
+                    "label": "F33",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F33",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f34",
+                    "shape": {
+                        "outer": [
+                            [13.175, 12],
+                            [14.0125, 12],
+                            [14.0125, 15.85],
+                            [13.175, 15.85]
+                        ]
+                    },
+                    "label": "F34",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F34",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f35",
+                    "shape": {
+                        "outer": [
+                            [14.1125, 12],
+                            [14.95, 12],
+                            [14.95, 15.85],
+                            [14.1125, 15.85]
+                        ]
+                    },
+                    "label": "F35",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.4,
+                    "data": {
+                        "unit": "F35",
+                        "size": 3.2,
+                        "sizeClass": "small",
+                        "price": 39,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f36",
+                    "shape": {
+                        "outer": [
+                            [15.05, 12],
+                            [17.95, 12],
+                            [17.95, 15.85],
+                            [15.05, 15.85]
+                        ]
+                    },
+                    "label": "F36",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F36",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f37",
+                    "shape": {
+                        "outer": [
+                            [18.05, 12],
+                            [20.95, 12],
+                            [20.95, 15.85],
+                            [18.05, 15.85]
+                        ]
+                    },
+                    "label": "F37",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F37",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f38",
+                    "shape": {
+                        "outer": [
+                            [21.05, 12],
+                            [23.95, 12],
+                            [23.95, 15.85],
+                            [21.05, 15.85]
+                        ]
+                    },
+                    "label": "F38",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F38",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-f39",
+                    "shape": {
+                        "outer": [
+                            [24.05, 12],
+                            [26.95, 12],
+                            [26.95, 15.85],
+                            [24.05, 15.85]
+                        ]
+                    },
+                    "label": "F39",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F39",
+                        "size": 11.2,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-f40",
+                    "shape": {
+                        "outer": [
+                            [27.05, 12],
+                            [29.85, 12],
+                            [29.85, 15.85],
+                            [27.05, 15.85]
+                        ]
+                    },
+                    "label": "F40",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.5,
+                    "data": {
+                        "unit": "F40",
+                        "size": 10.8,
+                        "sizeClass": "large",
+                        "price": 119,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "level-1-corridor",
+                    "shape": {
+                        "outer": [
+                            [0.15, 10],
+                            [8.05, 10],
+                            [8.05, 6.05],
+                            [9.95, 6.05],
+                            [9.95, 10],
+                            [22.05, 10],
+                            [22.05, 6.05],
+                            [23.95, 6.05],
+                            [23.95, 10],
+                            [29.85, 10],
+                            [29.85, 12],
+                            [0.15, 12]
+                        ]
+                    },
+                    "label": "Corridor",
+                    "category": "corridor",
+                    "labelAnchor": [16, 11],
+                    "labelSize": 0.4
+                },
+                {
+                    "id": "level-1-lobby",
+                    "shape": {
+                        "outer": [
+                            [8.05, 0.15],
+                            [13.95, 0.15],
+                            [13.95, 5.95],
+                            [8.05, 5.95]
+                        ],
+                        "holes": [
+                            [
+                                [8.6, 3],
+                                [10.6, 3],
+                                [10.6, 0.6],
+                                [8.6, 0.6]
+                            ],
+                            [
+                                [11.6, 4.4],
+                                [13, 4.4],
+                                [13, 0.6],
+                                [11.6, 0.6]
+                            ]
+                        ]
+                    },
+                    "label": "Lift lobby",
+                    "category": "corridor",
+                    "labelAnchor": [11, 5.5],
+                    "labelSize": 0.3
+                },
+                {
+                    "id": "unit-l01",
+                    "shape": {
+                        "outer": [
+                            [0.5, 0.15],
+                            [1.5, 0.15],
+                            [1.5, 1.15],
+                            [0.5, 1.15]
+                        ]
+                    },
+                    "label": "L01",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L01",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-l02",
+                    "shape": {
+                        "outer": [
+                            [1.5, 0.15],
+                            [2.5, 0.15],
+                            [2.5, 1.15],
+                            [1.5, 1.15]
+                        ]
+                    },
+                    "label": "L02",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L02",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-l03",
+                    "shape": {
+                        "outer": [
+                            [2.5, 0.15],
+                            [3.5, 0.15],
+                            [3.5, 1.15],
+                            [2.5, 1.15]
+                        ]
+                    },
+                    "label": "L03",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L03",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-l04",
+                    "shape": {
+                        "outer": [
+                            [3.5, 0.15],
+                            [4.5, 0.15],
+                            [4.5, 1.15],
+                            [3.5, 1.15]
+                        ]
+                    },
+                    "label": "L04",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L04",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-l05",
+                    "shape": {
+                        "outer": [
+                            [4.5, 0.15],
+                            [5.5, 0.15],
+                            [5.5, 1.15],
+                            [4.5, 1.15]
+                        ]
+                    },
+                    "label": "L05",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L05",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "free"
+                    }
+                },
+                {
+                    "id": "unit-l06",
+                    "shape": {
+                        "outer": [
+                            [5.5, 0.15],
+                            [6.5, 0.15],
+                            [6.5, 1.15],
+                            [5.5, 1.15]
+                        ]
+                    },
+                    "label": "L06",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L06",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "unit-l07",
+                    "shape": {
+                        "outer": [
+                            [6.5, 0.15],
+                            [7.5, 0.15],
+                            [7.5, 1.15],
+                            [6.5, 1.15]
+                        ]
+                    },
+                    "label": "L07",
+                    "category": "unit",
+                    "walkAround": true,
+                    "labelSize": 0.3,
+                    "data": {
+                        "unit": "L07",
+                        "size": 1,
+                        "sizeClass": "locker",
+                        "price": 19,
+                        "status": "rented"
+                    }
+                },
+                {
+                    "id": "locker-room",
+                    "shape": {
+                        "outer": [
+                            [0.15, 1.15],
+                            [7.95, 1.15],
+                            [7.95, 5.950000000000001],
+                            [0.15, 5.950000000000001]
+                        ]
+                    },
+                    "label": "Locker room",
+                    "category": "corridor",
+                    "labelSize": 0.4
+                },
+                {
+                    "id": "plant",
+                    "shape": {
+                        "outer": [
+                            [14.05, 0.15],
+                            [29.85, 0.15],
+                            [29.85, 5.95],
+                            [14.05, 5.95]
+                        ]
+                    },
+                    "label": "Plant room",
+                    "category": "service",
+                    "restricted": true,
+                    "labelSize": 0.5
+                }
+            ],
+            "obstacles": [],
+            "underlays": [],
+            "viewpoints": [
+                {
+                    "id": "tour-4",
+                    "name": "The lockers",
+                    "target": [4, 2],
+                    "bearing": 200,
+                    "tilt": 55,
+                    "distance": 12,
+                    "flight": 4,
+                    "pause": 2.5
+                },
+                {
+                    "id": "tour-5",
+                    "name": "The whole floor",
+                    "target": [15, 8],
+                    "bearing": 340,
+                    "tilt": 45,
+                    "distance": 32,
+                    "flight": 4,
+                    "pause": 2.5
+                }
+            ]
+        }
+    ],
+    "connections": [
+        {
+            "id": "goods-lift",
+            "kind": "elevator",
+            "name": "Goods lift",
+            "stops": [
+                {
+                    "levelId": "level-0",
+                    "shape": {
+                        "outer": [
+                            [8.6, 0.6],
+                            [10.6, 0.6],
+                            [10.6, 3],
+                            [8.6, 3]
+                        ]
+                    },
+                    "entry": [9.6, 3.7]
+                },
+                {
+                    "levelId": "level-1",
+                    "shape": {
+                        "outer": [
+                            [8.6, 0.6],
+                            [10.6, 0.6],
+                            [10.6, 3],
+                            [8.6, 3]
+                        ]
+                    },
+                    "entry": [9.6, 3.7]
+                }
+            ],
+            "bidirectional": true,
+            "accessible": true
+        },
+        {
+            "id": "stairs",
+            "kind": "stairs",
+            "name": "Stairs",
+            "stops": [
+                {
+                    "levelId": "level-0",
+                    "shape": {
+                        "outer": [
+                            [11.6, 0.6],
+                            [13, 0.6],
+                            [13, 4.4],
+                            [11.6, 4.4]
+                        ]
+                    },
+                    "entry": [12.3, 5.1]
+                },
+                {
+                    "levelId": "level-1",
+                    "shape": {
+                        "outer": [
+                            [11.6, 0.6],
+                            [13, 0.6],
+                            [13, 4.4],
+                            [11.6, 4.4]
+                        ]
+                    },
+                    "entry": [12.3, 5.1]
+                }
+            ],
+            "bidirectional": true,
+            "accessible": false
+        }
+    ]
+}

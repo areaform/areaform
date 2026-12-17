@@ -35,6 +35,8 @@ export const ru: Messages = {
     'plan.fitTitle': 'Вписать весь уровень в экран',
     'plan.pauseMotion': 'Приостановить камеру',
     'plan.playMotion': 'Запустить камеру',
+    'plan.pauseShort': 'Пауза',
+    'plan.playShort': 'Пуск',
     'attribution.madeWith': 'Сделано в Areaform',
     'gestures.wheelMac':
         'Используйте ⌘ или Ctrl + прокрутку, чтобы масштабировать план, и перетаскивайте, чтобы его двигать',
