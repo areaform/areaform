@@ -73,6 +73,8 @@ export const AISLE = 1.2;
 const OPEN_SPACE_GAPS = [2.4, 1.6] as const;
 /** A kitchen this big, square metres, gets a table with chairs besides its counters. */
 const KITCHEN_TABLE_AREA = 10;
+/** From this many m² a Zone's corners may get a tall plant in place of a pot plant (owner, 2026-12-19). */
+const TALL_PLANT_AREA = 40;
 /** The step the open space's fill sweeps the Zone in, metres. */
 const FILL_STEP = 0.2;
 /** From one bar stool to the next along a counter, metres. */
@@ -727,10 +729,10 @@ class Layout {
 
     /**
      * Pot plants tucked into corners between two sides with something along them: each with
-     * `chance`, at most `max` of them, from a corner the variant picks.
+     * `chance`, at most `max` of them, from a corner the variant picks. A Zone from
+     * `TALL_PLANT_AREA` gets a tall plant in some of them, where a small pot would look lost.
      */
     cornerPlants({ chance = 1, max = Infinity } = {}): number {
-        const size = footprint('plant-pot')[0];
         const count = this.sides.length;
         const first = Math.floor(this.pick() * count);
         let made = 0;
@@ -740,11 +742,14 @@ class Layout {
             const next = this.sides[(i + 1) % count]!;
             if (side.kind === 'open' || next.kind === 'open') continue;
             if (this.pick() > chance) continue;
+            const type =
+                this.area >= TALL_PLANT_AREA && this.pick() < 0.5 ? 'plant-tall' : 'plant-pot';
+            const size = footprint(type)[0];
             const at = add(
                 add(side.b, scale(side.inward, side.face + size / 2 + 0.05)),
                 scale(next.inward, next.face + size / 2 + 0.05),
             );
-            if (this.one({ type: 'plant-pot', at, front: side.inward })) made++;
+            if (this.one({ type, at, front: side.inward })) made++;
         }
         return made;
     }

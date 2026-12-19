@@ -10,7 +10,7 @@ export const DOOR_CLEAR = 1;
 /** Kept clear past each end of a door, beside its frame, metres. */
 const DOOR_SIDE_CLEAR = 0.2;
 
-/** Zone Categories people walk through: nothing but plants stands in one. */
+/** Zone Categories people walk through: nothing but plants and small pieces stands in one. */
 export const WALKWAY_CATEGORIES: ReadonlySet<string> = new Set([
     'aisle',
     'corridor',

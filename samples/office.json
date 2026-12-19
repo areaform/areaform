@@ -4244,6 +4244,66 @@
                     "type": "chair-office",
                     "position": [46.99357475486715, 37.14640474282041],
                     "rotation": 292
+                },
+                {
+                    "id": "xmas-tree-1",
+                    "type": "tree-christmas",
+                    "position": [40.24, 43.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-gifts-1",
+                    "type": "gifts",
+                    "position": [41.54, 42.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-tree-2",
+                    "type": "tree-christmas",
+                    "position": [31.58, 57.11],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-gifts-2",
+                    "type": "gifts",
+                    "position": [32.879999999999995, 56.11],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-tree-3",
+                    "type": "tree-christmas",
+                    "position": [44.62, 44.11],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-gifts-3",
+                    "type": "gifts",
+                    "position": [45.919999999999995, 43.11],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-tree-4",
+                    "type": "tree-christmas",
+                    "position": [22, 27],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-gifts-4",
+                    "type": "gifts",
+                    "position": [23.3, 26],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-tree-5",
+                    "type": "tree-christmas",
+                    "position": [60.12, 20.5],
+                    "rotation": 0
+                },
+                {
+                    "id": "xmas-gifts-5",
+                    "type": "gifts",
+                    "position": [61.419999999999995, 19.5],
+                    "rotation": 0
                 }
             ]
         },

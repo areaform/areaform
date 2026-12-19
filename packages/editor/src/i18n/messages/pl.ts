@@ -111,6 +111,7 @@ export const pl: EditorMessages = {
     'catalogue.group.storage': 'Przechowywanie',
     'catalogue.group.shop': 'Sklep',
     'catalogue.group.plants': 'Rośliny',
+    'catalogue.group.seasonal': 'Sezonowe',
     'sidebar.languages': 'Języki',
     'sidebar.page': 'Dla Twojej strony',
     'page.intro':

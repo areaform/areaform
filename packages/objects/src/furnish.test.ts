@@ -94,6 +94,16 @@ describe('furnishZone', () => {
         expect(objectProblems(doc)).toEqual([]);
     });
 
+    it('puts a tall plant in some corners of a big Zone, never of a small one', () => {
+        const tall = (w: number, d: number) =>
+            [0, 1, 2, 3, 4, 5].flatMap((variant) => {
+                const { doc, level } = room('office', 'reception', w, d);
+                return furnishZone(doc, level.id, 'z', { variant })!.objects.map((o) => o.type);
+            });
+        expect(tall(8, 6)).toContain('plant-tall');
+        expect(tall(5, 4)).not.toContain('plant-tall');
+    });
+
     it('keeps the door clear', () => {
         const { doc, level } = room('mall', 'books', 8, 6);
         const proposal = applied(doc, level, 'z');
