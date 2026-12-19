@@ -3,6 +3,8 @@
 # the pivot at the centre of its base on the floor, front towards -Y. Run it with Blender in the
 # background, `blender -b --factory-startup --python`: it clears the startup scene and builds there.
 import math
+import os
+import re
 
 import bmesh
 import bpy
@@ -14,6 +16,27 @@ PREVIEW = {
     'accent': (0.23, 0.45, 0.85, 1),
 }
 PLANT = {'base': (0.45, 0.58, 0.38, 1), 'dark': (0.55, 0.38, 0.27, 1)}
+CATALOGUE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'catalogue.ts')
+
+
+def _linear(hex_color):
+    """A '#rrggbb' sRGB colour as Blender's linear RGBA."""
+    channels = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels) + (1,)
+
+
+def fixed_colors(model_id):
+    """The colours the catalogue fixes for a Type (`colors` in catalogue.ts), so the preview shows
+    what the plan will: the catalogue is their one source."""
+    text = open(CATALOGUE, encoding='utf-8').read()
+    start_at = text.find(f"id: '{model_id}',")
+    if start_at < 0:
+        return {}
+    end = text.find('\n    },', start_at)
+    found = re.search(r'colors: \{([^}]*)\}', text[start_at:end])
+    if not found:
+        return {}
+    return {slot: _linear(hex_color) for slot, hex_color in re.findall(r"(\w+): '(#[0-9a-fA-F]{6})'", found.group(1))}
 
 _state = {}
 
@@ -42,7 +65,7 @@ def start(model_id, plant=False):
     show = _state.get('show', False)
     _state.clear()
     _state.update(show=show)
-    _state.update(id=model_id, plant=plant, bm=bmesh.new(), scene=_scene())
+    _state.update(id=model_id, plant=plant, bm=bmesh.new(), scene=_scene(), colors=fixed_colors(model_id))
 
 
 def show_mode(on=True):
@@ -93,6 +116,107 @@ def ball(x, y, z, rx, ry=None, rz=None, slot='base'):
     _tag({f for v in made['verts'] for f in v.link_faces}, slot)
 
 
+def gem(x, y, z, r, slot='accent'):
+    """A small octahedron (8 triangles): a bauble or a bead where a ball would cost 80."""
+    bm = _state['bm']
+    v = [bm.verts.new(c) for c in ((x + r, y, z), (x, y + r, z), (x - r, y, z), (x, y - r, z), (x, y, z + r), (x, y, z - r))]
+    faces = [bm.faces.new((v[i], v[(i + 1) % 4], v[4])) for i in range(4)]
+    faces += [bm.faces.new((v[(i + 1) % 4], v[i], v[5])) for i in range(4)]
+    _tag(faces, slot)
+
+
+def lathe(x, y, profile, sides=10, slots='base', ribs=0.0):
+    """A solid of revolution about the upright through x, y: profile is [(radius, z), ...] from the
+    bottom up, its ends closed. slots is one slot or one per band between profile rings; ribs > 0
+    pulls every other side in by that share, for a pumpkin's ribs."""
+    bm = _state['bm']
+    rings = []
+    for r, z in profile:
+        if r == 0:  # a point: the tip of a cone or the top of an egg
+            rings.append([bm.verts.new((x, y, z))] * sides)
+            continue
+        ring = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            rr = r * (1 - ribs if i % 2 else 1)
+            ring.append(bm.verts.new((x + rr * math.cos(a), y + rr * math.sin(a), z)))
+        rings.append(ring)
+    bands = [slots] * (len(rings) - 1) if isinstance(slots, str) else list(slots)
+    for k in range(len(rings) - 1):
+        lo, hi = rings[k], rings[k + 1]
+        faces = []
+        for i in range(sides):
+            quad = (lo[i], lo[(i + 1) % sides], hi[(i + 1) % sides], hi[i])
+            corners = list(dict.fromkeys(quad))  # a band to a point is triangles
+            faces.append(bm.faces.new(corners))
+        _tag(faces, bands[k])
+    if profile[0][0] > 0:
+        _tag([bm.faces.new(list(reversed(rings[0])))], bands[0])
+    if profile[-1][0] > 0:
+        _tag([bm.faces.new(rings[-1])], bands[-1])
+
+
+def plate(outline, y0, y1, slot='base', hole=None):
+    """An upright flat piece: outline is [(x, z), ...] counter-clockwise seen from the front (-Y),
+    stood between y0 and y1. With hole (an outline inside it, same winding and the same number of
+    points), it is a frame: the front and back are strips between the two, so the middle is open."""
+    bm = _state['bm']
+    front = [bm.verts.new((px, y0, pz)) for px, pz in outline]
+    back = [bm.verts.new((px, y1, pz)) for px, pz in outline]
+    n = len(outline)
+    assert hole is None or len(hole) == n, 'a frame\'s hole needs as many points as its outline'
+    faces = [bm.faces.new((front[i], back[i], back[(i + 1) % n], front[(i + 1) % n])) for i in range(n)]
+    if hole is None:
+        faces.append(bm.faces.new(front))
+        faces.append(bm.faces.new(list(reversed(back))))
+    else:
+        hf = [bm.verts.new((px, y0, pz)) for px, pz in hole]
+        hb = [bm.verts.new((px, y1, pz)) for px, pz in hole]
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(bm.faces.new((front[i], front[j], hf[j], hf[i])))
+            faces.append(bm.faces.new((back[j], back[i], hb[i], hb[j])))
+            faces.append(bm.faces.new((hf[i], hf[j], hb[j], hb[i])))
+    _tag(faces, slot)
+
+
+def heart(cx, cz, width, n=24):
+    """A heart's outline in the upright plane, counter-clockwise from the front, its point at the
+    bottom: width across, about as tall, centred on cx with its bottom tip at cz."""
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        hx = 16 * math.sin(t) ** 3
+        hz = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((hx, hz))
+    s = width / 32
+    zmin = min(p[1] for p in pts)
+    return [(cx - hx * s, cz + (hz - zmin) * s) for hx, hz in pts]
+
+
+def inset(outline, d):
+    """The outline moved inwards by d along each corner's bisector (a frame of even width); a
+    sharp inner corner moves at most 2 d, so the frame's band never crosses itself."""
+    n = len(outline)
+    area = sum(outline[i][0] * outline[(i + 1) % n][1] - outline[(i + 1) % n][0] * outline[i][1] for i in range(n))
+    sign = 1 if area > 0 else -1
+    out = []
+    for i in range(n):
+        (ax, az), (bx, bz), (cx, cz) = outline[i - 1], outline[i], outline[(i + 1) % n]
+        normals = []
+        for (px, pz), (qx, qz) in (((ax, az), (bx, bz)), ((bx, bz), (cx, cz))):
+            ex, ez = qx - px, qz - pz
+            length = math.hypot(ex, ez) or 1
+            normals.append((-ez * sign / length, ex * sign / length))  # pointing inwards
+        nx, nz = normals[0][0] + normals[1][0], normals[0][1] + normals[1][1]
+        length = math.hypot(nx, nz) or 1
+        nx, nz = nx / length, nz / length
+        cos_half = max(nx * normals[0][0] + nz * normals[0][1], 0.5)
+        k = d / cos_half
+        out.append((bx + nx * k, bz + nz * k))
+    return out
+
+
 def finish():
     """The model as one object in the model scene, base centred on the pivot at z = 0."""
     bm = _state['bm']
@@ -115,7 +239,7 @@ def finish():
     mesh = bpy.data.meshes.new(model_id)
     bm.to_mesh(mesh)
     bm.free()
-    colors = PLANT if _state['plant'] else PREVIEW
+    colors = PLANT if _state['plant'] else {**PREVIEW, **_state['colors']}
     used = sorted({p.material_index for p in mesh.polygons})
     for slot in SLOTS:
         mesh.materials.append(_material(slot if not _state['plant'] else f'{slot}', colors.get(slot, (1, 0, 1, 1))))

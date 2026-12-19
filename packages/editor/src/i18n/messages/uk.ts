@@ -111,6 +111,7 @@ export const uk: EditorMessages = {
     'catalogue.group.storage': 'Зберігання',
     'catalogue.group.shop': 'Магазин',
     'catalogue.group.plants': 'Рослини',
+    'catalogue.group.seasonal': 'Сезонні',
     'sidebar.languages': 'Мови',
     'sidebar.page': 'Для вашої сторінки',
     'page.intro':

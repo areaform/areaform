@@ -45,8 +45,8 @@ export type Diagnostic =
     /** An Object in the clear area of a door, entrance or exit (`doorClearArea`, as Furnish keeps). */
     | { code: 'object-blocks-door'; ref: ElementRef; other: ElementRef }
     /**
-     * An Object, other than a plant, whose centre is in a walkway Zone (corridor, aisle, hall…)
-     * and in no smaller Zone inside it.
+     * An Object, other than a plant or a small piece that may stand where people pass (`walkway`),
+     * whose centre is in a walkway Zone (corridor, aisle, hall…) and in no smaller Zone inside it.
      */
     | { code: 'object-in-walkway'; ref: ElementRef; other: ElementRef }
     /** More Objects on a Level than `MAX_OBJECTS_PER_LEVEL`: likely a mistake, and heavy. */
@@ -68,6 +68,8 @@ export interface ObjectTypeInfo {
     tucks?: boolean;
     /** The catalogue group; `plants` may stand in a walkway. */
     group?: string;
+    /** Small enough to stand where people pass (a pile of gifts): no Problem in a walkway. */
+    walkway?: boolean;
 }
 
 export function diagnose(
@@ -178,7 +180,8 @@ function objectProblems(
         if (
             holder?.category !== undefined &&
             WALKWAY_CATEGORIES.has(holder.category) &&
-            !WALKWAY_OBJECT_GROUPS.has(info(object.type).group ?? '')
+            !WALKWAY_OBJECT_GROUPS.has(info(object.type).group ?? '') &&
+            info(object.type).walkway !== true
         )
             diagnostics.push({
                 code: 'object-in-walkway',

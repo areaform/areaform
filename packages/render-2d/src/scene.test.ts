@@ -688,13 +688,17 @@ describe('objects', () => {
         expect(objectsOf(buildScene(doc, G, { zoom: 40, objects: 'off' }))).toEqual([]);
     });
 
-    it('draws a pot plant round, an unknown Type as a plain box', () => {
+    it('draws a pot plant round, a planter as its trough, an unknown Type as a plain box', () => {
         const { doc, G } = expo(
             object('plant', 'plant-pot', [5, 5]),
+            object('planter', 'planter-1.2m', [8, 5]),
             object('mystery', 'no-such-type', [8, 5]),
         );
-        const [plant, mystery] = objectsOf(buildScene(doc, G, { zoom: 40, objects: 'edit' }));
+        const [plant, planter, mystery] = objectsOf(
+            buildScene(doc, G, { zoom: 40, objects: 'edit' }),
+        );
         expect(plant!.round).toBe(true);
+        expect(planter!.round).toBeUndefined();
         expect(plant!.front).toBeUndefined();
         expect(mystery!.round).toBeUndefined();
         expect(mystery!.size).toEqual([0.6, 0.6]);

@@ -45,6 +45,8 @@ const TYPES: Record<string, ObjectTypeInfo> = {
     'shelf-1.2m': { footprint: [1.2, 0.4] },
     'chair-office': { footprint: [0.54, 0.57], tucks: true },
     'plant-pot': { footprint: [0.5, 0.5], group: 'plants' },
+    gifts: { footprint: [0.8, 0.45], group: 'seasonal', walkway: true },
+    'tree-christmas': { footprint: [1.2, 1.2], group: 'seasonal' },
 };
 const problems = (doc: ReturnType<ReturnType<typeof office>['doc']>): Diagnostic[] =>
     diagnose(doc, { objectTypes: (type) => TYPES[type] }).filter(
@@ -363,6 +365,9 @@ describe('Object Problems', () => {
             ]),
             place({ id: 'Desk', position: [5, 2] }),
             place({ id: 'Plant', type: 'plant-pot', position: [9, 2] }),
+            // A small holiday piece may stand where people pass; a tree is in the way.
+            place({ id: 'Gifts', type: 'gifts', position: [11, 2] }),
+            place({ id: 'Tree', type: 'tree-christmas', position: [12.5, 2] }),
             place({ id: 'Desk2', position: [17, 2] }),
             place({ id: 'Room', position: [5, 7] }),
         );
@@ -370,6 +375,11 @@ describe('Object Problems', () => {
             {
                 code: 'object-in-walkway',
                 ref: { kind: 'object', id: 'Desk', levelId: doc().levels[0]!.id },
+                other: { kind: 'zone', id: 'Corridor', levelId: doc().levels[0]!.id },
+            },
+            {
+                code: 'object-in-walkway',
+                ref: { kind: 'object', id: 'Tree', levelId: doc().levels[0]!.id },
                 other: { kind: 'zone', id: 'Corridor', levelId: doc().levels[0]!.id },
             },
         ]);

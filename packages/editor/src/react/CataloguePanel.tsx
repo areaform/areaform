@@ -207,7 +207,15 @@ export function Picture({ type }: { type: ObjectType }) {
             {url ? (
                 <img src={url} alt="" draggable={false} />
             ) : (
-                <Footprint width={width} depth={depth} round={type.plant === true} />
+                <Footprint
+                    width={width}
+                    depth={depth}
+                    // A plant in a pot is round; a long planter keeps its trough's shape.
+                    round={
+                        type.plant === true &&
+                        Math.max(width, depth) <= 1.5 * Math.min(width, depth)
+                    }
+                />
             )}
         </span>
     );

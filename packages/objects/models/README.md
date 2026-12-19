@@ -1,6 +1,6 @@
 # Object models
 
-The catalogue's models ([ADR-0040](../../../docs/adr/0040-objects-from-a-built-in-catalogue.md)), one `<id>.glb` each, built by its `<id>.py` to the [model standard](../../../docs/notes/object-models.md). `_lib.py` holds what every script shares: the three material slots, one mesh with its pivot at the centre of its base, the export and a preview still.
+The catalogue's models ([ADR-0040](../../../docs/adr/0040-objects-from-a-built-in-catalogue.md)), one `<id>.glb` each, built by its `<id>.py` to the [model standard](../../../docs/notes/object-models.md). `_lib.py` holds what every script shares: the three material slots, one mesh with its pivot at the centre of its base, the export and a preview still; the shapes `box`, `cyl`, `ball`, `gem` (an 8-triangle bead), `lathe` (turned about an upright: an egg, a pumpkin, a tree's tier) and `plate` (an upright flat piece or frame, with `heart` and `inset` for its outline); and the preview colours of a Type the catalogue gives fixed colours.
 
 Rebuild one with Blender in the background (no window is touched); `blender` is your Blender binary (on a Mac, inside `Blender.app/Contents/MacOS/`):
 

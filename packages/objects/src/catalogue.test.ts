@@ -94,10 +94,11 @@ describe('catalogue groups', () => {
             'storage',
             'shop',
             'plants',
+            'seasonal',
             'tables',
             'seating',
         ]);
-        expect(groups.map((g) => g.suited)).toEqual([true, true, true, false, false]);
+        expect(groups.map((g) => g.suited)).toEqual([true, true, true, true, false, false]);
         expect(groups.flatMap((g) => g.types)).toHaveLength(OBJECT_TYPES.length);
     });
 });

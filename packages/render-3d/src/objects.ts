@@ -72,10 +72,15 @@ export function objectInstances(
     return byType;
 }
 
-/** The colour a model's material slot is drawn in: from the Theme, a plant's in natural colours. */
+/**
+ * The colour a model's material slot is drawn in: from the Theme, a plant's in natural colours, a
+ * Type's own `colors` where it has them (a pumpkin's orange).
+ */
 export function slotColor(slot: Slot, typeId: string, theme3d: Pick<Theme3D, 'objects'>): string {
     const colors = theme3d.objects;
-    if (objectType(typeId)?.plant) return slot === 'dark' ? colors.pot : colors.leaves;
+    const type = objectType(typeId);
+    if (type?.plant) return slot === 'dark' ? colors.pot : colors.leaves;
+    if (slot !== 'accent' && type?.colors?.[slot]) return type.colors[slot];
     if (slot === 'dark') return colors.dark;
     if (slot === 'accent') return '#ffffff'; // the instance's accent colour is laid over it
     return colors.base;
