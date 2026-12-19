@@ -112,6 +112,7 @@ export const ru: EditorMessages = {
     'catalogue.group.storage': 'Хранение',
     'catalogue.group.shop': 'Магазин',
     'catalogue.group.plants': 'Растения',
+    'catalogue.group.seasonal': 'Сезонные',
     'sidebar.languages': 'Языки',
     'sidebar.page': 'Для вашей страницы',
     'page.intro':

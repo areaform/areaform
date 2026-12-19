@@ -96,6 +96,7 @@ export const en = {
     'catalogue.group.storage': 'Storage',
     'catalogue.group.shop': 'Shop',
     'catalogue.group.plants': 'Plants',
+    'catalogue.group.seasonal': 'Seasonal',
     'sidebar.languages': 'Languages',
     'sidebar.page': 'For your page',
     'page.intro': 'Lines for your page’s script, to move this plan’s camera with el.areaform.',

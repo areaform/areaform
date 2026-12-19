@@ -143,6 +143,15 @@ describe('Objects in 3D', () => {
         expect(slotColor('accent', 'desk-1.6m', defaultTheme3D)).toBe('#ffffff');
     });
 
+    it("keeps a Type's own colours, and its accent for the place", () => {
+        const dark = withTheme3D({ objects: { base: '#000000', dark: '#000000' } });
+        expect(slotColor('base', 'pumpkin-lantern', dark)).toBe('#e07a2e');
+        expect(slotColor('dark', 'pumpkin-lantern', dark)).toBe('#3b2a20');
+        // The egg fixes only its base: its stand stays the Theme's, its stripes the place's.
+        expect(slotColor('dark', 'egg-easter', dark)).toBe('#000000');
+        expect(slotColor('accent', 'tree-christmas', dark)).toBe('#ffffff');
+    });
+
     it('lets a host change one Object colour and keep the rest', () => {
         const theme = withTheme3D({ objects: { accent: '#123456' } });
         expect(theme.objects).toEqual({ ...defaultTheme3D.objects, accent: '#123456' });

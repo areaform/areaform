@@ -7,6 +7,7 @@ export {
     typesFor,
     UNKNOWN_SIZE,
     footprintOf,
+    type FixedSlot,
     type Language,
     type ObjectGroup,
     type ObjectType,

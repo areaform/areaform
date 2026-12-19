@@ -6,7 +6,14 @@ import { SIZES } from './sizes.ts';
 export type Language = 'en' | 'pl' | 'uk' | 'ru';
 
 /** The catalogue's groups, in the order the Editor shows them. */
-export const OBJECT_GROUPS = ['tables', 'seating', 'storage', 'shop', 'plants'] as const;
+export const OBJECT_GROUPS = [
+    'tables',
+    'seating',
+    'storage',
+    'shop',
+    'plants',
+    'seasonal',
+] as const;
 export type ObjectGroup = (typeof OBJECT_GROUPS)[number];
 
 export interface ObjectType {
@@ -28,7 +35,21 @@ export interface ObjectType {
     tucks?: boolean;
     /** A plant: natural colours, no `accent`. */
     plant?: boolean;
+    /**
+     * Its own colours for the `base` and `dark` slots, where the colour is the point (a pumpkin's
+     * orange, a red heart): the Theme's furniture colours never replace them. `accent` still takes
+     * the place's colour.
+     */
+    colors?: Partial<Record<FixedSlot, string>>;
+    /** Small enough to stand where people pass (a pile of gifts): no Problem in a walkway. */
+    walkway?: boolean;
 }
+
+/** The material slots a Type may fix the colour of; `accent` always takes the place's colour. */
+export type FixedSlot = 'base' | 'dark';
+
+/** The Space Kinds the Seasonal Types suit: places that dress up for a holiday, not homes or stores. */
+const SEASONAL_KINDS = ['office', 'store', 'mall', 'cafe', 'exhibition'];
 
 type Entry = Omit<ObjectType, 'footprint' | 'height'>;
 
@@ -260,6 +281,190 @@ const ENTRIES: Entry[] = [
         },
         kinds: ['office', 'store', 'mall', 'cafe', 'exhibition', 'flat'],
         plant: true,
+    },
+    {
+        id: 'plant-tall',
+        name: {
+            en: 'Tall plant',
+            pl: 'Wysoka roślina',
+            uk: 'Висока рослина',
+            ru: 'Высокое растение',
+        },
+        group: 'plants',
+        description: {
+            en: 'A tall floor plant, 1.8 m, for a lobby, a reception or the corner of a big room.',
+            pl: 'Wysoka roślina podłogowa, 1,8 m, do holu, recepcji lub w róg dużego pomieszczenia.',
+            uk: 'Висока підлогова рослина, 1,8 м, для холу, рецепції чи кута великої кімнати.',
+            ru: 'Высокое напольное растение, 1,8 м, для холла, ресепшена или угла большой комнаты.',
+        },
+        kinds: ['office', 'store', 'mall', 'cafe', 'exhibition', 'flat'],
+        plant: true,
+    },
+    {
+        id: 'planter-1.2m',
+        name: {
+            en: 'Planter, 1.2 m',
+            pl: 'Donica, 1,2 m',
+            uk: 'Кашпо, 1,2 м',
+            ru: 'Кашпо, 1,2 м',
+        },
+        group: 'plants',
+        description: {
+            en: 'A long, low planter of greenery, to divide an open space, a café or a terrace. Several in a row make a green wall.',
+            pl: 'Długa, niska donica z zielenią, by podzielić open space, kawiarnię lub taras. Kilka w rzędzie tworzy zieloną ścianę.',
+            uk: 'Довге низьке кашпо із зеленню, щоб розділити опенспейс, кафе чи терасу. Кілька в ряд утворюють зелену стіну.',
+            ru: 'Длинное низкое кашпо с зеленью, чтобы разделить опенспейс, кафе или террасу. Несколько в ряд образуют зелёную стену.',
+        },
+        kinds: ['office', 'cafe', 'mall', 'exhibition', 'store'],
+        plant: true,
+    },
+    {
+        id: 'tree-christmas',
+        name: {
+            en: 'Christmas tree',
+            pl: 'Choinka',
+            uk: 'Ялинка',
+            ru: 'Ёлка',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A Christmas tree, about 2 m high. Its baubles and star take the colour of the place it stands in.',
+            pl: 'Choinka wysoka na około 2 m. Bombki i gwiazda przyjmują kolor miejsca, w którym stoi.',
+            uk: 'Ялинка заввишки близько 2 м. Її кульки й зірка беруть колір місця, де вона стоїть.',
+            ru: 'Ёлка высотой около 2 м. Её шары и звезда берут цвет места, где она стоит.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#3f6e48', dark: '#6b4a3a' },
+    },
+    {
+        id: 'gifts',
+        name: {
+            en: 'Gifts',
+            pl: 'Prezenty',
+            uk: 'Подарунки',
+            ru: 'Подарки',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A pile of three wrapped presents, to set under a tree or by an entrance. The ribbons take the place’s colour.',
+            pl: 'Stos trzech zapakowanych prezentów, pod choinkę lub przy wejściu. Wstążki przyjmują kolor miejsca.',
+            uk: 'Купка з трьох запакованих подарунків, під ялинку чи біля входу. Стрічки беруть колір місця.',
+            ru: 'Горка из трёх упакованных подарков, под ёлку или у входа. Ленты берут цвет места.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#b6423c', dark: '#3f6e48' },
+        walkway: true,
+    },
+    {
+        id: 'egg-easter',
+        name: {
+            en: 'Easter egg',
+            pl: 'Pisanka',
+            uk: 'Великоднє яйце',
+            ru: 'Пасхальное яйцо',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A decorative Easter egg on a stand, about 1.2 m high, for a lobby or a mall. Its stripes take the place’s colour.',
+            pl: 'Ozdobna pisanka na podstawie, wysoka na około 1,2 m, do holu lub galerii. Jej paski przyjmują kolor miejsca.',
+            uk: 'Декоративне великоднє яйце на підставці, заввишки близько 1,2 м, для холу чи торгового центру. Його смуги беруть колір місця.',
+            ru: 'Декоративное пасхальное яйцо на подставке, высотой около 1,2 м, для холла или торгового центра. Его полосы берут цвет места.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#f1d98a' },
+    },
+    {
+        id: 'basket-eggs',
+        name: {
+            en: 'Basket of eggs',
+            pl: 'Koszyk z pisankami',
+            uk: 'Кошик із писанками',
+            ru: 'Корзинка с яйцами',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A wicker basket of painted eggs, for a counter, a table or a corner.',
+            pl: 'Wiklinowy koszyk z malowanymi jajkami, na ladę, stół lub do kąta.',
+            uk: 'Плетений кошик із розписаними яйцями, на прилавок, стіл чи в куток.',
+            ru: 'Плетёная корзинка с крашеными яйцами, на прилавок, стол или в угол.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#f1d98a', dark: '#a77b4f' },
+        walkway: true,
+    },
+    {
+        id: 'pumpkin-lantern',
+        name: {
+            en: 'Jack-o’-lantern',
+            pl: 'Lampion z dyni',
+            uk: 'Гарбуз-ліхтар',
+            ru: 'Тыква-фонарь',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A carved Halloween pumpkin, about 0.6 m high. Its face is its front.',
+            pl: 'Wycięta dynia na Halloween, wysoka na około 0,6 m. Jej twarz to jej przód.',
+            uk: 'Вирізаний гарбуз на Гелловін, заввишки близько 0,6 м. Його обличчя — це перед.',
+            ru: 'Вырезанная тыква на Хэллоуин, высотой около 0,6 м. Её лицо — это перед.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#e07a2e', dark: '#3b2a20' },
+    },
+    {
+        id: 'pumpkins',
+        name: {
+            en: 'Pumpkins',
+            pl: 'Dynie',
+            uk: 'Гарбузи',
+            ru: 'Тыквы',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A pile of three pumpkins of different sizes, for an entrance, a counter or a corner.',
+            pl: 'Trzy dynie różnej wielkości, przy wejściu, ladzie lub w kącie.',
+            uk: 'Три гарбузи різного розміру, біля входу, прилавка чи в кутку.',
+            ru: 'Три тыквы разного размера, у входа, прилавка или в углу.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#e07a2e', dark: '#3b2a20' },
+        walkway: true,
+    },
+    {
+        id: 'heart-frame',
+        name: {
+            en: 'Heart photo frame',
+            pl: 'Serce do zdjęć',
+            uk: 'Серце для фото',
+            ru: 'Сердце для фото',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A standing heart about 1.9 m high, for people to take photos in, for Valentine’s Day.',
+            pl: 'Stojące serce wysokie na około 1,9 m, do robienia zdjęć, na Walentynki.',
+            uk: 'Серце заввишки близько 1,9 м, щоб фотографуватися в ньому, на День закоханих.',
+            ru: 'Сердце высотой около 1,9 м, чтобы фотографироваться в нём, на День влюблённых.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#c8414b' },
+    },
+    {
+        id: 'heart-stand',
+        name: {
+            en: 'Heart on a stand',
+            pl: 'Serce na stojaku',
+            uk: 'Серце на стійці',
+            ru: 'Сердце на стойке',
+        },
+        group: 'seasonal',
+        description: {
+            en: 'A small red heart on a post, 1.3 m high, for Valentine’s Day: by a counter, a table or a path.',
+            pl: 'Małe czerwone serce na słupku, wysokie na 1,3 m, na Walentynki: przy ladzie, stole lub ścieżce.',
+            uk: 'Маленьке червоне серце на стійці, заввишки 1,3 м, на День закоханих: біля прилавка, столу чи доріжки.',
+            ru: 'Маленькое красное сердце на стойке, высотой 1,3 м, на День влюблённых: у прилавка, стола или дорожки.',
+        },
+        kinds: SEASONAL_KINDS,
+        colors: { base: '#c8414b' },
+        walkway: true,
     },
 ];
 

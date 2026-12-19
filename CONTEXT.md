@@ -115,7 +115,7 @@ A client-defined classification of a Zone (booth, aisle, room…), suggested by 
 _Avoid_: Zone type, Kind, Tag
 
 **Walkway Zone**:
-A Zone whose Category people walk through: aisle, corridor, mall, walkway, road, entrance or hall. A Zone's side facing one is open to it, and nothing but plants stands in one; an Object that does, and in no smaller Zone inside it, is a Diagnostic.
+A Zone whose Category people walk through: aisle, corridor, mall, walkway, road, entrance or hall. A Zone's side facing one is open to it, and nothing but plants and small pieces that may stand where people pass (a pile of gifts) stands in one; any other Object that does, and in no smaller Zone inside it, is a Diagnostic.
 _Avoid_: Passage, Circulation
 
 **Exclusive Category**:
@@ -142,7 +142,7 @@ _Avoid_: Item, Furniture, Asset, Prop, Decor
 In the interface and in notes for people, "furniture" is fine where it reads more naturally ("Replace the furniture?"); in code, docs of the model and the ADRs, the thing is an Object.
 
 **Object Type**:
-A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop or plants) and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
+A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop, plants or seasonal) and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
 _Avoid_: Model, Template, Kind, Category
 
 **Furnish**:

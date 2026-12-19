@@ -382,7 +382,7 @@ function objectItems(
             position: object.position,
             size,
             angle: (object.rotation * Math.PI) / 180,
-            ...(plant && { round: true as const }),
+            ...(plant && roundFootprint(size) && { round: true as const }),
             ...(marked && {
                 front: true as const,
                 frontStyle: {
@@ -501,4 +501,9 @@ function insideSide(
     const right = containsPoint(level.outline, [x - nx, y - ny]);
     if (left === right) return {};
     return { inside: left ? 'left' : 'right' };
+}
+
+/** A plant in a pot is drawn round; a long planter keeps its trough's shape. */
+function roundFootprint([width, depth]: readonly [number, number]): boolean {
+    return Math.max(width, depth) <= 1.5 * Math.min(width, depth);
 }
