@@ -2,6 +2,10 @@ packages:
     - packages/*
     - apps/*
     - apps/examples/*
+    # The framework examples install @areaform/* from npm, as a developer would: not workspace packages.
+    - '!apps/examples/plain-js'
+    - '!apps/examples/react'
+    - '!apps/examples/vue'
 # esbuild comes with Vite's optional peers; it only checks its platform binary on install, and pnpm
 # installs that binary anyway.
 allowBuilds:

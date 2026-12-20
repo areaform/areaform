@@ -1,0 +1,24 @@
+{
+    "name": "areaform-example-vue",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vue-tsc --noEmit && vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@areaform/core": "^0.4.0",
+        "@areaform/render-2d": "^0.4.0",
+        "@areaform/view": "^0.4.0",
+        "three": "^0.186.1",
+        "vue": "^3.5.0"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^6.0.0",
+        "typescript": "~6.0.3",
+        "vite": "^8.3.4",
+        "vue-tsc": "^3.1.0"
+    }
+}

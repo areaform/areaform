@@ -1925,7 +1925,7 @@
             "zones": [
                 {
                     "id": "garden",
-                    "label": "Garden",
+                    "label": "Happy new year 2027",
                     "category": "garden",
                     "shape": {
                         "outer": [
@@ -2358,6 +2358,15 @@
                     "pause": 2.5
                 },
                 {
+                    "name": "Christmas tree",
+                    "target": [41.54, 43.58],
+                    "bearing": 42.8,
+                    "tilt": 80.7,
+                    "distance": 7.46,
+                    "id": "xmas-tree",
+                    "pause": 1
+                },
+                {
                     "id": "tour-3",
                     "name": "Garden",
                     "target": [40.69, 63.12],
@@ -2370,10 +2379,10 @@
                 {
                     "id": "tour-4",
                     "name": "The A from above",
-                    "target": [40, 36],
-                    "bearing": 0,
-                    "tilt": 0,
-                    "distance": 134.21,
+                    "target": [35.21, 33.05],
+                    "bearing": 0.1,
+                    "tilt": 3.5,
+                    "distance": 102.16,
                     "flight": 4,
                     "pause": 2.5
                 }
@@ -4248,13 +4257,13 @@
                 {
                     "id": "xmas-tree-1",
                     "type": "tree-christmas",
-                    "position": [40.24, 43.61],
+                    "position": [40.094948144041595, 43.11794974009155],
                     "rotation": 0
                 },
                 {
                     "id": "xmas-gifts-1",
                     "type": "gifts",
-                    "position": [41.54, 42.61],
+                    "position": [41.5, 42],
                     "rotation": 0
                 },
                 {
@@ -4272,26 +4281,26 @@
                 {
                     "id": "xmas-tree-3",
                     "type": "tree-christmas",
-                    "position": [44.62, 44.11],
+                    "position": [44, 60.5],
                     "rotation": 0
                 },
                 {
                     "id": "xmas-gifts-3",
                     "type": "gifts",
-                    "position": [45.919999999999995, 43.11],
+                    "position": [45, 59],
                     "rotation": 0
                 },
                 {
                     "id": "xmas-tree-4",
                     "type": "tree-christmas",
-                    "position": [22, 27],
+                    "position": [19.5, 20],
                     "rotation": 0
                 },
                 {
                     "id": "xmas-gifts-4",
                     "type": "gifts",
-                    "position": [23.3, 26],
-                    "rotation": 0
+                    "position": [21, 21.5],
+                    "rotation": 21.4
                 },
                 {
                     "id": "xmas-tree-5",
@@ -4304,6 +4313,36 @@
                     "type": "gifts",
                     "position": [61.419999999999995, 19.5],
                     "rotation": 0
+                },
+                {
+                    "type": "gifts",
+                    "position": [21, 19.5],
+                    "rotation": 291.4,
+                    "id": "xmas-gifts-6"
+                },
+                {
+                    "type": "gifts",
+                    "position": [18.5, 18.5],
+                    "rotation": 150,
+                    "id": "xmas-gifts-7"
+                },
+                {
+                    "type": "gifts",
+                    "position": [38.5, 42],
+                    "rotation": 45,
+                    "id": "xmas-gifts-8"
+                },
+                {
+                    "type": "gifts",
+                    "position": [40.5, 44.5],
+                    "rotation": 315,
+                    "id": "xmas-gifts-9"
+                },
+                {
+                    "type": "gifts",
+                    "position": [40, 41],
+                    "rotation": 291.4,
+                    "id": "xmas-gifts-10"
                 }
             ]
         },

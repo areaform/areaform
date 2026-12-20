@@ -1,0 +1,159 @@
+/* The same in the three examples. The plan is the one rich thing on the page; the panel stays quiet. */
+:root {
+    --ink: #0b0c0e;
+    --muted: #5d6470;
+    --line: color-mix(in oklab, var(--ink) 12%, transparent);
+    --surface: #ffffff;
+    --ground: #f6f6f4;
+    --accent: #1f2de6;
+    --accent-soft: #eceefd;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    color-scheme: light;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font:
+        15px/1.5 system-ui,
+        sans-serif;
+}
+.page {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    height: 100vh;
+}
+.page > :first-child {
+    min-height: 360px;
+}
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 24px;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    overflow: auto;
+}
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+/* The items, a price list: name on the left, price on the right. */
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 -12px;
+}
+.items button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 150ms var(--ease),
+        color 150ms var(--ease);
+}
+.items button:hover {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.items button[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 500;
+}
+.items button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+.tag {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+.items button[aria-pressed='true'] .tag {
+    color: inherit;
+}
+
+/* The item shown, from its Zone's `data`. */
+.hint {
+    margin: 0;
+    color: var(--muted);
+}
+.card {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    animation: rise 200ms var(--ease);
+}
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+}
+.card p {
+    margin: 0;
+    color: var(--muted);
+}
+.card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 24px;
+    margin: 20px 0 0;
+}
+.card dl div {
+    display: contents;
+}
+.card dt {
+    color: var(--muted);
+}
+.card dt::first-letter {
+    text-transform: uppercase;
+}
+.card dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        animation: none;
+    }
+}
+@media (max-width: 720px) {
+    .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: 60vh auto;
+        height: auto;
+    }
+    .side {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+}

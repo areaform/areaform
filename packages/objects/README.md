@@ -10,7 +10,10 @@ objectType('desk-1.6m');
 typesFor('store'); // { suited, others }: the Types for a Space Kind first
 modelUrl('desk-1.6m'); // the package's own models/desk-1.6m.glb
 modelUrl('desk-1.6m', 'https://cdn.example/objects/'); // or a host's copy
+modelUrl('desk-1.6m', '/models/'); // a path on the page's site works too
 ```
+
+- **Bundlers ship the models by themselves.** Each model has its own fixed `new URL('../models/<id>.glb', import.meta.url)`, which Vite (in its dev server too), webpack and Rollup follow. A builder that doesn't, such as Angular's, needs the `models/` folder copied as assets and its address given as `objectModels` to the View or the 3D renderer.
 
 - **The first set:** office (`desk-1.6m`, `chair-office`, `table-meeting-2.4m`, `cabinet-0.8m`, `sofa-2m`), shop (`shelf-0.6m`, `shelf-0.9m`, `shelf-1.2m`, `shelf-island-1.2m`, `counter-1.6m`, `rack-clothes-1.2m`) and `plant-pot`.
 - **Footprints and heights are read from the models** (`pnpm --filter @areaform/objects footprints` writes `src/sizes.ts`), never typed in. A footprint is at rotation 0, its front facing south, down the 2D plan.
