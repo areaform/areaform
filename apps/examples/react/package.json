@@ -1,0 +1,26 @@
+{
+    "name": "areaform-example-react",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc && vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@areaform/core": "^0.4.0",
+        "@areaform/render-2d": "^0.4.0",
+        "@areaform/view": "^0.4.0",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "three": "^0.186.1"
+    },
+    "devDependencies": {
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "@vitejs/plugin-react": "^5.1.0",
+        "typescript": "~6.0.3",
+        "vite": "^8.3.4"
+    }
+}

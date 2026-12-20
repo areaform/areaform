@@ -1,0 +1,217 @@
+{
+    "$schema": "https://areaform.app/schema/v1/document.json",
+    "schemaVersion": 1,
+    "id": "example-living-room",
+    "name": "Living room",
+    "kind": "flat",
+    "units": "m",
+    "grid": {
+        "step": 0.1,
+        "snap": true
+    },
+    "levels": [
+        {
+            "id": "room",
+            "name": "Room",
+            "ordinal": 0,
+            "elevation": 0,
+            "height": 2.8,
+            "outline": {
+                "outer": [
+                    [0, 0],
+                    [6, 0],
+                    [6, 4],
+                    [0, 4]
+                ]
+            },
+            "wallNodes": [
+                {
+                    "id": "corner-south",
+                    "position": [0, 0]
+                },
+                {
+                    "id": "corner",
+                    "position": [0, 4]
+                },
+                {
+                    "id": "corner-east",
+                    "position": [6, 4]
+                }
+            ],
+            "walls": [
+                {
+                    "id": "wall-west",
+                    "a": "corner-south",
+                    "b": "corner",
+                    "thickness": 0.15
+                },
+                {
+                    "id": "wall-north",
+                    "a": "corner",
+                    "b": "corner-east",
+                    "thickness": 0.15
+                }
+            ],
+            "openings": [
+                {
+                    "id": "door",
+                    "kind": "door",
+                    "width": 0.9,
+                    "host": "wall",
+                    "wallId": "wall-west",
+                    "offset": 0.8
+                },
+                {
+                    "id": "window-west",
+                    "kind": "window",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "wall-west",
+                    "offset": 2.83
+                },
+                {
+                    "id": "window-north-1",
+                    "kind": "window",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "wall-north",
+                    "offset": 1.63
+                },
+                {
+                    "id": "window-north-2",
+                    "kind": "window",
+                    "width": 1.2,
+                    "host": "wall",
+                    "wallId": "wall-north",
+                    "offset": 4.26
+                }
+            ],
+            "zones": [
+                {
+                    "id": "sofa",
+                    "shape": {
+                        "outer": [
+                            [1.1, 2.7],
+                            [3.5, 2.7],
+                            [3.5, 3.9],
+                            [1.1, 3.9]
+                        ]
+                    },
+                    "label": "Sofa",
+                    "data": {
+                        "description": "A deep two-metre sofa in grey wool, for three.",
+                        "size": "2 × 0.9 m",
+                        "price": "€890"
+                    }
+                },
+                {
+                    "id": "plants",
+                    "shape": {
+                        "outer": [
+                            [0.1, 2.1],
+                            [0.9, 2.1],
+                            [0.9, 3.9],
+                            [0.1, 3.9]
+                        ]
+                    },
+                    "label": "Plants",
+                    "data": {
+                        "description": "Two plants in clay pots, for the light corner.",
+                        "size": "Pot 0.5 m",
+                        "price": "€45 each"
+                    }
+                },
+                {
+                    "id": "table",
+                    "shape": {
+                        "outer": [
+                            [3.5, 1.2],
+                            [5.4, 1.2],
+                            [5.4, 2.9],
+                            [3.5, 2.9]
+                        ]
+                    },
+                    "label": "Table",
+                    "data": {
+                        "description": "A square oak café table with two chairs.",
+                        "size": "0.7 × 0.7 m",
+                        "price": "€320"
+                    }
+                }
+            ],
+            "obstacles": [],
+            "underlays": [],
+            "objects": [
+                {
+                    "id": "sofa-1",
+                    "type": "sofa-2m",
+                    "position": [2.3, 3.4],
+                    "rotation": 0
+                },
+                {
+                    "id": "plant-1",
+                    "type": "plant-pot",
+                    "position": [0.5, 3.5],
+                    "rotation": 0
+                },
+                {
+                    "id": "plant-2",
+                    "type": "plant-pot",
+                    "position": [0.5, 2.5],
+                    "rotation": 0
+                },
+                {
+                    "id": "table-1",
+                    "type": "table-cafe-0.7m",
+                    "position": [4.5, 1.8],
+                    "rotation": 0
+                },
+                {
+                    "id": "chair-1",
+                    "type": "chair-cafe",
+                    "position": [3.98, 1.8],
+                    "rotation": 90
+                },
+                {
+                    "id": "chair-2",
+                    "type": "chair-cafe",
+                    "position": [5.02, 1.8],
+                    "rotation": 270
+                },
+                {
+                    "id": "cabinet-1",
+                    "type": "cabinet-0.8m",
+                    "position": [5.4, 3.695],
+                    "rotation": 0
+                }
+            ],
+            "viewpoints": [
+                {
+                    "id": "overview",
+                    "name": "Overview",
+                    "target": [3, 2.2],
+                    "bearing": 315,
+                    "tilt": 55,
+                    "distance": 9
+                },
+                {
+                    "name": "From door",
+                    "target": [2.23, 2.88],
+                    "bearing": 54.8,
+                    "tilt": 74.6,
+                    "distance": 8.3,
+                    "id": "from-door"
+                },
+                {
+                    "name": "From the front",
+                    "target": [2.87, 3.63],
+                    "bearing": 0.5,
+                    "tilt": 52.1,
+                    "distance": 12.19,
+                    "id": "from-the-front"
+                }
+            ]
+        }
+    ],
+    "connections": []
+}

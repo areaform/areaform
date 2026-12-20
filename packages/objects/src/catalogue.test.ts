@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     groupsFor,
     modelUrl,
@@ -8,6 +8,7 @@ import {
     objectType,
     typesFor,
 } from './catalogue.ts';
+import { MODEL_URLS } from './modelUrls.ts';
 import { checkModel, glbParts, modelSize } from './glb.ts';
 import { SIZES } from './sizes.ts';
 
@@ -58,6 +59,33 @@ describe('the catalogue', () => {
         expect(modelUrl('desk-1.6m', 'https://cdn.example/m')).toBe(
             'https://cdn.example/m/desk-1.6m.glb',
         );
+    });
+
+    it('has one fixed address for every model file and every Type', () => {
+        const ids = files.map((file) => file.slice(0, -'.glb'.length)).sort();
+        expect(Object.keys(MODEL_URLS).sort()).toEqual(ids);
+        expect(OBJECT_TYPES.map((t) => t.id).sort()).toEqual(ids);
+        for (const id of ids)
+            expect(MODEL_URLS[id]!().href).toBe(new URL(`${id}.glb`, models).href);
+    });
+
+    it("takes a path as base, on the page's site", () => {
+        vi.stubGlobal('document', { baseURI: 'https://shop.example/app/' });
+        try {
+            expect(modelUrl('sofa-2m', '/areaform-models/')).toBe(
+                'https://shop.example/areaform-models/sofa-2m.glb',
+            );
+            expect(modelUrl('sofa-2m', 'areaform-models')).toBe(
+                'https://shop.example/app/areaform-models/sofa-2m.glb',
+            );
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('puts an unknown Type beside the others, to fail like a missing file', () => {
+        expect(modelUrl('no-such')).toBe(new URL('no-such.glb', models).href);
+        expect(modelUrl('toString')).toBe(new URL('toString.glb', models).href);
     });
 });
 

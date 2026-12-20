@@ -56,6 +56,7 @@ pnpm e2e        # the playground in Chrome with Playwright
 All live at [areaform.app/examples](https://areaform.app/examples/). The licence is MIT: copy them freely.
 
 - Made-up client sites, each one HTML file with a plan embedded through `embed.js`, so you can download it and open it with no build: a craft fair ([`makers-fair`](apps/examples/makers-fair/index.html)), an office building ([`lettera-house`](apps/examples/lettera-house/index.html)), a café with table booking ([`juniper-cafe`](apps/examples/juniper-cafe/index.html)), a shopping centre with a directory and QR codes at its entrances ([`linden-square`](apps/examples/linden-square/index.html)), an electronics shop in that centre whose own plan the centre shows inside its unit ([`volt`](apps/examples/volt/index.html)) and a self-storage building with units to reserve ([`boxwell`](apps/examples/boxwell/index.html)).
+- The same small furnished room in [plain JavaScript](apps/examples/plain-js), [React](apps/examples/react) and [Vue](apps/examples/vue), each a folder that installs the packages from npm: buttons fly the camera to each item and a card shows its details (open in StackBlitz, or copy one with `npx degit`).
 - [A live car park](apps/examples/live-parking) in plain TypeScript with the packages: sensors, free spaces per Level and the route to the best free spot (`pnpm parking:dev`).
 
 ## Documentation
