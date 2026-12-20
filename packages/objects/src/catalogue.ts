@@ -1,5 +1,6 @@
 // The built-in catalogue (ADR-0040): every Object Type a plan may use. Footprints and heights are
 // read from the models by `pnpm --filter @areaform/objects footprints`, never typed in here.
+import { MODEL_URLS } from './modelUrls.ts';
 import { SIZES } from './sizes.ts';
 
 /** The interface languages of the Editor and the View. */
@@ -507,12 +508,29 @@ export function footprintOf(typeId: string): [number, number] {
 
 /**
  * Where a Type's model is: `<base><id>.glb`, or without `base` the package's own `models/` file.
- * Written as one `new URL` of a pattern so a bundler such as Vite ships every model with the
- * code, content-hashed beside its chunks, and the address follows wherever the app is served.
+ * The package's own come from `MODEL_URLS`, one fixed `new URL` per model, so a bundler (Vite,
+ * in its dev server too, webpack, Rollup) ships every model with the code and the address follows
+ * wherever the app is served. `base` is a full URL or a path on the page's site, such as
+ * `/models/`.
  */
 export function modelUrl(id: string, base?: string | URL) {
-    if (base === undefined) return new URL(`../models/${id}.glb`, import.meta.url).href;
+    if (base === undefined) {
+        // Own keys only: an id such as `toString` from a plan's JSON is no model.
+        if (Object.hasOwn(MODEL_URLS, id)) return MODEL_URLS[id]!().href;
+        // No model of that name: an address beside the others, which fails to load like any missing file.
+        return new URL(`${encodeURIComponent(id)}.glb`, anyModelUrl()).href;
+    }
     // A folder given without its last slash: a file name must not replace the folder's own name.
     const folder = String(base).endsWith('/') ? String(base) : `${String(base)}/`;
-    return new URL(`${encodeURIComponent(id)}.glb`, folder).href;
+    return new URL(`${encodeURIComponent(id)}.glb`, new URL(folder, pageAddress())).href;
+}
+
+/** The address of one of the package's models, for the folder they all share. */
+function anyModelUrl(): URL {
+    return Object.values(MODEL_URLS)[0]!();
+}
+
+/** The page's address, for a `base` given as a path; outside a page only a full URL works. */
+function pageAddress(): string | undefined {
+    return (globalThis as { document?: { baseURI?: string } }).document?.baseURI;
 }

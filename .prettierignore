@@ -3,3 +3,6 @@ pnpm-lock.yaml
 
 # The lawyer's review, kept as he sent it.
 docs/legal/review-2026-12/
+
+# Written by npm in the framework examples.
+apps/examples/*/package-lock.json
