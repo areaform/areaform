@@ -3,7 +3,7 @@
     "name": "app.areaform/areaform-local",
     "title": "Areaform (local files)",
     "description": "Turn a Figma frame or an image of a floor plan into an Areaform plan file, on your computer.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "websiteUrl": "https://github.com/areaform/areaform/tree/main/packages/mcp#readme",
     "icons": [
         {
@@ -22,7 +22,7 @@
             "registryType": "npm",
             "registryBaseUrl": "https://registry.npmjs.org",
             "identifier": "@areaform/mcp",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "transport": {
                 "type": "stdio"
             },

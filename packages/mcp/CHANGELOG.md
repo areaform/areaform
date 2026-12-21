@@ -1,5 +1,22 @@
 # @areaform/mcp
 
+## 0.3.0
+
+### Minor Changes
+
+- 39da97a: Tool descriptions say only what each tool does; how to work with the tools moved into the server's instructions. New exports: `WORKING_NOTES` (the part of the instructions both servers share), and `descriptionProblems` with `TOOL_NAMES` to check a tool's description. The instructions add: never move a calibrated Source image.
+
+### Patch Changes
+
+- Updated dependencies [b63ae2e]
+- Updated dependencies [13e1694]
+- Updated dependencies [a39bf55]
+- Updated dependencies [13e1694]
+    - @areaform/objects@0.5.0
+    - @areaform/core@0.5.0
+    - @areaform/render-3d@0.5.0
+    - @areaform/render-2d@0.5.0
+
 ## 0.2.0
 
 ### Minor Changes

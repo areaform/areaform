@@ -1,5 +1,21 @@
 # @areaform/render-3d
 
+## 0.5.0
+
+### Minor Changes
+
+- 13e1694: Seasonal Objects: a new Seasonal group in the catalogue with eight Types for the holidays, for offices, shops, shopping centres, cafés and exhibitions: a Christmas tree and a pile of gifts, an Easter egg on a stand and a basket of eggs, a carved pumpkin and a pile of pumpkins, a heart to take photos in and a small heart on a stand. They are placed and taken away by hand; Furnish never places them. A Type may now fix its own `base` and `dark` colours (`colors`: a pumpkin's orange, a red heart) while its `accent` still takes the place's colour, so the tree's baubles and star follow the brand. Small pieces (`walkway` on a Type, and `ObjectTypeInfo.walkway` for Problems) may stand in a walkway without a Problem, as plants may.
+- a39bf55: The 3D view shows an open hand while ⌘, Ctrl or Shift is held over it, and a closed hand while the view moves sideways (a drag with one of those keys, or a right-button drag), so the way to move the view can be found. A mouse only; touch is unchanged.
+
+### Patch Changes
+
+- Updated dependencies [b63ae2e]
+- Updated dependencies [13e1694]
+- Updated dependencies [13e1694]
+    - @areaform/objects@0.5.0
+    - @areaform/core@0.5.0
+    - @areaform/render-2d@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
