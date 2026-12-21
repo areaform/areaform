@@ -1,5 +1,17 @@
 # @areaform/view
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [13e1694]
+- Updated dependencies [a39bf55]
+- Updated dependencies [13e1694]
+    - @areaform/core@0.5.0
+    - @areaform/render-3d@0.5.0
+    - @areaform/render-2d@0.5.0
+    - @areaform/wayfinding@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

@@ -1,5 +1,27 @@
 # @areaform/editor
 
+## 0.5.0
+
+### Minor Changes
+
+- a39bf55: The picked tool is easy to see: its button is filled with the accent colour and, where the toolbar is at least 900 px wide, shows the tool's name beside its icon. A line at the plan's bottom-left in 2D names the tool and says what it does and how to finish ("**Wall** · Click where the Wall starts, then at each corner…"), following the tool and its mode, and what can be done with a selection. It gives way to a tool's message and to the one-job tools' own prompts. In English, Polish, Ukrainian and Russian.
+- 13e1694: Seasonal Objects: a new Seasonal group in the catalogue with eight Types for the holidays, for offices, shops, shopping centres, cafés and exhibitions: a Christmas tree and a pile of gifts, an Easter egg on a stand and a basket of eggs, a carved pumpkin and a pile of pumpkins, a heart to take photos in and a small heart on a stand. They are placed and taken away by hand; Furnish never places them. A Type may now fix its own `base` and `dark` colours (`colors`: a pumpkin's orange, a red heart) while its `accent` still takes the place's colour, so the tree's baubles and star follow the brand. Small pieces (`walkway` on a Type, and `ObjectTypeInfo.walkway` for Problems) may stand in a walkway without a Problem, as plants may.
+- 39da97a: The tour has Play and Pause in the Editor. In the Viewpoints section **Play tour** has a play icon and becomes **Pause tour** while the tour plays; in 3D the plan's own buttons get the same Play / Pause icon a client's page shows. Pause holds the camera where it is and Play goes on from there; a touch of the plan still ends the tour. `PlanControls` takes `motion` and `onMotionToggle`.
+- 13e1694: Two more plants: `plant-tall`, a 1.8 m floor plant, which Furnish puts in some corners of Zones from 40 m², and `planter-1.2m`, a long, low planter to divide an open space, a café or a terrace, placed by hand. On the 2D plan a plant is drawn round only when its footprint is about square, so a planter keeps its trough's shape.
+
+### Patch Changes
+
+- Updated dependencies [b63ae2e]
+- Updated dependencies [13e1694]
+- Updated dependencies [a39bf55]
+- Updated dependencies [13e1694]
+    - @areaform/objects@0.5.0
+    - @areaform/core@0.5.0
+    - @areaform/render-3d@0.5.0
+    - @areaform/render-2d@0.5.0
+    - @areaform/view@0.5.0
+    - @areaform/wayfinding@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

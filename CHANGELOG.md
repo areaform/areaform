@@ -4,6 +4,18 @@ What changed in each release of the Areaform packages. Each package's own `CHANG
 
 The packages are at 0.x: a minor version (0.2.0) can change the API, a patch (0.1.1) does not. `@areaform/core`, `render-2d`, `render-3d`, `view`, `wayfinding`, `objects` and `editor` always share one version; `@areaform/mcp` has its own.
 
+## 0.5.0
+
+Holiday furniture and two more plants, the picked tool easy to see in the Editor, Play and Pause for the tour, and furniture that loads in Vite's dev server with no extra line.
+
+- [`@areaform/objects`](packages/objects/CHANGELOG.md): a Seasonal group of eight Types (a Christmas tree and gifts, Easter eggs, pumpkins, two hearts), placed by hand, with their own `base` and `dark` colours (`colors`) while `accent` takes the place's colour; small pieces may stand in a walkway (`walkway`); `plant-tall` and `planter-1.2m`. The models load in Vite's dev server without `optimizeDeps.exclude`, and `objectModels` also takes a path on the page's site, such as `/models/`.
+- [`@areaform/core`](packages/core/CHANGELOG.md): no `object-in-walkway` Problem for a Type marked `walkway` (`ObjectTypeInfo.walkway`).
+- [`@areaform/render-3d`](packages/render-3d/CHANGELOG.md): a Type's own colours, and an open or closed hand while ⌘, Ctrl or Shift is held, to show how to move the view sideways.
+- [`@areaform/render-2d`](packages/render-2d/CHANGELOG.md): a plant is drawn round only when its footprint is about square, so a planter keeps its shape.
+- [`@areaform/editor`](packages/editor/CHANGELOG.md): the picked tool filled with the accent colour, with its name on wide toolbars and a line on the plan saying what it does; **Play tour** ⇄ **Pause tour** in Viewpoints, and Play / Pause on the plan in 3D (`PlanControls` takes `motion` and `onMotionToggle`); the Seasonal group and the new plants in the catalogue.
+- [`@areaform/mcp`](packages/mcp/CHANGELOG.md) 0.3.0: tool descriptions say only what each tool does, the way of working moved into the server's instructions; new exports `WORKING_NOTES`, `descriptionProblems` and `TOOL_NAMES`.
+- `@areaform/view` and `@areaform/wayfinding` move to 0.5.0 with them.
+
 ## 0.4.0
 
 Furniture in plans: a new package with a built-in catalogue of Objects, furnished by rules; windows; a complete set of Zone Categories; the owner's brand colour in the plan; and a lighter 3D look.

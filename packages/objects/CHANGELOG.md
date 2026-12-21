@@ -1,5 +1,18 @@
 # @areaform/objects
 
+## 0.5.0
+
+### Minor Changes
+
+- 13e1694: Seasonal Objects: a new Seasonal group in the catalogue with eight Types for the holidays, for offices, shops, shopping centres, cafés and exhibitions: a Christmas tree and a pile of gifts, an Easter egg on a stand and a basket of eggs, a carved pumpkin and a pile of pumpkins, a heart to take photos in and a small heart on a stand. They are placed and taken away by hand; Furnish never places them. A Type may now fix its own `base` and `dark` colours (`colors`: a pumpkin's orange, a red heart) while its `accent` still takes the place's colour, so the tree's baubles and star follow the brand. Small pieces (`walkway` on a Type, and `ObjectTypeInfo.walkway` for Problems) may stand in a walkway without a Problem, as plants may.
+- 13e1694: Two more plants: `plant-tall`, a 1.8 m floor plant, which Furnish puts in some corners of Zones from 40 m², and `planter-1.2m`, a long, low planter to divide an open space, a café or a terrace, placed by hand. On the 2D plan a plant is drawn round only when its footprint is about square, so a planter keeps its trough's shape.
+
+### Patch Changes
+
+- b63ae2e: The furniture's 3D models load in Vite's dev server without `optimizeDeps.exclude`: each model now has its own fixed `new URL(…, import.meta.url)`, which survives pre-bundling, where one address made from the Type's name was lost and the furniture showed as grey boxes. `objectModels` also takes a path on the page's site, such as `/models/`, besides a full URL.
+- Updated dependencies [13e1694]
+    - @areaform/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
