@@ -1,5 +1,19 @@
 # @areaform/render-2d
 
+## 0.5.0
+
+### Minor Changes
+
+- 13e1694: Two more plants: `plant-tall`, a 1.8 m floor plant, which Furnish puts in some corners of Zones from 40 m², and `planter-1.2m`, a long, low planter to divide an open space, a café or a terrace, placed by hand. On the 2D plan a plant is drawn round only when its footprint is about square, so a planter keeps its trough's shape.
+
+### Patch Changes
+
+- Updated dependencies [b63ae2e]
+- Updated dependencies [13e1694]
+- Updated dependencies [13e1694]
+    - @areaform/objects@0.5.0
+    - @areaform/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
