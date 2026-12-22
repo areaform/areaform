@@ -1,7 +1,10 @@
 import { isValidShape, samePoint } from '../geometry/geometry.ts';
 import { validLanguages } from '../languages.ts';
 import {
+    MAX_STAND_HEIGHT,
     MAX_VIEWPOINT_TILT,
+    MIN_STAND_HEIGHT,
+    STAND_HEIGHT,
     WINDOW_SILL,
     WINDOW_TOP,
     type AreaformDocument,
@@ -46,7 +49,12 @@ export type InvariantError =
     /** An own Zone Category with an empty or repeated id, no name, or a colour not `#rrggbb`. */
     | { code: 'invalid-category'; id: string }
     /** A window not on a Wall, or with a sill below 0 or a top not above its sill. */
-    | { code: 'invalid-opening'; id: Id };
+    | { code: 'invalid-opening'; id: Id }
+    /**
+     * A stand with a height outside `MIN_STAND_HEIGHT` to `MAX_STAND_HEIGHT`, or a side that is not
+     * a point of its Zone's outer ring.
+     */
+    | { code: 'invalid-stand'; id: Id };
 
 /** Thrown by a Command that cannot even be applied; the Editor turns it into a rejection. */
 export class Rejection extends Error {
@@ -82,7 +90,12 @@ export function checkInvariants(doc: AreaformDocument): InvariantError[] {
         ]) {
             for (const element of list) claim(element.id);
         }
-        errors.push(...checkWalls(level), ...checkOpenings(level), ...checkShapes(level));
+        errors.push(
+            ...checkWalls(level),
+            ...checkOpenings(level),
+            ...checkShapes(level),
+            ...checkStands(level),
+        );
         for (const underlay of level.underlays) {
             if (!isValidUnderlay(underlay))
                 errors.push({ code: 'invalid-underlay', id: underlay.id });
@@ -129,7 +142,8 @@ function isValidObject(object: PlacedObject): boolean {
         object.position.every(Number.isFinite) &&
         Number.isFinite(object.rotation) &&
         object.rotation >= 0 &&
-        object.rotation < 360
+        object.rotation < 360 &&
+        (object.length === undefined || (Number.isFinite(object.length) && object.length > 0))
     );
 }
 
@@ -164,6 +178,25 @@ function checkOpenings(level: Level): InvariantError[] {
             sill >= 0 &&
             top > sill;
         return valid ? [] : [{ code: 'invalid-opening', id: opening.id }];
+    });
+}
+
+function checkStands(level: Level): InvariantError[] {
+    return level.zones.flatMap((zone): InvariantError[] => {
+        const { stand } = zone;
+        if (!stand) return [];
+        const height = stand.height ?? STAND_HEIGHT;
+        const points = zone.shape.outer.length;
+        const valid =
+            height >= MIN_STAND_HEIGHT &&
+            height <= MAX_STAND_HEIGHT &&
+            Object.keys(stand.sides ?? {}).every((key) => {
+                const index = Number(key);
+                return (
+                    String(index) === key && Number.isInteger(index) && index >= 0 && index < points
+                );
+            });
+        return valid ? [] : [{ code: 'invalid-stand', id: zone.id }];
     });
 }
 

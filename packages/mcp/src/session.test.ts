@@ -100,6 +100,37 @@ describe('createDraftSession', () => {
         expect(result).toMatchObject({ ok: false, failedAt: 0, errors: [{ code: 'malformed' }] });
         expect(session.document().levels[0]!.zones).toEqual([]);
     });
+
+    it('takes a length only for a Type that stretches, within its range, naming it (ADR-0044)', () => {
+        const { session, levelId } = hall();
+        const add = (type: string, length: number, id = 'X'): Command => ({
+            type: 'object.add',
+            levelId,
+            object: { id, type, position: [5, 5], rotation: 0, length },
+        });
+        expect(session.apply([add('counter-1.6m', 2.8, 'O')])).toMatchObject({ ok: true });
+        expect(session.apply([add('counter-1.6m', 7)])).toMatchObject({
+            ok: false,
+            errors: [
+                {
+                    code: 'bad-length',
+                    message: 'counter-1.6m is 0.8–4 m long; 7 m is out of range',
+                },
+            ],
+        });
+        expect(session.apply([add('sofa-2m', 3)])).toMatchObject({
+            ok: false,
+            errors: [{ code: 'bad-length', message: expect.stringContaining('has one length') }],
+        });
+        // A counter of its own length turned into a sofa keeps a length a sofa can't have.
+        const retype: Command = {
+            type: 'object.update',
+            levelId,
+            objectId: 'O',
+            changes: { type: 'sofa-2m' },
+        };
+        expect(session.apply([retype])).toMatchObject({ ok: false });
+    });
 });
 
 describe('the Source', () => {

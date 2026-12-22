@@ -81,7 +81,7 @@ export function hitTest(
 export function objectAt(level: Level, [x, y]: Vec2): PlacedObject | undefined {
     const objects = level.objects ?? [];
     const holds = (object: PlacedObject) => {
-        const [w, d] = footprintOf(object.type);
+        const [w, d] = footprintOf(object);
         const [lx, ly] = inObjectFrame(object, [x, y]);
         return Math.abs(lx) <= w / 2 && Math.abs(ly) <= d / 2;
     };

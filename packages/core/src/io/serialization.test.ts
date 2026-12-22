@@ -272,6 +272,29 @@ describe('fromJSON rejects input that is not a valid Document', () => {
 });
 
 describe('fromJSON with repair', () => {
+    it('takes a stand that breaks the rules off its Zone, and keeps the Zone', () => {
+        const doc = createSpace({ name: 'Expo', kind: 'exhibition', size: [20, 10] });
+        const data = JSON.parse(JSON.stringify(doc));
+        data.levels[0].zones = [
+            {
+                id: 'B',
+                shape: {
+                    outer: [
+                        [0, 0],
+                        [3, 0],
+                        [3, 3],
+                        [0, 3],
+                    ],
+                },
+                stand: { style: 'shell', height: 40 },
+            },
+        ];
+        expect(fromJSON(data).ok).toBe(false);
+        const loaded = fromJSON(data, { repair: true });
+        expect(loaded.ok).toBe(true);
+        if (loaded.ok) expect(loaded.doc.levels[0]!.zones[0]).not.toHaveProperty('stand');
+    });
+
     it('drops a Wall with a dangling Wall Node together with its hosted Opening', () => {
         const data = sampleData();
         data.levels[0].walls[0].b = 'ghost-node';

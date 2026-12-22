@@ -183,6 +183,16 @@ export function centroid(ring: Ring): Vec2 {
     return [cx / (6 * area), cy / (6 * area)];
 }
 
+/** The centre of a ring's area; its points' mean for a ring with no area. */
+export function ringCentre(ring: Ring): Vec2 {
+    if (Math.abs(signedArea(ring)) < 1e-9)
+        return [
+            ring.reduce((s, p) => s + p[0], 0) / ring.length,
+            ring.reduce((s, p) => s + p[1], 0) / ring.length,
+        ];
+    return centroid(ring);
+}
+
 export interface Box {
     minX: number;
     minY: number;

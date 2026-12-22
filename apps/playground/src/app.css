@@ -676,3 +676,19 @@ kbd.menu-hint {
         animation: none;
     }
 }
+
+/* The frame meter (`?fps=1`), over the top right of the plan, out of the way of every control. */
+.fps-meter {
+    position: fixed;
+    z-index: 30;
+    top: 72px;
+    right: 16px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--text);
+    color: #ffffff;
+    font:
+        12px/1.4 ui-monospace,
+        monospace;
+    pointer-events: none;
+}

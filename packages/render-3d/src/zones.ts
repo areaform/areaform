@@ -1,10 +1,14 @@
 // Zones in 3D, apart from the rest of the Level: their look changes at runtime (a host's Style
 // Overrides, a highlight), and rebuilding only them leaves the Walls and the baked labels alone.
-// Pure, like meshes.ts.
+// Their stands (ADR-0043) are built here too: a fascia takes its booth's colour as drawn, and a
+// booth a host hides takes its stand with it. Pure, like meshes.ts.
 import type { ElementRef, Level, Ring, Zone } from '@areaform/core';
 import { mergeStyles, type StyleResolver, type Theme } from '@areaform/render-2d';
-import { MeshBuilder, ZONE_LIFT, type ColorParser, type MeshData } from './meshes.ts';
+import { MeshBuilder, ZONE_LIFT, type ColorParser, type MeshData, type Rgba } from './meshes.ts';
 import { PLINTH_SIDE, zoneBase } from './plinths.ts';
+import { SHADOW_STRENGTH, wallFoot } from './shadows.ts';
+import { buildStand, type StandLook } from './stands.ts';
+import { defaultTheme3D, type Theme3D } from './theme3d.ts';
 
 /** Zone outlines float this far above the floor (or a plinth): over Zones and thresholds, under names. */
 export const OUTLINE_LIFT = 0.013;
@@ -29,6 +33,8 @@ export interface ZoneLayer {
     /** Zones drawn with an opacity below 1. */
     transparent: MeshData;
     outlines: OutlineData[];
+    /** The booths' stands (ADR-0043), each side anchored at its middle, to go down in the cutaway as Walls do. */
+    stands: Required<MeshData>;
 }
 
 /** What changes a Zone's look at runtime, over its own: as in 2D. */
@@ -44,6 +50,10 @@ export interface ZoneLayerOptions extends ZoneLookOptions {
     color: ColorParser;
     /** Walk-around Zones stand on plinths (default on). */
     plinths?: boolean;
+    /** The stands' colours and the contact shadows' look; `defaultTheme3D` when absent. */
+    theme3d?: Theme3D;
+    /** The stands' panels darken at their foot, as Walls do with contact shadows (default on). */
+    shadows?: boolean;
 }
 
 /** A Zone's own look, as in 2D: the Theme, its category, `restricted`, then its own style. */
@@ -89,6 +99,8 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
     const lookOf = zoneLooks(level, options);
     const opaque = new MeshBuilder();
     const transparent = new MeshBuilder();
+    const stands = new MeshBuilder();
+    const standLook = standLookOf(options);
     const lines = new Map<
         string,
         { width: number; opacity: number; highlight: boolean; points: number[] }
@@ -105,6 +117,10 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
             const side = fill.map((c) => c * PLINTH_SIDE) as typeof fill;
             target.prism(zone.shape, 0, base + ZONE_LIFT, [...side, opacity], [...fill, opacity]);
         } else target.cap(zone.shape, ZONE_LIFT, [...fill, opacity], 'up');
+        if (zone.stand) {
+            const look = { ...standLook, fascia: [...fill, 1] as Rgba };
+            buildStand(level, zone, options.plinths !== false, look, stands);
+        }
 
         const width = style.strokeWidth ?? 1;
         if (style.stroke === undefined || width <= 0) continue;
@@ -126,7 +142,22 @@ export function buildZoneLayer(level: Level, options: ZoneLayerOptions): ZoneLay
         }
         return { ...look, positions, colors };
     });
-    return { opaque: opaque.build(), transparent: transparent.build(), outlines };
+    return {
+        opaque: opaque.build(),
+        transparent: transparent.build(),
+        outlines,
+        stands: stands.buildAnchored(),
+    };
+}
+
+/** The stands' own colours, their panels darkened at the foot as the Walls' are. */
+function standLookOf(options: ZoneLayerOptions): Omit<StandLook, 'fascia'> {
+    const { color } = options;
+    const theme3d = options.theme3d ?? defaultTheme3D;
+    const panel: Rgba = [...color(theme3d.stand.panel), 1];
+    const post: Rgba = [...color(theme3d.stand.post), 1];
+    if (options.shadows === false) return { panel, post };
+    return { panel, post, foot: wallFoot(panel, theme3d.shadow?.strength ?? SHADOW_STRENGTH) };
 }
 
 /** A closed ring as segments at height `y`, each point as x, y, z, r, g, b. */

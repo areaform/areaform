@@ -34,6 +34,7 @@ import { browserAssetStore } from './assetStore.ts';
 import { compactJSON } from './compactJSON.ts';
 import { Menu, MenuSeparator } from './Menu.tsx';
 import { Toast } from './Toast.tsx';
+import { FpsMeter } from './FpsMeter.tsx';
 import { offersSignUp, SIGN_UP_URL, SignUpCard, signUpClosed } from './SignUpCard.tsx';
 import {
     bundledDemo,
@@ -676,6 +677,7 @@ export function App() {
                 </span>
             </nav>
             <Toast message={notice} onClose={closeNotice} />
+            {params.get('fps') === '1' && <FpsMeter />}
             {signUp === 'shown' && (
                 <SignUpCard storage={storage} onClose={() => setSignUp('closed')} />
             )}

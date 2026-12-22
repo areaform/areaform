@@ -17,14 +17,16 @@ export function nearestSide(ring: Ring, point: Vec2): { side: number; distance: 
 }
 
 /**
- * Picks a side of the Zone being furnished, for its rows to run along (ADR-0040 update: Furnish):
- * the side nearest the pointer lights up, and a click picks it. Ends with `done(side)`, or
- * `done(null)` when left with Esc or another tool.
+ * Picks a side of a Zone: the one being furnished, for its rows to run along (ADR-0040 update:
+ * Furnish), or a stand's, to open or close (ADR-0043). The side nearest the pointer lights up, and
+ * a click picks it. Ends with `done(side)`, or `done(null)` when left with Esc or another tool;
+ * with `repeat` it stays on, giving `done(side)` for each click, until left.
  */
-export function createFurnishSideTool(
+export function createZoneSideTool(
     ctx: ToolContext,
     ring: () => Ring | undefined,
     done: (side: number | null) => void,
+    { repeat = false }: { repeat?: boolean } = {},
 ): Tool {
     let finished = false;
     const finish = (side: number | null) => {
@@ -54,6 +56,11 @@ export function createFurnishSideTool(
         pointerDown(input) {
             const side = sideAt(input.point);
             if (side === null) return;
+            if (repeat) {
+                done(side);
+                show(input.point);
+                return;
+            }
             finish(side);
             ctx.endTool();
         },
@@ -69,7 +76,7 @@ export function createFurnishSideTool(
         cancel() {
             ctx.setOverlay([]);
             ctx.setCursor(null);
-            finish(null);
+            if (!repeat) finish(null);
         },
     };
 }

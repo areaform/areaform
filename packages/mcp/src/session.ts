@@ -23,7 +23,7 @@ import {
     type Calibration,
     type ImageType,
 } from './source.ts';
-import { objectType } from '@areaform/objects';
+import { lengthProblem, objectType } from '@areaform/objects';
 
 export interface DraftOptions {
     name: string;
@@ -37,7 +37,9 @@ export interface DraftOptions {
 export type CommandError =
     | LoadError
     /** The Command could not even be applied, e.g. a field of the wrong type. */
-    | { code: 'bad-command'; message: string };
+    | { code: 'bad-command'; message: string }
+    /** An Object's `length` its Type does not take (ADR-0044), with the Type's range. */
+    | { code: 'bad-length'; id: Id; message: string };
 
 export type ApplyResult =
     | {
@@ -56,6 +58,21 @@ export type ApplyResult =
 
 /** A tool used out of order or with unusable input; reported to the agent, never a crash. */
 export class DraftError extends Error {}
+
+/**
+ * Each Object whose `length` its Type does not take: core keeps only to a positive number, the
+ * catalogue knows which Types stretch and how far (ADR-0044). A Type changed under a length counts
+ * too.
+ */
+function lengthErrors(doc: AreaformDocument): CommandError[] {
+    return doc.levels.flatMap((level) =>
+        (level.objects ?? []).flatMap((object): CommandError[] => {
+            if (object.length === undefined) return [];
+            const message = lengthProblem(object.type, object.length);
+            return message ? [{ code: 'bad-length', id: object.id, message }] : [];
+        }),
+    );
+}
 
 export class NoDraftError extends DraftError {
     constructor() {
@@ -189,7 +206,8 @@ export function createDraftSession({
             const result = trial.exec({ type: 'batch', commands });
             if (!result.ok) return result.errors;
             const loaded = fromJSON(draft.getDocument());
-            return loaded.ok ? [] : loaded.errors;
+            if (!loaded.ok) return loaded.errors;
+            return lengthErrors(draft.getDocument());
         } catch (error) {
             return [{ code: 'bad-command', message: String(error) }];
         } finally {

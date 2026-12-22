@@ -509,4 +509,19 @@ export const pl: EditorMessages = {
     'furnish.replaceTextUnnamed':
         'Strefa ma już {{objects}}. Umeblowanie je usunie i doda nowy układ.',
     'furnish.replace': 'Zastąp',
+    'stand.title': 'Zabudowa',
+    'stand.hint':
+        'Zabudowa targowa z obrysu stoiska: ścianki na zamkniętych bokach, fryz z nazwą nad otwartymi (3D)',
+    'stand.add': 'Dodaj zabudowę',
+    'stand.addAll': 'Na wszystkich stoiskach piętra',
+    'stand.addAllHint': 'Dodaje zabudowę każdemu stoisku na tym piętrze, które jej nie ma',
+    'stand.shell': 'Systemowa (shell scheme)',
+    'stand.fascia': 'Tekst na fryzie',
+    'stand.height': 'Wysokość',
+    'stand.sides': 'Otwórz lub zamknij boki',
+    'stand.pickSides': 'Kliknij bok stoiska, aby go otworzyć lub zamknąć; Esc kończy.',
+    'stand.withFurniture': 'Z meblami',
+    'stand.withFurnitureHint':
+        'Od razu ustawia meble pod zabudowę: ladę przy otwartym boku, regały wzdłuż zamkniętych, w miejsce dotychczasowych mebli. Cofnij je przywróci.',
+    'stand.remove': 'Usuń zabudowę',
 };

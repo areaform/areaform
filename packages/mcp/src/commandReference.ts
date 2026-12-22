@@ -1,6 +1,6 @@
 import type { Command } from '@areaform/core';
 import { iconCollection } from '@areaform/render-2d';
-import { OBJECT_TYPES } from '@areaform/objects';
+import { OBJECT_TYPES, STRETCHING_TYPES } from '@areaform/objects';
 
 /** Stands for the Level id `create_draft` returns. */
 export const LEVEL = '<levelId>';
@@ -111,7 +111,7 @@ export const COMMAND_EXAMPLES: { note: string; command: Command }[] = [
         },
     },
     {
-        note: `Furniture or a pot plant standing on the floor, for looks only: it never changes routes. type is one of the built-in catalogue's (width × depth × height, metres, at rotation 0): ${OBJECT_TYPES.map((t) => `${t.id} ${t.footprint[0]}×${t.footprint[1]}×${t.height}`).join(', ')}. position is the centre of its footprint; rotation is degrees counter-clockwise, any angle (kept within 0 to 360, to a tenth): at 0 its front (a desk's knee side, a shelf's open side, a counter's customer side) faces −Y, 90 +X, 180 +Y, 270 −X. object.update moves or turns one, object.delete removes it.`,
+        note: `Furniture or a pot plant standing on the floor, for looks only: it never changes routes. type is one of the built-in catalogue's (width × depth × height, metres, at rotation 0): ${OBJECT_TYPES.map((t) => `${t.id} ${t.footprint[0]}×${t.footprint[1]}×${t.height}`).join(', ')}. position is the centre of its footprint; rotation is degrees counter-clockwise, any angle (kept within 0 to 360, to a tenth): at 0 its front (a desk's knee side, a shelf's open side, a counter's customer side) faces −Y, 90 +X, 180 +Y, 270 −X. length, optional, makes one of the Types that stretch its own length along its X (its width at rotation 0), metres, the depth unchanged: ${STRETCHING_TYPES.map((t) => `${t.id} ${t.stretch!.min}–${t.stretch!.max} m`).join(', ')}; every other Type has one length. object.update moves, turns or lengthens one, object.delete removes it.`,
         command: {
             type: 'object.add',
             levelId: LEVEL,

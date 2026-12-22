@@ -46,6 +46,11 @@ export interface Theme3D {
      * View gives the page's or the plan's `--af-accent`), and pot plants' `leaves` and `pot`.
      */
     objects: { base: string; dark: string; accent: string; leaves: string; pot: string };
+    /**
+     * Stands (ADR-0043): the `panel`s on a booth's closed sides and the `post`s and beams of its
+     * frame, in light metal. Their fasciae take the booth's own colour.
+     */
+    stand: { panel: string; post: string };
 }
 
 /** A 3D Theme as a host gives it: any part of `defaultTheme3D`, and any of the Objects' colours. */
@@ -66,6 +71,7 @@ export const defaultTheme3D: Theme3D = {
     wall: '#fbfaf7',
     obstacle: '#d2d1cb',
     glass: { color: '#bcd3e0', opacity: 0.4 },
+    stand: { panel: '#ffffff', post: '#c3c6c9' },
     objects: {
         base: '#eceae4',
         dark: '#5b5c61',

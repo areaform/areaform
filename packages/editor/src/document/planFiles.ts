@@ -1,4 +1,9 @@
-import type { AreaformDocument, LoadError } from '@areaform/core';
+import {
+    MAX_STAND_HEIGHT,
+    MIN_STAND_HEIGHT,
+    type AreaformDocument,
+    type LoadError,
+} from '@areaform/core';
 
 // A plan picked as files: `plan.json`, with the images its Underlays name next to it, as the MCP
 // import writes a Draft folder (docs/product/mcp-import-design.md) and as a plan written by hand
@@ -112,6 +117,8 @@ export function describeLoadError(error: LoadError): string {
             return `The window “${error.id}” is not on a wall, or its top is not above its sill.`;
         case 'invalid-category':
             return `The category “${error.id}” has no id or no name, is listed twice, or has a colour that is not #rrggbb.`;
+        case 'invalid-stand':
+            return `The stand on “${error.id}” is lower than ${MIN_STAND_HEIGHT} m or higher than ${MAX_STAND_HEIGHT} m, or names a side its outline does not have.`;
     }
 }
 

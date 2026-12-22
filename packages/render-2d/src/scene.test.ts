@@ -16,6 +16,7 @@ import {
     type SceneItem,
     type SceneOptions,
 } from './index.ts';
+import { itemKey } from './scene.ts';
 
 function square(x: number, y: number, size: number): Ring {
     return [
@@ -804,5 +805,92 @@ describe('drawnZoneColor', () => {
         expect(drawnZoneColor({ fill: '#ff0000' }, '#ffffff')).toBe('#ff0000');
         expect(drawnZoneColor({ fill: '#000000', opacity: 0.5 }, '#ffffff')).toBe('#808080');
         expect(drawnZoneColor({}, '#f7f6f2')).toBe('#f7f6f2');
+    });
+});
+
+describe('stands (ADR-0043)', () => {
+    /** Two booths side by side, the left one with a stand; aisles everywhere else. */
+    const row = (extra: object = { stand: { style: 'shell' } }) =>
+        expo(booth('A', 5, 5, extra), booth('B', 8, 5));
+    const bands = (items: SceneItem[], id: string) =>
+        byRef(items, id).filter(
+            (i): i is Extract<SceneItem, { type: 'polygon' }> =>
+                i.type === 'polygon' && i.style.fill === defaultTheme.stand.fill,
+        );
+
+    it('draws a stand’s closed side as a thin band inside its edge, and nothing on its open sides', () => {
+        const { doc, G } = row();
+        const [band, ...rest] = bands(buildScene(doc, G, { zoom: 20 }), 'A');
+        expect(rest).toEqual([]);
+        // The side against B, x = 8, drawn just inside A.
+        const xs = band!.shape.outer.map((p) => p[0]);
+        expect(Math.max(...xs)).toBeCloseTo(8);
+        expect(Math.min(...xs)).toBeCloseTo(8 - 0.06);
+    });
+
+    it('gives each band a key of its own, apart from its booth (the renderer keeps one shape per key)', () => {
+        const { doc, G } = row({ stand: { style: 'shell', sides: { 2: false } } });
+        const keys = buildScene(doc, G, { zoom: 20 }).map(itemKey);
+        expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    it('draws nothing for a booth without a stand', () => {
+        const { doc, G } = row();
+        expect(bands(buildScene(doc, G, { zoom: 20 }), 'B')).toEqual([]);
+    });
+
+    it('follows the sides switched by hand', () => {
+        const { doc, G } = row({ stand: { style: 'shell', sides: { 0: false, 1: true } } });
+        const [band, ...rest] = bands(buildScene(doc, G, { zoom: 20 }), 'A');
+        expect(rest).toEqual([]);
+        // Side 0 is the south one, y = 5.
+        expect(Math.min(...band!.shape.outer.map((p) => p[1]))).toBeCloseTo(5);
+    });
+
+    it('is as wide as the Theme says at any zoom, so never wider than a Wall on screen', () => {
+        const { doc, G } = row();
+        const [band] = bands(buildScene(doc, G, { zoom: 2 }), 'A');
+        const xs = band!.shape.outer.map((p) => p[0]);
+        expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(defaultTheme.standWidth);
+    });
+
+    it('goes with its booth when a host hides the booth', () => {
+        const { doc, G } = row();
+        const scene = buildScene(doc, G, {
+            zoom: 20,
+            styleResolver: (ref) => (ref.id === 'A' ? { opacity: 0 } : undefined),
+        });
+        expect(bands(scene, 'A')).toEqual([]);
+    });
+
+    it('is drawn under the furniture, so a shelf against a closed side shows whole', () => {
+        const { doc, G } = expo(
+            booth('A', 5, 5, { stand: { style: 'shell' } }),
+            booth('B', 8, 5),
+            (levelId) => ({
+                type: 'object.add',
+                levelId,
+                object: { id: 'S', type: 'shelf-1.2m', position: [7.7, 6.5], rotation: 90 },
+            }),
+        );
+        const scene = buildScene(doc, G, { zoom: 20 });
+        const band = scene.findIndex((i) => i.type === 'polygon' && i.part !== undefined);
+        const shelf = scene.findIndex((i) => i.type === 'object');
+        expect(band).toBeGreaterThanOrEqual(0);
+        expect(band).toBeLessThan(shelf);
+    });
+
+    it('keeps its look under a host’s colours, and goes pale when another booth is in focus', () => {
+        const { doc, G } = row();
+        const sold = buildScene(doc, G, {
+            zoom: 20,
+            styleResolver: (ref) => (ref.id === 'A' ? { fill: '#00aa00' } : undefined),
+        });
+        expect(bands(sold, 'A')).toHaveLength(1);
+        const focused = buildScene(doc, G, { zoom: 20, focus: ['B'] });
+        const pale = byRef(focused, 'A').filter(
+            (i) => i.type === 'polygon' && i.style.fill === defaultTheme.unfocused.stroke,
+        );
+        expect(pale).toHaveLength(1);
     });
 });

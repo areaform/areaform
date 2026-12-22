@@ -229,3 +229,185 @@ describe('level.setOutline', () => {
         expect(result).toEqual({ ok: false, errors: [{ code: 'invalid-shape', id: levelId }] });
     });
 });
+
+describe('a stand on a Zone (ADR-0043)', () => {
+    /** A 6 × 3 m booth, its sides 0 south, 1 east, 2 north, 3 west, with its north side open by hand. */
+    function booth() {
+        const ctx = expoEditor();
+        const outer: Ring = [
+            [0, 0],
+            [6, 0],
+            [6, 3],
+            [0, 3],
+        ];
+        ctx.editor.exec({
+            type: 'zone.add',
+            levelId: ctx.levelId,
+            zone: { id: 'B', shape: { outer }, category: 'booth' },
+        });
+        ctx.editor.exec({
+            type: 'zone.update',
+            levelId: ctx.levelId,
+            zoneId: 'B',
+            changes: { stand: { style: 'shell', sides: { 2: true, 3: false } } },
+        });
+        const reshape = (ring: Ring) =>
+            ctx.editor.exec({
+                type: 'zone.update',
+                levelId: ctx.levelId,
+                zoneId: 'B',
+                changes: { shape: { outer: ring } },
+            });
+        return { ...ctx, reshape };
+    }
+
+    it('is set and cleared with zone.update', () => {
+        const { editor, levelId, zone } = booth();
+        expect(zone('B')?.stand).toEqual({ style: 'shell', sides: { 2: true, 3: false } });
+        editor.exec({ type: 'zone.update', levelId, zoneId: 'B', changes: { stand: undefined } });
+        expect(zone('B')?.stand).toBeUndefined();
+    });
+
+    it.each([
+        ['too low', { style: 'shell' as const, height: 0.5 }],
+        ['too high', { style: 'shell' as const, height: 7 }],
+        ['a side past the outline', { style: 'shell' as const, sides: { 4: true } }],
+        ['a side that is not a point', { style: 'shell' as const, sides: { 1.5: true } }],
+    ])('is refused %s', (_, stand) => {
+        const { editor, levelId } = booth();
+        const result = editor.exec({
+            type: 'zone.update',
+            levelId,
+            zoneId: 'B',
+            changes: { stand },
+        });
+        expect(result).toEqual({ ok: false, errors: [{ code: 'invalid-stand', id: 'B' }] });
+    });
+
+    it('keeps its hand-set sides when a corner is dragged', () => {
+        const { reshape, zone } = booth();
+        reshape([
+            [0, 0],
+            [6, 0],
+            [7, 4],
+            [0, 3],
+        ]);
+        expect(zone('B')?.stand?.sides).toEqual({ 2: true, 3: false });
+    });
+
+    it('gives both pieces of a side its setting when a point splits it', () => {
+        const { reshape, zone } = booth();
+        reshape([
+            [0, 0],
+            [6, 0],
+            [6, 3],
+            [3, 3],
+            [0, 3],
+        ]);
+        expect(zone('B')?.stand?.sides).toEqual({ 2: true, 3: true, 4: false });
+    });
+
+    it('moves the settings along when a point before them is added or removed', () => {
+        const { reshape, zone } = booth();
+        reshape([
+            [0, 0],
+            [3, -1],
+            [6, 0],
+            [6, 3],
+            [0, 3],
+        ]);
+        expect(zone('B')?.stand?.sides).toEqual({ 3: true, 4: false });
+        reshape([
+            [0, 0],
+            [6, 0],
+            [6, 3],
+            [0, 3],
+        ]);
+        expect(zone('B')?.stand?.sides).toEqual({ 2: true, 3: false });
+    });
+
+    it('keeps them when the outline is given the other way round', () => {
+        const { reshape, zone } = booth();
+        reshape([
+            [0, 3],
+            [6, 3],
+            [6, 0],
+            [0, 0],
+        ]);
+        expect(zone('B')?.stand?.sides).toEqual({ 2: true, 3: false });
+    });
+
+    it('drops a setting whose side is gone, and leaves the stand', () => {
+        const { reshape, zone } = booth();
+        reshape([
+            [0, 0],
+            [6, 0],
+            [3, 3],
+        ]);
+        expect(zone('B')?.stand).toEqual({ style: 'shell' });
+    });
+
+    it('turns sides given with a clockwise outline, which is stored the other way round', () => {
+        const { editor, levelId, zone } = expoEditor();
+        // Clockwise: its side 0 runs west along y = 3, the north side once stored.
+        const clockwise: Ring = [
+            [6, 3],
+            [0, 3],
+            [0, 0],
+            [6, 0],
+        ];
+        editor.exec({
+            type: 'zone.add',
+            levelId,
+            zone: {
+                id: 'C',
+                shape: { outer: clockwise },
+                stand: { style: 'shell', sides: { 0: true } },
+            },
+        });
+        const stored = zone('C')!;
+        const [i] = Object.keys(stored.stand!.sides!).map(Number);
+        const a = stored.shape.outer[i!]!;
+        const b = stored.shape.outer[(i! + 1) % 4]!;
+        expect([a[1], b[1]]).toEqual([3, 3]);
+
+        editor.exec({
+            type: 'zone.update',
+            levelId,
+            zoneId: 'C',
+            changes: {
+                shape: { outer: clockwise },
+                stand: { style: 'shell', sides: { 1: false } },
+            },
+        });
+        const west = zone('C')!;
+        const [j] = Object.keys(west.stand!.sides!).map(Number);
+        expect(west.shape.outer[j!]![0]).toBe(0);
+        expect(west.shape.outer[(j! + 1) % 4]![0]).toBe(0);
+    });
+
+    it('refuses a side below the first point', () => {
+        const { editor, levelId } = booth();
+        const result = editor.exec({
+            type: 'zone.update',
+            levelId,
+            zoneId: 'B',
+            changes: { stand: { style: 'shell', sides: { [-1]: true } } },
+        });
+        expect(result).toEqual({ ok: false, errors: [{ code: 'invalid-stand', id: 'B' }] });
+    });
+
+    it('takes a stand given with the new outline as it is', () => {
+        const { editor, levelId, zone } = booth();
+        editor.exec({
+            type: 'zone.update',
+            levelId,
+            zoneId: 'B',
+            changes: {
+                shape: { outer: square },
+                stand: { style: 'shell', sides: { 0: true } },
+            },
+        });
+        expect(zone('B')?.stand?.sides).toEqual({ 0: true });
+    });
+});

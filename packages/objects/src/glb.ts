@@ -14,7 +14,12 @@ interface GltfJson {
     }[];
     accessors: { min?: number[]; max?: number[]; count: number }[];
     materials?: { name?: string }[];
-    nodes?: { mesh?: number; camera?: number; extensions?: Record<string, unknown> }[];
+    nodes?: {
+        name?: string;
+        mesh?: number;
+        camera?: number;
+        extensions?: Record<string, unknown>;
+    }[];
     images?: unknown[];
     textures?: unknown[];
     cameras?: unknown[];
@@ -29,6 +34,14 @@ function glbJson(bytes: Uint8Array): GltfJson {
     const length = view.getUint32(12, true);
     if (view.getUint32(16, true) !== 0x4e4f534a) throw new Error('The first chunk is not JSON');
     return JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + length))) as GltfJson;
+}
+
+/** The name of a stretching model's repeated part in its `.glb` (ADR-0044): exactly this. */
+export const REPEAT_NODE = 'repeat';
+
+/** Whether a `.glb` model has a repeated part. */
+export function glbHasRepeat(bytes: Uint8Array): boolean {
+    return (glbJson(bytes).nodes ?? []).some((node) => node.name === REPEAT_NODE);
 }
 
 /** The parts of a `.glb` model, from its JSON chunk; no geometry is decoded. */
@@ -87,7 +100,16 @@ export function checkModel(bytes: Uint8Array, plant = false): string[] {
     }
     const problems: string[] = [];
     const meshes = json.meshes ?? [];
-    if (meshes.length !== 1) problems.push(`It has ${meshes.length} meshes; join them into one.`);
+    // One mesh, and at most one more: the repeated part of a Type that stretches (ADR-0044).
+    const repeats = new Set(
+        (json.nodes ?? [])
+            .filter((node) => node.name === REPEAT_NODE && node.mesh !== undefined)
+            .map((node) => node.mesh!),
+    );
+    const own = meshes.length - repeats.size;
+    if (own !== 1) problems.push(`It has ${own} meshes; join them into one.`);
+    if (repeats.size > 1)
+        problems.push(`It has ${repeats.size} repeated parts; join them into one.`);
     const parts = partsOf(json);
     if (parts.length > 0) {
         const min = [0, 1, 2].map((i) => Math.min(...parts.map((p) => p.min[i]!)));

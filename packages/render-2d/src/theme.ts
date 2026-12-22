@@ -35,6 +35,13 @@ export interface Theme {
     /** Widest host logo on a Zone, metres; a logo is as tall as an icon would be. */
     zoneLogoSize: number;
     wall: Style;
+    /**
+     * A stand's closed sides (ADR-0043): a thin band just inside the booth's edge, lighter than
+     * `wall`, so it is never taken for the building's.
+     */
+    stand: Style;
+    /** How wide a stand's closed side is drawn, metres: about a panel's thickness, under a Wall's. */
+    standWidth: number;
     opening: Style;
     /** Merged over `opening` for emergency exits. */
     emergencyExit: Style;
@@ -173,6 +180,8 @@ export const defaultTheme: Theme = {
     zoneIconSize: 1.2,
     zoneLogoSize: 2.4,
     wall: { fill: '#3b3b38' },
+    stand: { fill: '#9a9a94' },
+    standWidth: 0.06,
     opening: { fill: '#f7f6f2', stroke: '#3b3b38', strokeWidth: 1 },
     emergencyExit: { stroke: '#1f8a4c' },
     label: { fill: '#2b2b29' },

@@ -60,6 +60,6 @@ export interface Tool {
     keyDown(input: KeyInput): boolean;
     /** Abandons whatever is in progress, e.g. when switching tools. */
     cancel(): void;
-    /** Redraws the tool's overlay after the selection or Document changed outside it. */
+    /** Redraws the tool's overlay after the selection or Document changed outside it, or the plan zoomed. */
     refresh?(): void;
 }

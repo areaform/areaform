@@ -1,5 +1,7 @@
 // Walls cut away near the camera: pure maths, tested without WebGL. The Walls' vertex shader
-// (threeRenderer.ts) lowers each Wall by the same rule, from the values worked out here.
+// (threeRenderer.ts), and the names on stands' fasciae (labelLayer.ts), lower by the same rule,
+// from the values worked out here and the GLSL below.
+import type { Vector2 } from 'three';
 import type { Vec3 } from './view.ts';
 
 /** How tall a cut-away Wall stays, metres: a kerb that still shows where the Wall runs. */
@@ -74,3 +76,33 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
     const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
     return t * t * (3 - 2 * t);
 }
+
+/** The uniforms every cut-away material shares, so one write moves them all. */
+export interface CutUniforms {
+    cutTarget: { value: Vector2 };
+    cutDirection: { value: Vector2 };
+    cutAmount: { value: number };
+}
+
+/** GLSL declaring the cutaway's uniforms and each vertex's `anchor`, a plan point in world x, z. */
+export const CUT_DECLARATIONS = /* glsl */ `
+    attribute vec2 anchor;
+    uniform vec2 cutTarget;
+    uniform vec2 cutDirection;
+    uniform float cutAmount;
+`;
+
+/**
+ * GLSL for `wallCut`: how far down a vertex goes, 0–1, by how much nearer its anchor is than
+ * CUT_BEYOND past the target. Declares `cut` for what follows it.
+ */
+export const CUT_AMOUNT = /* glsl */ `
+    float depth = dot(anchor - cutTarget, cutDirection) - ${CUT_BEYOND.toFixed(1)};
+    float cut = cutAmount * (1.0 - smoothstep(-${CUT_SOFTNESS.toFixed(1)}, ${CUT_SOFTNESS.toFixed(1)}, depth));
+`;
+
+/** A height lowered towards the kerb as far as `cut` (0–1) says: as `toKerb` in the shaders. */
+export const lowered = (y: number, cut: number): number => y + (Math.min(y, KERB_HEIGHT) - y) * cut;
+
+/** GLSL lowering the height `y` to the kerb as far as `cut` says. */
+export const toKerb = (y: string) => `${y} = mix(${y}, min(${y}, ${KERB_HEIGHT.toFixed(2)}), cut);`;

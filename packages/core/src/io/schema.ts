@@ -64,6 +64,19 @@ const recordOf =
         return null;
     };
 
+/** A record keyed by whole numbers from 0 written as JSON keys ("0", "12"), each value checked. */
+const indexRecordOf =
+    (value: Check): Check =>
+    (v, path) => {
+        if (!isRecord(v)) return fail(path, 'object');
+        for (const [key, item] of Object.entries(v)) {
+            if (!/^(0|[1-9][0-9]*)$/.test(key)) return fail(`${path}.${key}`, 'a whole number key');
+            const error = value(item, `${path}.${key}`);
+            if (error) return error;
+        }
+        return null;
+    };
+
 /** Properties ending in `?` are optional. Unknown extra properties are allowed. */
 const object =
     (shape: Record<string, Check>): Check =>
@@ -143,6 +156,12 @@ const zone = object({
         'fit?': object({ x: number, y: number, rotation: number }),
     }),
     'style?': object({ 'fill?': string, 'stroke?': string, 'opacity?': number }),
+    'stand?': object({
+        style: oneOf('shell'),
+        'sides?': indexRecordOf(boolean),
+        'fascia?': string,
+        'height?': number,
+    }),
     'data?': record,
 });
 
@@ -170,7 +189,13 @@ const viewpoint = object({
     'pause?': number,
 });
 
-const placedObject = object({ id: string, type: string, position: vec2, rotation: number });
+const placedObject = object({
+    id: string,
+    type: string,
+    position: vec2,
+    rotation: number,
+    'length?': number,
+});
 
 const level = object({
     id: string,

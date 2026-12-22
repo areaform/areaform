@@ -1,8 +1,8 @@
 // Objects in 3D (ADR-0040): where each one stands, how it is turned, what it stands on and the
 // colour of its `accent`. Pure, like meshes.ts; threeRenderer.ts loads the models and draws one
 // instanced mesh per Type.
-import { objectsTakeZoneColour, objectZone, type Level } from '@areaform/core';
-import { objectType } from '@areaform/objects';
+import { objectsTakeZoneColour, objectZone, type Level, type PlacedObject } from '@areaform/core';
+import { footprintOf, objectType } from '@areaform/objects';
 import type { ColorParser, Rgb } from './meshes.ts';
 import { floorHeights } from './plinths.ts';
 import type { Theme3D } from './theme3d.ts';
@@ -15,6 +15,19 @@ export interface ObjectInstance {
     /** Radians about the vertical axis, counter-clockwise seen from above: the Object's rotation. */
     angle: number;
     accent: Rgb;
+    /**
+     * How it is stretched (ADR-0044): its own length along its X, metres, as `footprintOf` takes
+     * it (within its Type's range), and the Type's ends that keep their shape. Absent for an Object
+     * at the model's length or of a Type that does not stretch.
+     */
+    stretch?: InstanceStretch;
+}
+
+/** An instance's own length, its Type's `ends` and how often its repeated part comes, metres. */
+export interface InstanceStretch {
+    length: number;
+    ends: [number, number];
+    repeat?: number;
 }
 
 /** A model's material slots (docs/notes/object-models.md); any other name reads as `base`. */
@@ -36,6 +49,20 @@ export interface ObjectLayerOptions extends ZoneLookOptions {
     color: ColorParser;
     /** Objects on a plinth stand on its top (default on). */
     plinths?: boolean;
+}
+
+/** An Object's `stretch`, when it has a length and its Type stretches. */
+function stretchOf(object: PlacedObject): { stretch?: InstanceStretch } {
+    const stretch = objectType(object.type)?.stretch;
+    if (object.length === undefined || !stretch) return {};
+    const { ends, repeat } = stretch;
+    return {
+        stretch: {
+            length: footprintOf(object)[0],
+            ends,
+            ...(repeat !== undefined && { repeat }),
+        },
+    };
 }
 
 /**
@@ -66,6 +93,7 @@ export function objectInstances(
             position: [object.position[0], floor.at(object.position), -object.position[1]],
             angle: (object.rotation * Math.PI) / 180,
             accent: own ? color(own) : fallback,
+            ...stretchOf(object),
         });
         byType.set(object.type, list);
     }

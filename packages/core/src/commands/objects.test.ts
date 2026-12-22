@@ -6,6 +6,7 @@ import {
     diff,
     fromJSON,
     MAX_OBJECTS_PER_LEVEL,
+    objectFootprint,
     objectFront,
     objectRing,
     objectZone,
@@ -47,6 +48,7 @@ const TYPES: Record<string, ObjectTypeInfo> = {
     'plant-pot': { footprint: [0.5, 0.5], group: 'plants' },
     gifts: { footprint: [0.8, 0.45], group: 'seasonal', walkway: true },
     'tree-christmas': { footprint: [1.2, 1.2], group: 'seasonal' },
+    'counter-1.6m': { footprint: [1.6, 0.6], stretch: { min: 0.8, max: 4 } },
 };
 const problems = (doc: ReturnType<ReturnType<typeof office>['doc']>): Diagnostic[] =>
     diagnose(doc, { objectTypes: (type) => TYPES[type] }).filter(
@@ -98,6 +100,12 @@ describe('Object Commands', () => {
         expect(add({ position: [Number.NaN, 1] })).toBe(false);
         expect(add({ rotation: Number.NaN })).toBe(false);
         expect(add({ rotation: Number.POSITIVE_INFINITY })).toBe(false);
+        // A length of its own (ADR-0044) must be a length; which Types stretch, and how far, is
+        // the catalogue's to say.
+        expect(add({ length: 0 })).toBe(false);
+        expect(add({ length: -1 })).toBe(false);
+        expect(add({ length: Number.NaN })).toBe(false);
+        expect(add({ length: 2.4 })).toBe(true);
         expect(add({})).toBe(true);
     });
 
@@ -185,6 +193,27 @@ describe('where an Object stands', () => {
         expect(square.map(([x]) => Number(x.toFixed(6)))).toEqual([5, 5.707107, 5, 4.292893]);
     });
 
+    it('takes an Object of its own length at that length, within its Type’s range (ADR-0044)', () => {
+        const counter: PlacedObject = {
+            id: 'C',
+            type: 'counter-1.6m',
+            position: [5, 5],
+            rotation: 90,
+            length: 3,
+        };
+        const stretches: ObjectTypeInfo = { footprint: [1.6, 0.6], stretch: { min: 0.8, max: 4 } };
+        expect(objectRing(counter, objectFootprint(counter, stretches))).toEqual([
+            [5.3, 3.5],
+            [5.3, 6.5],
+            [4.7, 6.5],
+            [4.7, 3.5],
+        ]);
+        expect(objectFootprint({ ...counter, length: 9 }, stretches)).toEqual([4, 0.6]);
+        // A Type that does not stretch, or one core is not told about, keeps its own length.
+        expect(objectFootprint(counter, { footprint: [2, 0.9] })).toEqual([2, 0.9]);
+        expect(objectFootprint(counter, undefined)).toEqual([0.6, 0.6]);
+    });
+
     it('reports turned Objects by their own shape, not the box round them', () => {
         // Two 1 m squares turned 45°, side by side on a diagonal: their boxes overlap, they do not.
         const square = (id: string, position: [number, number]) => (levelId: string) =>
@@ -253,6 +282,17 @@ describe('Object Problems', () => {
         expect(
             problems(doc()).map((d) => [d.code, d.ref.id, 'other' in d ? d.other.id : null]),
         ).toEqual([['object-overlap', 'D1', 'D2']]);
+    });
+
+    it('measures an Object of its own length by it: a 3 m counter reaches a shelf beside it', () => {
+        const { doc } = office(
+            place({ id: 'C', type: 'counter-1.6m', position: [5, 2], length: 3 }),
+            place({ id: 'S', type: 'shelf-1.2m', position: [6.9, 2] }),
+            // A desk's length is its own: a length it does not take is not used.
+            place({ id: 'D', position: [5, 7], length: 4 }),
+            place({ id: 'S2', type: 'shelf-1.2m', position: [6.9, 7] }),
+        );
+        expect(problems(doc()).map((d) => [d.code, d.ref.id])).toEqual([['object-overlap', 'C']]);
     });
 
     it('finds an Object overlapping a Wall, but not one standing against it', () => {

@@ -2,10 +2,12 @@ import {
     objectFront,
     objectRing,
     resolveOpening,
+    standSides,
     underlayCorners,
     viewpointSpot,
     wallOutlines,
     type Level,
+    type PlacedObject,
     type Ring,
     type Shape,
     type Underlay,
@@ -28,6 +30,7 @@ const COLOURS = {
     stop: { fill: '#ffd27a', stroke: '#b07a00' },
     viewpoint: '#1f6fc9',
     object: { fill: '#ffffff', stroke: '#55554f' },
+    stand: '#9a9a94',
     problem: '#c0392b',
 };
 
@@ -55,7 +58,10 @@ export interface PreviewOptions {
      * Draws the Level's Objects as footprints from these sizes, each with a mark on its front;
      * those in `problems` (a Problem names them) in red. Without it Objects are not drawn.
      */
-    objects?: { footprint: (type: string) => [number, number]; problems?: ReadonlySet<string> };
+    objects?: {
+        footprint: (object: PlacedObject) => [number, number];
+        problems?: ReadonlySet<string>;
+    };
 }
 
 export interface Preview {
@@ -143,6 +149,22 @@ export function renderPreview(
             `<path d="${path(zone.shape)}" fill="${fill}" fill-opacity="0.75" stroke="${stroke}" fill-rule="evenodd"/>`,
         );
     }
+    // Stands (ADR-0043): each closed side a line just inside the booth, lighter than a Wall and
+    // under the furniture, as in 2D; an open side is the booth's own edge.
+    for (const zone of level.zones) {
+        if (!zone.stand) continue;
+        for (const side of standSides(level, zone)) {
+            if (side.open) continue;
+            const inset = 1.5 / ppm;
+            const [a, b] = [side.a, side.b].map((p) =>
+                px([p[0] + side.inward[0] * inset, p[1] + side.inward[1] * inset]),
+            ) as [Vec2, Vec2];
+            parts.push(
+                `<line data-stand="${escape(zone.id)}:${side.index}" x1="${fmt(a[0])}" y1="${fmt(a[1])}" ` +
+                    `x2="${fmt(b[0])}" y2="${fmt(b[1])}" stroke="${COLOURS.stand}" stroke-width="3"/>`,
+            );
+        }
+    }
     for (const obstacle of level.obstacles) {
         parts.push(
             `<path d="${path(obstacle.shape)}" fill="${COLOURS.obstacle.fill}" stroke="${COLOURS.obstacle.stroke}" fill-rule="evenodd"/>`,
@@ -150,7 +172,7 @@ export function renderPreview(
     }
     // Objects (ADR-0040): the footprint, turned, and a short tick from the middle of its front edge.
     for (const object of objects ? (level.objects ?? []) : []) {
-        const [w, d] = objects!.footprint(object.type);
+        const [w, d] = objects!.footprint(object);
         const stroke = objects!.problems?.has(object.id) ? COLOURS.problem : COLOURS.object.stroke;
         const front = objectFront(object.rotation);
         const edge: Vec2 = [
