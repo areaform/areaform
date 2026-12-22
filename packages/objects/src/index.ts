@@ -3,14 +3,18 @@ export {
     modelUrl,
     OBJECT_GROUPS,
     OBJECT_TYPES,
+    STRETCHING_TYPES,
     objectType,
     typesFor,
     UNKNOWN_SIZE,
     footprintOf,
+    lengthProblem,
+    withinLength,
     type FixedSlot,
     type Language,
     type ObjectGroup,
     type ObjectType,
+    type Stretch,
 } from './catalogue.ts';
 export {
     checkModel,
@@ -18,6 +22,7 @@ export {
     MAX_PLANT_TRIANGLES,
     MAX_TRIANGLES,
     modelSize,
+    REPEAT_NODE,
     type ModelPart,
 } from './glb.ts';
 export {
@@ -31,6 +36,7 @@ export {
     ringSide,
     sideDirection,
     zoneObjects,
+    zoneVariant,
     type FurnishOptions,
     type FurnishProposal,
     type FurnishRule,

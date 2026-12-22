@@ -27,6 +27,7 @@ export {
     type Box,
     type Location,
     rectangle,
+    ringCentre,
 } from './geometry/geometry.ts';
 export {
     containsPoint,
@@ -37,8 +38,10 @@ export {
     underlayToWorld,
     worldToUnderlay,
     viewpointSpot,
+    wallSegments,
     zoneAt,
     type Placement,
+    type WallSegment,
 } from './geometry/queries.ts';
 export { MITRE_LIMIT, wallOutlines } from './geometry/wallOutlines.ts';
 export { newId } from './ids.ts';
@@ -102,6 +105,7 @@ export {
 } from './checks/clearance.ts';
 export {
     diagnose,
+    objectFootprint,
     type DiagnoseOptions,
     type Diagnostic,
     type ObjectTypeInfo,
@@ -116,6 +120,7 @@ export {
     normalRotation,
     UNKNOWN_OBJECT_FOOTPRINT,
 } from './geometry/objects.ts';
+export { standSides, zoneSides, type StandSide, type ZoneSide } from './geometry/zoneSides.ts';
 export {
     diff,
     type DiffEntry,

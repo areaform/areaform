@@ -1,7 +1,8 @@
 // Zone names painted on the floor and Connection icons on their Stops (ADR-0010), as plain arrays:
 // where each label goes and how big, how big its bitmap is, and the quads that show it from an
-// atlas. Pure: no Three.js, no canvas.
-import type { AreaformDocument, Id, Level } from '@areaform/core';
+// atlas. A stand's name on its fascia (ADR-0043, stands.ts) is one of them too, standing upright.
+// Pure: no Three.js, no canvas.
+import type { AreaformDocument, Id, Level, Vec2 } from '@areaform/core';
 import {
     layoutStopIcon,
     layoutZoneLabel,
@@ -55,6 +56,12 @@ export interface FloorLabel {
     opacity?: number;
     /** Gets a halo in its Zone's colour: a Zone's name or icon, not a logo or a Stop's icon. */
     halo?: true;
+    /**
+     * Standing up on a stand's fascia (ADR-0043), not lying on the floor: `right` is the plan
+     * direction its text runs in, read from outside; `anchor` is its side's middle, so it goes with
+     * the side in the cutaway. Seen only from the front, never turned to the camera.
+     */
+    upright?: { right: Vec2; anchor: Vec2 };
 }
 
 export interface LabelOptions {
@@ -194,6 +201,12 @@ export interface LabelQuads {
     halos: Float32Array;
     /** Each label's Zone, in order on the page, when it gets a halo. */
     haloIds: (Id | undefined)[];
+    /** Each label's Zone, in order on the page, when it stands upright on a fascia. */
+    uprightIds: (Id | undefined)[];
+    /** An upright label's world direction its text runs in, x, y, z per corner; 0 on the floor. */
+    rights: Float32Array;
+    /** An upright label's side's middle, world x, z per corner, for the cutaway; 0 on the floor. */
+    anchors: Float32Array;
     /** The label's font height, metres, per corner, for hiding labels too small on screen. */
     sizes: Float32Array;
     /** The font height it fades by close up, metres, per corner (`FloorLabel.fadeSize`). */
@@ -219,6 +232,9 @@ export function labelQuads(
         colors: new Float32Array(n * 16),
         halos: new Float32Array(n * 16),
         haloIds: new Array<Id | undefined>(n),
+        uprightIds: new Array<Id | undefined>(n),
+        rights: new Float32Array(n * 12),
+        anchors: new Float32Array(n * 8),
         sizes: new Float32Array(n * 4),
         fadeSizes: new Float32Array(n * 4),
         indices: new Uint32Array(n * 6),
@@ -245,6 +261,8 @@ export function labelQuads(
         ] as const;
         const rgb = color(label.color);
         q.haloIds[n] = label.halo ? label.id : undefined;
+        q.uprightIds[n] = label.upright ? label.id : undefined;
+        const up = label.upright;
         corners.forEach(([ox, oy, u, v], c) => {
             const k = n * 4 + c;
             q.positions.set(label.position, k * 3);
@@ -253,6 +271,10 @@ export function labelQuads(
             q.colors.set([...rgb, label.opacity ?? 1], k * 4);
             q.sizes[k] = label.size;
             q.fadeSizes[k] = label.fadeSize ?? label.size;
+            if (up) {
+                q.rights.set([up.right[0], 0, -up.right[1]], k * 3);
+                q.anchors.set([up.anchor[0], -up.anchor[1]], k * 2);
+            }
         });
         // Counter-clockwise seen from above.
         const base = n * 4;

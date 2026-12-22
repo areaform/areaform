@@ -37,7 +37,8 @@ import { snap, type SnapResult } from './snap.ts';
 import { createCalibrateTool } from '../tools/calibrate.ts';
 import { createHereTool } from '../tools/here.ts';
 import { createPlaceTool, type PickedPlace } from '../tools/place.ts';
-import { createFurnishSideTool } from '../tools/furnishSide.ts';
+import { toggledStandSide } from '../document/stands.ts';
+import { createZoneSideTool } from '../tools/zoneSide.ts';
 import { furnishOverlay } from '../tools/furnishOverlay.ts';
 import { createDoorTool } from '../tools/door.ts';
 import { createOutlineTool, type OutlineMode } from '../tools/outline.ts';
@@ -66,14 +67,23 @@ export type ToolName =
     /** Entered with `pickPlace`, not `setTool`. */
     | 'place'
     /** Entered with `pickFurnishSide`, not `setTool`. */
-    | 'furnish-side';
+    | 'furnish-side'
+    /** Entered with `pickStandSides`, not `setTool`. */
+    | 'stand-side';
 
 /** A tool the user picks: every tool but `calibrate` and `here`. */
-export type PickableTool = Exclude<ToolName, 'calibrate' | 'here' | 'place' | 'furnish-side'>;
+export type PickableTool = Exclude<
+    ToolName,
+    'calibrate' | 'here' | 'place' | 'furnish-side' | 'stand-side'
+>;
 
 /** Whether a tool is entered for one job from a button, never from the toolbar. */
 export const isOneJobTool = (tool: ToolName): tool is Exclude<ToolName, PickableTool> =>
-    tool === 'calibrate' || tool === 'here' || tool === 'place' || tool === 'furnish-side';
+    tool === 'calibrate' ||
+    tool === 'here' ||
+    tool === 'place' ||
+    tool === 'furnish-side' ||
+    tool === 'stand-side';
 
 /** A pointer event already converted to plan coordinates (metres, Y-up). */
 export interface PointerInput {
@@ -315,6 +325,11 @@ export interface EditorController {
     /** The next click on a side of the Zone sets the rows' direction. */
     pickFurnishSide(): void;
     /**
+     * Opens or closes the sides of a Zone's stand by clicking them on the plan (ADR-0043), each
+     * click one undo step, until Esc. On the 2D plan.
+     */
+    pickStandSides(zoneId: Id): void;
+    /**
      * Adds the proposal in one step to undo. When the Zone holds Objects, the first call only
      * asks (`furnish.confirm`); `replace` confirms replacing them.
      */
@@ -414,12 +429,13 @@ export function createEditorController(
         if (!sameRefs(state.selection, prev.selection)) emit('selectionChange', state.selection);
         if (state.shortcutsOpen !== prev.shortcutsOpen)
             emit('shortcutsChange', state.shortcutsOpen);
-        // Furnish belongs to its Zone: selecting anything else ends it.
-        const furnished = state.furnish;
-        if (furnished && 'selection' in patch) {
+        // Furnish and switching a stand's sides belong to their Zone: selecting anything else
+        // ends them.
+        if ('selection' in patch) {
             const [only, ...more] = state.selection;
-            if (more.length > 0 || only?.kind !== 'zone' || only.id !== furnished.zoneId)
-                endFurnish();
+            const onlyZone = more.length === 0 && only?.kind === 'zone' ? only.id : null;
+            if (state.furnish && onlyZone !== state.furnish.zoneId) endFurnish();
+            if (state.tool === 'stand-side' && onlyZone !== standZoneId) endStandSides();
         }
     };
 
@@ -427,13 +443,16 @@ export function createEditorController(
     let proposal: FurnishProposal | null = null;
     let applyingFurnish = false;
 
+    /** A Level of the Document as it is now. */
+    const levelOn = (levelId: Id | undefined) =>
+        editor.getDocument().levels.find((l) => l.id === levelId);
     /** A Zone of a Level of the Document as it is now. */
     const zoneOn = (levelId: Id | undefined, zoneId: Id | undefined) =>
-        editor
-            .getDocument()
-            .levels.find((l) => l.id === levelId)
-            ?.zones.find((z) => z.id === zoneId);
+        levelOn(levelId)?.zones.find((z) => z.id === zoneId);
     const furnishedZone = () => zoneOn(state.furnish?.levelId, state.furnish?.zoneId);
+    /** The Zone whose stand's sides `stand-side` switches (ADR-0043), on the current Level. */
+    let standZoneId: Id | null = null;
+    const standZone = () => zoneOn(state.levelId, standZoneId ?? undefined);
 
     const drawFurnish = () => {
         const zone = furnishedZone();
@@ -469,6 +488,12 @@ export function createEditorController(
         drawFurnish();
     };
 
+    /** Stops switching a stand's sides, back to Select. */
+    function endStandSides() {
+        standZoneId = null;
+        if (state.tool === 'stand-side') switchTool('select');
+    }
+
     function endFurnish() {
         if (!state.furnish && !proposal) return;
         proposal = null;
@@ -478,7 +503,7 @@ export function createEditorController(
     }
 
     const updateDimensions = () => {
-        const shown = editor.getDocument().levels.find((l) => l.id === state.levelId);
+        const shown = levelOn(state.levelId);
         const next =
             state.dimensions && shown
                 ? levelDimensionLabels(
@@ -497,7 +522,7 @@ export function createEditorController(
     };
 
     const level = (): Level => {
-        const found = editor.getDocument().levels.find((l) => l.id === state.levelId);
+        const found = levelOn(state.levelId);
         if (!found) throw new Error(`Unknown level ${state.levelId}`);
         return found;
     };
@@ -630,8 +655,27 @@ export function createEditorController(
                 placeDone = null;
                 resolve?.(place);
             }),
+        'stand-side': () =>
+            createZoneSideTool(
+                context,
+                () => standZone()?.shape.outer,
+                (side) => {
+                    const zone = standZone();
+                    const level = levelOn(state.levelId);
+                    const stand =
+                        side !== null && zone && level && toggledStandSide(level, zone, side);
+                    if (stand)
+                        editor.exec({
+                            type: 'zone.update',
+                            levelId: level.id,
+                            zoneId: zone.id,
+                            changes: { stand },
+                        });
+                },
+                { repeat: true },
+            ),
         'furnish-side': () =>
-            createFurnishSideTool(
+            createZoneSideTool(
                 context,
                 () => furnishedZone()?.shape.outer,
                 (side) => {
@@ -674,6 +718,8 @@ export function createEditorController(
             setState({ extendOffer: null });
         // The plan changed under a Furnish proposal (an undo, a moved Wall): propose again.
         if (state.furnish && !applyingFurnish) proposeFurnish(state.furnish);
+        // A stand removed (or undone away) leaves no sides to switch.
+        if (state.tool === 'stand-side' && !standZone()?.stand) endStandSides();
         updateDimensions();
     });
 
@@ -782,8 +828,11 @@ export function createEditorController(
             updateDimensions();
         },
         setZoom(next) {
+            const changed = next !== zoom;
             zoom = next;
             updateDimensions();
+            // The selection's handles stand and show by screen distances: redrawn where they are hit.
+            if (changed && state.selection.length > 0) tool.refresh?.();
         },
         setVisibleArea(area) {
             visibleArea = area;
@@ -831,7 +880,10 @@ export function createEditorController(
         setView(view) {
             if (view === state.view) return;
             // Furnish is shown on the 2D plan only.
-            if (view === '3d') endFurnish();
+            if (view === '3d') {
+                endFurnish();
+                endStandSides();
+            }
             setState({ view });
         },
         openShortcuts() {
@@ -916,6 +968,11 @@ export function createEditorController(
         },
         setFurnishSide(side) {
             if (state.furnish) proposeFurnish({ ...state.furnish, side });
+        },
+        pickStandSides(zoneId) {
+            standZoneId = zoneId;
+            switchTool('stand-side');
+            setState({ message: state.i18n.t('stand.pickSides') });
         },
         pickFurnishSide() {
             if (!state.furnish) return;

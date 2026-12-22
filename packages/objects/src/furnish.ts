@@ -8,16 +8,19 @@ import {
     DOOR_CLEAR,
     doorClearArea,
     rectangle,
-    WALKWAY_CATEGORIES as WALKWAYS,
     locateInShape,
     newId,
     normalRotation,
     objectRing,
-    resolveOpening,
+    ringCentre,
     ringsOverlap,
     ringWithinShape,
     signedArea,
-    walksThrough,
+    STAND_DEPTH,
+    standSides,
+    WALKWAY_CATEGORIES,
+    wallSegments,
+    zoneSides,
     type AreaformDocument,
     type Command,
     type Id,
@@ -26,8 +29,9 @@ import {
     type Ring,
     type Vec2,
     type Zone,
+    type ZoneSide,
 } from '@areaform/core';
-import { objectType, UNKNOWN_SIZE } from './catalogue.ts';
+import { footprintOf, objectType, UNKNOWN_SIZE } from './catalogue.ts';
 
 /** What a Furnish rule fills a Zone with. */
 export type FurnishRule =
@@ -69,6 +73,45 @@ export interface FurnishProposal {
 
 /** Walkways at least this wide stay between rows and in front of Objects, metres. */
 export const AISLE = 1.2;
+/**
+ * How far in from a closed side of a stand (ADR-0043) furniture keeps, metres: the stand's posts
+ * and panels (core's `STAND_DEPTH`) and a little room.
+ */
+export const STAND_INSET = STAND_DEPTH + 0.02;
+/** How far out from a stand's open side Furnish looks for the other side of the aisle, metres. */
+const AISLE_LOOK = 10;
+/** The step it looks in, metres; aisles closer in width than this count as as wide. */
+const AISLE_STEP = 0.25;
+/**
+ * How deep in front of a shelf, cabinet or counter nothing already placed may stand, metres: a
+ * door opened and a hand. Things placed after it keep the whole walkway clear (`clearInFront`).
+ */
+const USE_CLEAR = 0.6;
+/** How far along a stand's side panel from its back end a plant may stand, metres. */
+const SIDE_PLANT_REACH = 1.5;
+/** What a stand gets at its front besides the counter (ADR-0043). */
+const STAND_EXTRAS = ['display-column', 'brochure-rack'];
+/**
+ * How wide a way into a stand stays along its front, metres: a door leaf's width. Less than a
+ * door's clear area (`DOOR_CLEAR`, 1 m): it is how staff and a visitor or two step in beside the
+ * counter, and on a 3 m stand, the usual size, a 0.9 m way left no room for a brochure rack.
+ */
+const WAY_IN = 0.8;
+/**
+ * The most of a stand's front its counter takes (ADR-0044): a longer one reads as a wall between
+ * the visitor and the stand.
+ */
+const COUNTER_SHARE = 0.6;
+/** From one chair to the next along a meeting table, metres; a table is whole chairs long. */
+const CHAIR_PITCH = 0.8;
+/** How far from a stand's corner along its front its column or rack stands: clear of the post. */
+const CORNER_INSET = STAND_DEPTH + 0.01;
+/** How far from the ends of a booth's front its counter keeps, metres. */
+const COUNTER_END = 0.1;
+/** How far back from a booth's front its counter stands, metres: room for the customer side. */
+const COUNTER_SET_BACK = 0.3;
+/** How far back from a stand's front its column and rack stand, metres: in line, not out. */
+const EXTRAS_SET_BACK = 0.15;
 /** Between groups of desks in an open space, along the rows and across them, metres. */
 const OPEN_SPACE_GAPS = [2.4, 1.6] as const;
 /** A kitchen this big, square metres, gets a table with chairs besides its counters. */
@@ -256,26 +299,17 @@ export function furnishCommands(levelId: Id, proposal: FurnishProposal): Command
 
 // ——— The layout: a frame along the rows, the Zone's sides, what must stay clear ———
 
-type Side = {
-    a: Vec2;
-    b: Vec2;
-    length: number;
-    /** Along the side, unit. */
-    along: Vec2;
-    /** Into the Zone, unit. */
-    inward: Vec2;
-    /** A Wall along it, a neighbouring Zone beyond it, or open to a walkway. */
-    kind: 'wall' | 'neighbour' | 'open';
-    /** How far in from the side a Wall's face stands, metres (0 without one). */
-    face: number;
-    /** It has a door or an entrance in it. */
-    door: boolean;
-    /** Where along the side each of its doors is, metres from `a`, and how wide. */
-    doors: { t: number; width: number; kind: string }[];
-};
-
 /** An Object Furnish means to place: its Type, centre and the way its front faces. */
-type Placing = { type: string; at: Vec2; front: Vec2; exempt?: boolean };
+type Placing = {
+    type: string;
+    /** Its own length, metres, for a Type that stretches (ADR-0044). */
+    length?: number;
+    at: Vec2;
+    front: Vec2;
+    exempt?: boolean;
+    /** How deep in front of it must be free of what stands there already, metres: to use it. */
+    use?: number;
+};
 type Box = { x0: number; x1: number; y0: number; y1: number };
 
 /** Each ring's bounding box, worked out once: `fits` checks a ring against hundreds. */
@@ -301,6 +335,32 @@ const rotationFacing = (front: Vec2): number =>
 const footprint = (type: string): [number, number] =>
     objectType(type)?.footprint ?? UNKNOWN_SIZE.footprint;
 
+/** `item`'s length to store: none when it is the Type's own, so such an Object stays as before. */
+const ownLength = ({ type, length }: Placing): { length?: number } =>
+    length === undefined || Math.abs(length - footprint(type)[0]) < 1e-6 ? {} : { length };
+
+/** The Object `item` would be, its id given when it is kept. */
+const objectOf = (item: Placing): PlacedObject => ({
+    id: '',
+    type: item.type,
+    position: item.at,
+    rotation: rotationFacing(item.front),
+    ...ownLength(item),
+});
+
+/** `metres` down to a whole tenth, as furniture is made. */
+const tenths = (metres: number) => Math.floor(metres * 10 + 1e-6) / 10;
+
+/**
+ * A variant of a Zone's own, from its id, for furnishing many Zones at once: each keeps its
+ * layout whatever else is furnished with it, and a row of booths is not one layout over and over.
+ */
+export function zoneVariant(zoneId: string): number {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < zoneId.length; i++) hash = Math.imul(hash ^ zoneId.charCodeAt(i), 16777619);
+    return (hash >>> 0) % 1000;
+}
+
 /** A small seeded random source: the same variant always gives the same choices. */
 function random(seed: number): () => number {
     let s = (seed * 2654435761) >>> 0 || 1;
@@ -314,7 +374,7 @@ function random(seed: number): () => number {
 
 class Layout {
     readonly placed: PlacedObject[] = [];
-    readonly sides: Side[];
+    readonly sides: ZoneSide[];
     /** Along the rows and across them, unit. */
     readonly u: Vec2;
     readonly v: Vec2;
@@ -326,6 +386,13 @@ class Layout {
     private readonly openStrips: Ring[] = [];
     private readonly keepOut: Ring[] = [];
     private restricted: Zone[] = [];
+    /**
+     * What ends a walkway beyond a stand's open side: the Walls' footprints (`blocked` holds Stops
+     * and Zones inside this one too) and every other Zone not a Walkway Zone, Restricted ones
+     * included (a staff room across the aisle is no aisle).
+     */
+    private readonly walls: Ring[] = [];
+    private readonly acrossAisle: Zone[];
 
     private readonly level: Level;
     private readonly zone: Zone;
@@ -346,29 +413,23 @@ class Layout {
         const near = boundingBox(zone.shape.outer);
         for (const object of level.objects ?? []) {
             if (replaced.has(object.id)) continue;
-            const ring = objectRing(object, footprint(object.type), 0.01);
+            const ring = objectRing(object, footprintOf(object), 0.01);
             const box = boundingBox(ring);
             if (box.maxX < near.minX || box.minX > near.maxX) continue;
             if (box.maxY < near.minY || box.minY > near.maxY) continue;
             this.rings.push({ ring, tucks: objectType(object.type)?.tucks === true });
         }
 
-        const nodes = new Map(level.wallNodes.map((n) => [n.id, n.position]));
-        const walls = level.walls.flatMap((wall) => {
-            const a = nodes.get(wall.a);
-            const b = nodes.get(wall.b);
-            return a && b ? [{ a, b, thickness: wall.thickness }] : [];
-        });
-        for (const wall of walls) {
+        for (const wall of wallSegments(level)) {
             const length = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
             if (length < 1e-6) continue;
             const along: Vec2 = [
                 (wall.b[0] - wall.a[0]) / length,
                 (wall.b[1] - wall.a[1]) / length,
             ];
-            this.blocked.push(
-                rectangle(scale(add(wall.a, wall.b), 0.5), along, length, wall.thickness),
-            );
+            const ring = rectangle(scale(add(wall.a, wall.b), 0.5), along, length, wall.thickness);
+            this.blocked.push(ring);
+            this.walls.push(ring);
         }
         for (const connection of doc.connections)
             for (const stop of connection.stops)
@@ -382,15 +443,10 @@ class Layout {
             )
                 this.blocked.push(other.shape.outer);
 
-        const doors = level.openings.filter(walksThrough).flatMap((opening) => {
-            const at = resolveOpening(level, opening);
-            const thickness =
-                opening.host === 'wall'
-                    ? (level.walls.find((w) => w.id === opening.wallId)?.thickness ?? 0)
-                    : 0;
-            return at ? [{ ...at, width: opening.width, kind: opening.kind, thickness }] : [];
-        });
-        this.sides = this.readSides(walls, doors);
+        this.sides = zone.stand ? sidesOfStand(level, zone) : zoneSides(level, zone);
+        this.acrossAisle = level.zones.filter(
+            (z) => z.id !== zone.id && !WALKWAY_CATEGORIES.has(z.category ?? ''),
+        );
         // The same clear area the Problems check (core's `doorClearArea`).
         for (const opening of level.openings) {
             const clear = doorClearArea(level, opening);
@@ -408,69 +464,11 @@ class Layout {
                 );
     }
 
-    /** Each side of the Zone's outline, with what is along it and beyond it. */
-    private readSides(
-        walls: { a: Vec2; b: Vec2; thickness: number }[],
-        doors: { position: Vec2; angle: number; width: number; kind: string }[],
-    ): Side[] {
-        const ring = this.zone.shape.outer;
-        const ccw = signedArea(ring) > 0;
-        return ring.flatMap((a, i): Side[] => {
-            const b = ring[(i + 1) % ring.length]!;
-            const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-            if (length < 0.05) return [];
-            const along: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-            const inward: Vec2 = ccw ? [-along[1], along[0]] : [along[1], -along[0]];
-            // How much of the side a Wall runs along, and where the Wall's face is.
-            let covered = 0;
-            let face = 0;
-            for (const wall of walls) {
-                const wl = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
-                if (wl < 1e-6) continue;
-                const wd: Vec2 = [(wall.b[0] - wall.a[0]) / wl, (wall.b[1] - wall.a[1]) / wl];
-                if (Math.abs(Math.abs(dot(wd, along)) - 1) > 0.004) continue; // not parallel (~5°)
-                const offA = dot([wall.a[0] - a[0], wall.a[1] - a[1]], inward);
-                const offB = dot([wall.b[0] - a[0], wall.b[1] - a[1]], inward);
-                if (Math.max(Math.abs(offA), Math.abs(offB)) > wall.thickness / 2 + 0.2) continue;
-                const t0 = dot([wall.a[0] - a[0], wall.a[1] - a[1]], along);
-                const t1 = dot([wall.b[0] - a[0], wall.b[1] - a[1]], along);
-                const overlap = Math.min(length, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
-                if (overlap <= 0) continue;
-                covered += overlap;
-                face = Math.max(face, (offA + offB) / 2 + wall.thickness / 2);
-            }
-            const inSide = doors.flatMap((d) => {
-                const rel: Vec2 = [d.position[0] - a[0], d.position[1] - a[1]];
-                const t = dot(rel, along);
-                return t > -0.2 && t < length + 0.2 && Math.abs(dot(rel, inward)) < 0.4
-                    ? [{ t, width: d.width, kind: d.kind }]
-                    : [];
-            });
-            const door = inSide.length > 0;
-            const kind: Side['kind'] = covered >= length * 0.5 ? 'wall' : this.beyond(a, b, inward);
-            return [
-                { a, b, length, along, inward, kind, face: Math.max(face, 0), door, doors: inSide },
-            ];
-        });
-    }
-
-    /** What lies just outside the middle of a side: a neighbour's Zone, a walkway or nothing. */
-    private beyond(a: Vec2, b: Vec2, inward: Vec2): Side['kind'] {
-        const probe = add(scale(add(a, b), 0.5), scale(inward, -0.3));
-        // Beyond the building's edge with no Wall drawn: nothing to back onto.
-        if (locateInShape(probe, this.level.outline) === 'outside') return 'open';
-        const holders = this.level.zones.filter(
-            (z) =>
-                z.id !== this.zone.id &&
-                locateInShape(probe, z.shape) !== 'outside' &&
-                // Not a Zone this one lies inside (the hall round a booth).
-                locateInShape(this.centre, z.shape) === 'outside',
-        );
-        return holders.some((z) => !WALKWAYS.has(z.category ?? '')) ? 'neighbour' : 'open';
-    }
-
-    /** Keeps only `side` clear (when it is open), and no other open side. */
-    keepClearOnly(side: Side | undefined) {
+    /**
+     * Keeps only `side` clear (when it is open), and no other open side; those then count as a
+     * neighbour's, but a stand's (ADR-0043) stay open, to the aisle.
+     */
+    keepClearOnly(side: ZoneSide | undefined) {
         this.openStrips.length = 0;
         if (side?.kind === 'open')
             this.openStrips.push(
@@ -481,18 +479,14 @@ class Layout {
                     DOOR_CLEAR,
                 ),
             );
+        if (this.stand) return;
         for (const s of this.sides) if (s.kind === 'open' && s !== side) s.kind = 'neighbour';
     }
 
     /** The Object `item` would be, if it fits: inside the Zone and clear of everything. */
     fits(item: Placing, others: { ring: Ring; tucks: boolean }[] = []): PlacedObject | undefined {
-        const object: PlacedObject = {
-            id: '',
-            type: item.type,
-            position: item.at,
-            rotation: rotationFacing(item.front),
-        };
-        const size = footprint(item.type);
+        const object = objectOf(item);
+        const size = footprintOf(item);
         const ring = objectRing(object, size, 0.01);
         if (!ringWithinShape(ring, this.zone.shape)) return undefined;
         if (!ringWithinShape(ring, this.level.outline)) return undefined;
@@ -511,7 +505,25 @@ class Layout {
         const tucks = objectType(item.type)?.tucks === true;
         for (const other of [...this.rings, ...others])
             if (!tucks && !other.tucks && hits(other.ring)) return undefined;
+        if (item.use && this.frontBlocked(item, item.use, [...this.rings, ...others]))
+            return undefined;
         return object;
+    }
+
+    /** Whether something already placed stands within `depth` in front of `item`. */
+    private frontBlocked(item: Placing, depth: number, rings: { ring: Ring; tucks: boolean }[]) {
+        const [w, d] = footprintOf(item);
+        const along: Vec2 = [-item.front[1], item.front[0]];
+        const centre = add(item.at, scale(item.front, d / 2 + depth / 2));
+        // A little narrower than the Object, so its neighbours in a run don't count.
+        const strip = rectangle(centre, along, w - 0.04, depth);
+        const box = boxOf(strip);
+        return rings.some(
+            (other) =>
+                !other.tucks &&
+                boxesMeet(box, boxOf(other.ring)) &&
+                ringsOverlap(strip, other.ring),
+        );
     }
 
     /** Places every item, or none of them (a desk without its chair is no use). */
@@ -523,7 +535,7 @@ class Layout {
             if (!object) return false;
             fitted.push(object);
             rings.push({
-                ring: objectRing(object, footprint(item.type), 0.01),
+                ring: objectRing(object, footprintOf(item), 0.01),
                 tucks: objectType(item.type)?.tucks === true,
             });
         }
@@ -544,7 +556,7 @@ class Layout {
     /** Keeps `margin` metres clear round every Object placed from `from` on, for what comes next. */
     spaceOut(margin: number, from = 0) {
         for (const object of this.placed.slice(from))
-            this.keepOut.push(objectRing(object, footprint(object.type), -margin));
+            this.keepOut.push(objectRing(object, footprintOf(object), -margin));
     }
 
     /** A ring's box along the rows and across them, from the Zone's centre. */
@@ -564,17 +576,7 @@ class Layout {
     /** The box round a group's footprints, in the Zone's own directions. */
     private groupBox(items: Placing[]): Box {
         const boxes = items.map((item) =>
-            this.localBox(
-                objectRing(
-                    {
-                        id: '',
-                        type: item.type,
-                        position: item.at,
-                        rotation: rotationFacing(item.front),
-                    },
-                    footprint(item.type),
-                ),
-            ),
+            this.localBox(objectRing(objectOf(item), footprintOf(item))),
         );
         return {
             x0: Math.min(...boxes.map((b) => b.x0)),
@@ -592,7 +594,7 @@ class Layout {
     fill(builds: ((x: number, y: number) => Placing[])[], margin: number): number {
         this.spaceOut(margin);
         const taken: Box[] = this.placed.map((o) =>
-            this.localBox(objectRing(o, footprint(o.type), -margin)),
+            this.localBox(objectRing(o, footprintOf(o), -margin)),
         );
         // Each build's box at the point (0, 0): it moves with the point.
         const shapes = builds.map((build) => this.groupBox(build(0, 0)));
@@ -622,7 +624,7 @@ class Layout {
                     if (this.group(builds[i]!(x, y))) {
                         this.spaceOut(margin, before);
                         for (const o of this.placed.slice(before))
-                            taken.push(this.localBox(objectRing(o, footprint(o.type), -margin)));
+                            taken.push(this.localBox(objectRing(o, footprintOf(o), -margin)));
                         made++;
                         placed = true;
                     }
@@ -635,10 +637,30 @@ class Layout {
 
     /** Keeps `depth` metres clear in front of a placed Object: the walkway it is used from. */
     clearInFront(item: Placing, depth = AISLE) {
-        const [w, d] = footprint(item.type);
+        const [w, d] = footprintOf(item);
         const along: Vec2 = [-item.front[1], item.front[0]];
         const centre = add(item.at, scale(item.front, d / 2 + depth / 2));
         this.keepOut.push(rectangle(centre, along, w, depth));
+    }
+
+    /**
+     * Whether a walkway (`AISLE`) as wide as `item` is deep stays at both its ends: inside the Zone,
+     * whatever its shape, and clear of the Walls' faces and of what stands there already.
+     */
+    clearAtEnds(item: Placing): boolean {
+        const [w, d] = footprintOf(item);
+        const along: Vec2 = [-item.front[1], item.front[0]];
+        // A centimetre short, so a walkway of just that width counts.
+        const depth = AISLE - 0.01;
+        return [1, -1].every((end) => {
+            const centre = add(item.at, scale(along, end * (w / 2 + depth / 2)));
+            const strip = rectangle(centre, along, depth, d);
+            return (
+                ringWithinShape(strip, this.zone.shape) &&
+                !this.walls.some((wall) => ringsOverlap(strip, wall)) &&
+                !this.rings.some((other) => !other.tucks && ringsOverlap(strip, other.ring))
+            );
+        });
     }
 
     /** The Zone's outline. */
@@ -694,7 +716,7 @@ class Layout {
      * Zone. `gap` is left between the side's face and the Object's back.
      */
     run(
-        side: Side,
+        side: ZoneSide,
         types: string[],
         { gap = 0.01, clear = AISLE, max = Infinity, exempt = false } = {},
     ): Placing[] {
@@ -713,6 +735,7 @@ class Layout {
                     ),
                     front: side.inward,
                     exempt,
+                    use: USE_CLEAR,
                 };
                 if (this.one(item)) {
                     this.clearInFront(item, clear);
@@ -754,20 +777,92 @@ class Layout {
         return made;
     }
 
-    /** The side visitors come in through: a door, else the longest open side. */
-    entrance(): Side | undefined {
-        const withDoor = this.sides.filter((s) => s.door);
-        if (withDoor.length > 0) return withDoor.reduce((m, s) => (s.length > m.length ? s : m));
+    /**
+     * A pot plant, tall where the Zone is big enough, backed to `side` as near its start as it
+     * fits: where a cabinet or shelf would not be usable.
+     */
+    sidePlant(side: ZoneSide): boolean {
+        for (const type of this.area >= TALL_PLANT_AREA
+            ? ['plant-tall', 'plant-pot']
+            : ['plant-pot']) {
+            const size = footprint(type)[0];
+            for (let t = 0.02; t + size < Math.min(side.length, SIDE_PLANT_REACH); t += 0.1) {
+                const at = add(
+                    add(side.a, scale(side.along, t + size / 2)),
+                    scale(side.inward, side.face + size / 2 + 0.05),
+                );
+                if (this.one({ type, at, front: side.inward })) return true;
+            }
+        }
+        return false;
+    }
+
+    /** A pot plant at each end of `item`, in line with it, where one fits. */
+    plantsBeside(item: Placing) {
+        const [w] = footprintOf(item);
+        const size = footprint('plant-pot')[0];
+        const along: Vec2 = [-item.front[1], item.front[0]];
+        for (const sign of [1, -1])
+            this.one({
+                type: 'plant-pot',
+                at: add(item.at, scale(along, sign * (w / 2 + size / 2 + 0.1))),
+                front: item.front,
+            });
+    }
+
+    /** Whether the Zone has a stand (ADR-0043): its open sides are where visitors come in. */
+    get stand(): boolean {
+        return this.zone.stand !== undefined;
+    }
+
+    /**
+     * The side visitors come in through: a door, else the longest open side. On a stand
+     * (ADR-0043) only an open side, a door or not: the one to the widest aisle, as on a corner
+     * booth, else the longest.
+     */
+    entrance(): ZoneSide | undefined {
+        const longest = (sides: ZoneSide[]) =>
+            sides.reduce((m, s) => (s.length > m.length ? s : m));
         const open = this.sides.filter((s) => s.kind === 'open');
-        if (open.length > 0) return open.reduce((m, s) => (s.length > m.length ? s : m));
-        return undefined;
+        if (this.stand) {
+            if (open.length === 0) return undefined;
+            const aisles = new Map(open.map((s) => [s, this.aisleBeyond(s)]));
+            return open.reduce((m, s) => {
+                const wider = aisles.get(s)! - aisles.get(m)!;
+                return wider > AISLE_STEP || (wider > -AISLE_STEP && s.length > m.length) ? s : m;
+            });
+        }
+        const withDoor = this.sides.filter((s) => s.doors.length > 0);
+        if (withDoor.length > 0) return longest(withDoor);
+        return open.length > 0 ? longest(open) : undefined;
+    }
+
+    /**
+     * How wide the walkway beyond `side` is, metres, up to `AISLE_LOOK`: out to the nearest Wall,
+     * the floor's edge, or another Zone that is not a Walkway Zone. Looked at a quarter, half and
+     * three quarters along, the narrowest of the three: a gap between two booths across the aisle
+     * is no wider walkway.
+     */
+    aisleBeyond(side: ZoneSide): number {
+        const out = neg(side.inward);
+        const ends = (p: Vec2) =>
+            locateInShape(p, this.level.outline) === 'outside' ||
+            this.walls.some((ring) => locateInShape(p, { outer: ring }) !== 'outside') ||
+            this.acrossAisle.some((z) => locateInShape(p, z.shape) !== 'outside');
+        const across = (t: number) => {
+            const from = add(side.a, scale(side.along, side.length * t));
+            for (let d = AISLE_STEP; d <= AISLE_LOOK; d += AISLE_STEP)
+                if (ends(add(from, scale(out, d)))) return d;
+            return AISLE_LOOK;
+        };
+        return Math.min(across(0.25), across(0.5), across(0.75));
     }
 
     /** The side most nearly facing `side` across the Zone. */
-    opposite(side: Side): Side | undefined {
+    opposite(side: ZoneSide): ZoneSide | undefined {
         return this.sides
             .filter((s) => s !== side)
-            .reduce<Side | undefined>(
+            .reduce<ZoneSide | undefined>(
                 (best, s) =>
                     !best || dot(s.inward, side.inward) < dot(best.inward, side.inward) ? s : best,
                 undefined,
@@ -775,24 +870,89 @@ class Layout {
     }
 }
 
-/** The centre of a ring's area (its vertices' mean for a degenerate one). */
-function ringCentre(ring: Ring): Vec2 {
-    let a = 0;
-    let cx = 0;
-    let cy = 0;
-    ring.forEach((p, i) => {
-        const q = ring[(i + 1) % ring.length]!;
-        const cross = p[0] * q[1] - q[0] * p[1];
-        a += cross;
-        cx += (p[0] + q[0]) * cross;
-        cy += (p[1] + q[1]) * cross;
-    });
-    if (Math.abs(a) < 1e-9)
-        return [
-            ring.reduce((s, p) => s + p[0], 0) / ring.length,
-            ring.reduce((s, p) => s + p[1], 0) / ring.length,
-        ];
-    return [cx / (3 * a), cy / (3 * a)];
+/**
+ * A stand's sides (ADR-0043) as Furnish sees them: open where the stand is open, a side closed by
+ * hand as a neighbour's, and a closed side's panel and posts kept clear (`STAND_INSET`).
+ */
+function sidesOfStand(level: Level, zone: Zone): ZoneSide[] {
+    return standSides(level, zone).map(({ open, ...side }) =>
+        open
+            ? { ...side, kind: 'open' }
+            : {
+                  ...side,
+                  kind: side.kind === 'open' ? 'neighbour' : side.kind,
+                  face: Math.max(side.face, STAND_INSET),
+              },
+    );
+}
+
+/** What a brochure rack or a display column takes at a corner of a stand's front, metres. */
+const cornerRoom = (type: string) => footprint(type)[0] + CORNER_INSET;
+
+/**
+ * How far from the ends of a stand's front `front` metres long its counter keeps: room for the
+ * display column where the counter, a way in and a brochure rack still fit beside it.
+ */
+function counterEnd(front: number): number {
+    const column = cornerRoom('display-column') + 0.02;
+    const rest = footprint('counter-1.6m')[0] + WAY_IN + cornerRoom('brochure-rack');
+    return front >= column + rest ? column : COUNTER_END;
+}
+
+/**
+ * How long a stand's counter is made (ADR-0044) for a front `front` metres long, standing at the
+ * part `t` of it (0.5 the middle): to its share of the front (`COUNTER_SHARE`), with a way in and
+ * a brochure rack's room beside it. In the middle it keeps a way in on both sides, and the rack's
+ * room too where the front is wide enough. Undefined when the front is too short for the shortest
+ * counter there.
+ */
+function standCounter(front: number, t: number): number | undefined {
+    const rack = cornerRoom('brochure-rack');
+    const [own] = footprint('counter-1.6m');
+    const { min, max } = objectType('counter-1.6m')!.stretch!;
+    const centred = t === 0.5;
+    const ways = centred ? 2 : 1;
+    const beside = front - (centred ? 0 : counterEnd(front)) - ways * WAY_IN;
+    if (beside < min - 1e-6) return undefined;
+    const withRacks = beside - ways * rack;
+    const room = withRacks >= own - 1e-6 ? withRacks : beside;
+    const length = tenths(Math.min(max, room, Math.max(min, front * COUNTER_SHARE)));
+    // As good as the Type's own length: that, as long as it fits.
+    return Math.abs(length - own) < 0.05 && own <= room + 1e-6 ? own : length;
+}
+
+/** `side` run from whichever of its ends is farther from `front`'s middle. */
+function fromFarEnd(side: ZoneSide, front: ZoneSide): ZoneSide {
+    const middle = scale(add(front.a, front.b), 0.5);
+    const far = (p: Vec2) => Math.hypot(p[0] - middle[0], p[1] - middle[1]);
+    return far(side.a) >= far(side.b)
+        ? side
+        : { ...side, a: side.b, b: side.a, along: neg(side.along) };
+}
+
+/** `side` with `by` metres taken off each end; undefined when nothing is left. */
+function trimmed(side: ZoneSide, by: number): ZoneSide | undefined {
+    if (side.length <= 2 * by) return undefined;
+    return {
+        ...side,
+        a: add(side.a, scale(side.along, by)),
+        b: add(side.b, scale(side.along, -by)),
+        length: side.length - 2 * by,
+    };
+}
+
+/** A stretch along a side, from and to, metres from its start. */
+export type Span = [number, number];
+
+/** The widest stretch of `length` that none of `spans` covers. */
+export function widestGap(length: number, spans: Span[]): number {
+    let widest = 0;
+    let at = 0;
+    for (const [from, to] of [...spans].sort((a, b) => a[0] - b[0])) {
+        widest = Math.max(widest, from - at);
+        at = Math.max(at, to);
+    }
+    return Math.max(widest, length - at);
 }
 
 // ——— The rules ———
@@ -872,39 +1032,68 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
 
     'meeting-room'(layout) {
         const { u, v } = layout;
-        const table = (centre: Vec2, along: Vec2, across: Vec2) => [
-            { type: 'table-meeting-2.4m', at: centre, front: across } as Placing,
-            ...[-0.8, 0, 0.8].flatMap((x) => [
-                {
-                    type: 'chair-office',
-                    at: add(centre, add(scale(along, x), scale(across, 0.72))),
-                    front: neg(across),
-                },
-                {
-                    type: 'chair-office',
-                    at: add(centre, add(scale(along, x), scale(across, -0.72))),
-                    front: across,
-                },
-            ]),
+        // A table for `seats` along each long side, its chairs with it.
+        const table = (seats: number, centre: Vec2, along: Vec2, across: Vec2): Placing[] => [
+            {
+                type: 'table-meeting-2.4m',
+                length: tenths(seats * CHAIR_PITCH),
+                at: centre,
+                front: across,
+            },
+            ...Array.from({ length: seats }, (_, i) => (i - (seats - 1) / 2) * CHAIR_PITCH).flatMap(
+                (x) => [
+                    {
+                        type: 'chair-office',
+                        at: add(centre, add(scale(along, x), scale(across, 0.72))),
+                        front: neg(across),
+                    },
+                    {
+                        type: 'chair-office',
+                        at: add(centre, add(scale(along, x), scale(across, -0.72))),
+                        front: across,
+                    },
+                ],
+            ),
         ];
-        // In the middle, or moved a little off it (out of a door's clear space); along the
-        // direction first, turned across it in a room too short for that.
+        // In the middle, or moved a little off it (out of a door's clear space), along the table
+        // or across it.
         const shifts = [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75];
-        const tries = [
-            ...shifts
-                .flatMap((s) => [layout.at(0, s), layout.at(s, 0)])
-                .map((c) => table(c, u, neg(v))),
-            ...shifts.flatMap((s) => [layout.at(0, s), layout.at(s, 0)]).map((c) => table(c, v, u)),
+        const spots = shifts.flatMap((s) => [layout.at(0, s), layout.at(s, 0)]);
+        const { min, max } = objectType('table-meeting-2.4m')!.stretch!;
+        const own = Math.round(footprint('table-meeting-2.4m')[0] / CHAIR_PITCH);
+        const { x0, x1, y0, y1 } = layout.extent();
+        // Along the direction, or turned across it.
+        const directions = [
+            { along: u, across: neg(v), span: x1 - x0 },
+            { along: v, across: u, span: y1 - y0 },
         ];
-        tries.some((placing) => layout.group(placing));
+        type Direction = (typeof directions)[number];
+        /** Whether a table for `seats` a side went down, with a walkway at its ends if asked. */
+        const placeTable = (seats: number, { along, across }: Direction, walkways: boolean) =>
+            spots.some((at) => {
+                const items = table(seats, at, along, across);
+                return (!walkways || layout.clearAtEnds(items[0]!)) && layout.group(items);
+            });
+        // Made to its room (ADR-0044): the longest with a walkway at both its ends, else the Type's
+        // own wherever that fits; along the direction first, across it in a room too short for that.
+        const made = directions.some((direction) => {
+            const most = Math.floor(Math.min(max, direction.span - 2 * AISLE) / CHAIR_PITCH + 1e-6);
+            for (let seats = most; seats > own; seats--)
+                if (placeTable(seats, direction, true)) return true;
+            return placeTable(own, direction, false);
+        });
+        // A room too small for that gets a shorter one, rather than none.
+        if (!made)
+            for (let seats = own - 1; seats * CHAIR_PITCH >= min - 1e-6; seats--)
+                if (directions.some((direction) => placeTable(seats, direction, false))) break;
         layout.cornerPlants({ chance: 0.5 });
     },
 
     kitchen(layout) {
         // Counters along the longest Wall with no door in it, else along a neighbour.
-        const backs = (kind: Side['kind']) =>
+        const backs = (kind: ZoneSide['kind']) =>
             layout.sides
-                .filter((s) => s.kind === kind && !s.door)
+                .filter((s) => s.kind === kind && s.doors.length === 0)
                 .sort((a, b) => b.length - a.length);
         const wall = backs('wall')[0] ?? backs('neighbour')[0];
         if (wall) layout.run(wall, ['counter-1.6m']);
@@ -1101,9 +1290,9 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
 
     bar(layout) {
         // The longest side with a Wall, else the longest facing a neighbour.
-        const backs = (kind: Side['kind']) =>
+        const backs = (kind: ZoneSide['kind']) =>
             layout.sides
-                .filter((s) => s.kind === kind && !s.door)
+                .filter((s) => s.kind === kind && s.doors.length === 0)
                 .sort((a, b) => b.length - a.length);
         const wall = backs('wall')[0] ?? backs('neighbour')[0];
         if (!wall) return;
@@ -1136,37 +1325,110 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
         const front = layout.entrance();
         // Only the front is kept clear: a booth's other sides face its neighbours or the hall.
         layout.keepClearOnly(front);
+        const closed = layout.sides.filter((s) => s.kind !== 'open');
         const out = front ? neg(front.inward) : neg(layout.v);
-        // The counter at the front, facing the aisle.
+        // The counter at the front, facing the aisle; where along the front each thing stands.
+        const taken: Span[] = [];
         if (front) {
-            const [w, d] = footprint('counter-1.6m');
+            const [own, d] = footprint('counter-1.6m');
             const place = [0.5, 0.25, 0.75][Math.floor(layout.pick() * 3)]!;
-            for (const t of [place, 0.5, 0.25, 0.75]) {
-                const at = add(
-                    add(
-                        front.a,
-                        scale(
-                            front.along,
-                            Math.min(
-                                Math.max(t * front.length, w / 2 + 0.1),
-                                front.length - w / 2 - 0.1,
-                            ),
-                        ),
-                    ),
-                    scale(front.inward, front.face + d / 2 + 0.3),
+            const roomy = layout.stand ? counterEnd(front.length) : COUNTER_END;
+            const counterAt = (t: number, length: number, end = roomy): boolean => {
+                const along = Math.min(
+                    Math.max(t * front.length, length / 2 + end),
+                    front.length - length / 2 - end,
                 );
-                if (layout.one({ type: 'counter-1.6m', at, front: out, exempt: true })) break;
+                const at = add(
+                    add(front.a, scale(front.along, along)),
+                    scale(front.inward, front.face + d / 2 + COUNTER_SET_BACK),
+                );
+                const item = { type: 'counter-1.6m', length, at, front: out, exempt: true };
+                if (!layout.one(item)) return false;
+                taken.push([along - length / 2, along + length / 2]);
+                return true;
+            };
+            // On a stand it is made to the front (ADR-0044), the Type's own length elsewhere.
+            const tries = [place, 0.5, 0.25, 0.75].flatMap((t) => {
+                const length = layout.stand ? standCounter(front.length, t) : own;
+                return length === undefined ? [] : [{ t, length }];
+            });
+            const stands = tries.some(({ t, length }) => counterAt(t, length));
+            // Something stands in the way of that (a store, a pillar's Zone): the longest that
+            // goes beside it, up to the front's corners if need be, rather than no counter.
+            if (!stands && layout.stand) {
+                const { min } = objectType('counter-1.6m')!.stretch!;
+                const longest = Math.max(0, ...tries.map(({ length }) => length));
+                const lengths = Array.from(
+                    { length: Math.max(0, Math.round((longest - min) * 10) + 1) },
+                    (_, i) => tenths(longest - i / 10),
+                ).map((length) => (Math.abs(length - own) < 0.05 ? own : length));
+                lengths.some((length) =>
+                    [roomy, COUNTER_END].some((end) =>
+                        tries.some((at) => length <= at.length && counterAt(at.t, length, end)),
+                    ),
+                );
+            }
+        }
+        // A stand's display column and brochure rack (ADR-0043) at the front's corners, facing the aisle,
+        // as long as a way in stays open beside the counter.
+        if (front && layout.stand) {
+            const extras = layout.pick() < 0.5 ? STAND_EXTRAS : [...STAND_EXTRAS].reverse();
+            for (const type of extras) {
+                const [w, d] = footprint(type);
+                for (const along of [w / 2 + CORNER_INSET, front.length - w / 2 - CORNER_INSET]) {
+                    const span: Span = [along - w / 2, along + w / 2];
+                    if (widestGap(front.length, [...taken, span]) < WAY_IN - 1e-6) continue;
+                    const at = add(
+                        add(front.a, scale(front.along, along)),
+                        scale(front.inward, front.face + d / 2 + EXTRAS_SET_BACK),
+                    );
+                    if (layout.one({ type, at, front: out, exempt: true })) {
+                        taken.push(span);
+                        break;
+                    }
+                }
             }
         }
         const back = front ? layout.opposite(front) : undefined;
-        if (back) {
-            const shelves = layout.pick() < 0.5;
-            layout.run(
-                back,
-                shelves ? ['shelf-1.2m', 'shelf-0.9m', 'shelf-0.6m'] : ['cabinet-0.8m'],
+        const shelves = layout.pick() < 0.5;
+        const types = shelves ? ['shelf-1.2m', 'shelf-0.9m', 'shelf-0.6m'] : ['cabinet-0.8m'];
+        if (back && (!layout.stand || closed.includes(back))) layout.run(back, types);
+        // On a stand, one along each of its other closed sides too, so the booth stays open, at
+        // the end away from the front so the way in stays clear.
+        // Where a unit there would face into the back run, a plant stands in that corner instead.
+        let plants = 0;
+        if (layout.stand)
+            for (const side of closed
+                .filter((s) => s !== back)
+                .sort((a, b) => b.length - a.length)) {
+                const run = front ? fromFarEnd(side, front) : side;
+                if (layout.run(run, types, { max: 1 }).length === 0 && layout.sidePlant(run))
+                    plants++;
+            }
+        layout.cornerPlants({ max: 1 - plants });
+        if (layout.area >= 20) {
+            // A sofa against a closed side; on a big stand, an island or a sponsor's, a lounge
+            // 1 m in from an open side, its back one too, kept clear (`DOOR_CLEAR`), with a plant
+            // at each end of the sofa: nothing backs onto an aisle.
+            const sides = layout.sides.filter(
+                (s) =>
+                    s !== front &&
+                    (layout.stand
+                        ? s !== back || s.kind === 'open'
+                        : s !== back && s.kind !== 'open'),
             );
+            const room = DOOR_CLEAR + footprint('plant-pot')[0] + 0.15;
+            for (const side of sides.sort((a, b) => b.length - a.length)) {
+                const open = side.kind === 'open';
+                // An open side's ends are clear of the open sides across them too, plants and all.
+                const along = open ? trimmed(side, room) : side;
+                const gap = open ? DOOR_CLEAR + 0.05 : 0.01;
+                const [sofa] = along ? layout.run(along, ['sofa-2m'], { max: 1, gap }) : [];
+                if (!sofa) continue;
+                if (layout.stand) layout.plantsBeside(sofa);
+                break;
+            }
         }
-        layout.cornerPlants({ max: 1 });
         if (layout.area >= 12) {
             const reach = 0.35 + 0.15;
             const { x0, x1, y0, y1 } = layout.extent();
@@ -1185,13 +1447,6 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
                 )
                     break;
             }
-        }
-        if (layout.area >= 20) {
-            const sides = layout.sides.filter(
-                (s) => s !== front && s !== back && s.kind !== 'open',
-            );
-            for (const side of sides.sort((a, b) => b.length - a.length))
-                if (layout.run(side, ['sofa-2m'], { max: 1 }).length > 0) break;
         }
     },
 

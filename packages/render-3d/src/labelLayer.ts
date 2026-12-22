@@ -21,6 +21,7 @@ import {
     RGBAFormat,
     ShaderMaterial,
     UnsignedByteType,
+    Vector2,
     type ShaderMaterialParameters,
 } from 'three';
 import { packAtlas, type AtlasPlace } from './atlas.ts';
@@ -33,6 +34,7 @@ import {
     type LabelBitmap,
 } from './floorLabels.ts';
 import type { ColorParser } from './meshes.ts';
+import { CUT_AMOUNT, CUT_DECLARATIONS, toKerb, type CutUniforms } from './cutaway.ts';
 import { distanceField, SDF_EDGE } from './sdf.ts';
 
 /** A field takes a fraction of a millisecond; a frame bakes this long, so big plans fill in, not freeze. */
@@ -52,7 +54,10 @@ const vertexShader = /* glsl */ `
     uniform float flip;
     uniform float halfHeight;
     uniform float minPx;
+    uniform float fasciae;
+    ${CUT_DECLARATIONS}
     attribute vec2 offset;
+    attribute vec3 right;
     attribute vec4 labelColor;
     attribute vec4 haloColor;
     attribute float labelSize;
@@ -74,10 +79,24 @@ const vertexShader = /* glsl */ `
         vUv = uv;
         vColor = labelColor;
         vHalo = haloColor;
-        // Turned half a circle about its middle when seen from the north, so it reads upright.
-        vec2 o = flip > 0.5 ? -offset : offset;
+        vec3 corner;
+        if (dot(right, right) > 0.0) {
+            // On a fascia (ADR-0043): standing up, its text along right, at full strength close
+            // up; seen from the front only and only in the names' own pass (not through what stands
+            // before it, nor over furniture), and down with its side in the cutaway, fading.
+            vec3 outward = vec3(-right.z, 0.0, right.x);
+            float front = dot(cameraPosition - position, outward);
+            ${CUT_AMOUNT}
+            vShown = front > 0.0 && fasciae > 0.5 ? clamp((px - minPx) / (minPx * 0.25), 0.0, 1.0) * (1.0 - cut) : 0.0;
+            corner = position + right * offset.x + vec3(0.0, offset.y, 0.0);
+            ${toKerb('corner.y')}
+        } else {
+            // Turned half a circle about its middle when seen from the north, so it reads upright.
+            vec2 o = flip > 0.5 ? -offset : offset;
+            corner = position + vec3(o.x, 0.0, -o.y);
+        }
         gl_Position = vShown > 0.0
-            ? projectionMatrix * modelViewMatrix * vec4(position + vec3(o.x, 0.0, -o.y), 1.0)
+            ? projectionMatrix * modelViewMatrix * vec4(corner, 1.0)
             : vec4(2.0, 2.0, 2.0, 1.0);
     }
 `;
@@ -148,6 +167,12 @@ export interface LabelLayer {
      * or nothing for no halo. Cheap: no label is baked again, so a restyle can call it.
      */
     setHalos(group: Group, haloOf: (id: Id) => [number, number, number] | undefined): void;
+    /**
+     * Shows the names on stands' fasciae as strong as `opacityOf` says for their Zone, 0–1, over
+     * their own: as the booth is drawn, so a booth a host hides or fades takes its names with it.
+     * Cheap, as `setHalos`.
+     */
+    setFasciaOpacity(group: Group, opacityOf: (id: Id) => number): void;
 }
 
 /**
@@ -184,6 +209,8 @@ export function createLabelLayer(options: {
      * hidden there, as depth has it. Default `NAMES_BEHIND`.
      */
     behind?: number;
+    /** The cutaway's uniforms, shared with the Walls', for names on fasciae; none when absent. */
+    cut?: CutUniforms;
 }): LabelLayer {
     const behind = options.behind ?? NAMES_BEHIND;
     const sizeOf = (kind: Kind) => Math.min(KINDS[kind].pageSize, options.maxTextureSize);
@@ -193,6 +220,11 @@ export function createLabelLayer(options: {
         halfHeight: { value: 1 },
         minPx: { value: options.minLabelPx },
         haloPx: { value: options.haloPx },
+        ...(options.cut ?? {
+            cutTarget: { value: new Vector2() },
+            cutDirection: { value: new Vector2(0, -1) },
+            cutAmount: { value: 0 },
+        }),
     };
     const draw = createDrawer();
     /** Labels of the last build still to bake, and the pages they go on. */
@@ -247,14 +279,27 @@ export function createLabelLayer(options: {
             geometry.setAttribute('haloColor', new BufferAttribute(q.halos, 4));
             geometry.setAttribute('labelSize', new BufferAttribute(q.sizes, 1));
             geometry.setAttribute('fadeSize', new BufferAttribute(q.fadeSizes, 1));
+            geometry.setAttribute('right', new BufferAttribute(q.rights, 3));
+            geometry.setAttribute('anchor', new BufferAttribute(q.anchors, 2));
             geometry.setIndex(new BufferAttribute(q.indices, 1));
             const atlas = { value: pages[kind][page]!.texture };
             /** A pass over these quads; every pass shares the geometry, atlas and depth bias. */
-            const pass = (dim: number, order: number, look: ShaderMaterialParameters) => {
+            /** `fasciae`: whether names on stands' fasciae show in this pass: only in their own. */
+            const pass = (
+                dim: number,
+                order: number,
+                look: ShaderMaterialParameters,
+                fasciae = false,
+            ) => {
                 const mesh = new Mesh(
                     geometry,
                     new ShaderMaterial({
-                        uniforms: { ...uniforms, atlas, dim: { value: dim } },
+                        uniforms: {
+                            ...uniforms,
+                            atlas,
+                            dim: { value: dim },
+                            fasciae: { value: fasciae ? 1 : 0 },
+                        },
                         vertexShader,
                         fragmentShader: KINDS[kind].fragmentShader,
                         transparent: true,
@@ -275,13 +320,21 @@ export function createLabelLayer(options: {
                 return mesh;
             };
             // The names in open view, leaving the stencil where they are drawn.
-            const names = pass(1, 2, {
-                stencilWrite: true,
-                stencilRef: LABEL_STENCIL,
-                stencilFunc: AlwaysStencilFunc,
-                stencilZPass: ReplaceStencilOp,
-            });
+            const names = pass(
+                1,
+                2,
+                {
+                    stencilWrite: true,
+                    stencilRef: LABEL_STENCIL,
+                    stencilFunc: AlwaysStencilFunc,
+                    stencilZPass: ReplaceStencilOp,
+                },
+                true,
+            );
             names.userData.haloIds = q.haloIds;
+            names.userData.uprightIds = q.uprightIds;
+            // Each label's own strength (a host's `opacity`), for setFasciaOpacity to scale.
+            names.userData.opacities = q.uprightIds.map((_, n) => q.colors[n * 16 + 3]!);
             if (behind > 0) {
                 // Again, only where something nearer is drawn: paler, and leaving no stencil, so
                 // furniture in front of a Wall keeps its whole shape.
@@ -322,10 +375,7 @@ export function createLabelLayer(options: {
             return group;
         },
         setHalos(group, haloOf) {
-            for (const child of group.children) {
-                const mesh = child as Mesh<BufferGeometry, ShaderMaterial>;
-                const ids = mesh.userData.haloIds as (Id | undefined)[] | undefined;
-                if (!ids) continue;
+            eachLabel(group, 'haloIds', (mesh, ids) => {
                 const halos = mesh.geometry.getAttribute('haloColor') as BufferAttribute;
                 const colors = mesh.geometry.getAttribute('labelColor') as BufferAttribute;
                 const array = halos.array as Float32Array;
@@ -340,7 +390,20 @@ export function createLabelLayer(options: {
                     }
                 });
                 halos.needsUpdate = true;
-            }
+            });
+        },
+        setFasciaOpacity(group, opacityOf) {
+            eachLabel(group, 'uprightIds', (mesh, ids) => {
+                const colors = mesh.geometry.getAttribute('labelColor') as BufferAttribute;
+                const array = colors.array as Float32Array;
+                const own = mesh.userData.opacities as number[];
+                ids.forEach((id, n) => {
+                    if (id === undefined) return;
+                    const alpha = own[n]! * Math.max(0, Math.min(1, opacityOf(id)));
+                    for (let c = 0; c < 4; c++) array[(n * 4 + c) * 4 + 3] = alpha;
+                });
+                colors.needsUpdate = true;
+            });
         },
         dispose(group) {
             queue = [];
@@ -391,6 +454,19 @@ export function createLabelLayer(options: {
             uniforms.halfHeight.value = heightPx / 2;
         },
     };
+}
+
+/** Each names mesh of a built group with the Zone ids it keeps under `key`, when it has any. */
+function eachLabel(
+    group: Group,
+    key: 'haloIds' | 'uprightIds',
+    visit: (mesh: Mesh<BufferGeometry, ShaderMaterial>, ids: (Id | undefined)[]) => void,
+) {
+    for (const child of group.children) {
+        const mesh = child as Mesh<BufferGeometry, ShaderMaterial>;
+        const ids = mesh.userData[key] as (Id | undefined)[] | undefined;
+        if (ids?.some((id) => id !== undefined)) visit(mesh, ids);
+    }
 }
 
 function newPage(kind: Kind, size: number): Page {

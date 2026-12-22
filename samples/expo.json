@@ -164,6 +164,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -181,6 +184,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -198,6 +204,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -215,6 +224,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -232,6 +244,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -249,6 +264,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -266,6 +284,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -283,6 +304,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -300,6 +324,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -317,6 +344,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -334,6 +364,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -351,6 +384,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -368,6 +404,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -385,6 +424,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -402,6 +444,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -419,6 +464,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -436,6 +484,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -453,6 +504,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -470,6 +524,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -487,6 +544,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -504,6 +564,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -521,6 +584,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -538,6 +604,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -555,6 +624,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -572,6 +644,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -589,6 +664,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -606,6 +684,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -623,6 +704,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -640,6 +724,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -657,6 +744,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -674,6 +764,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -691,6 +784,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -708,6 +804,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -725,6 +824,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -742,6 +844,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -759,6 +864,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -776,6 +884,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "available"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -793,6 +904,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -810,6 +924,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "reserved"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -827,6 +944,9 @@
                     "walkAround": true,
                     "data": {
                         "status": "sold"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -886,6 +1006,9 @@
                         "pl": "Sponsor",
                         "uk": "Спонсор",
                         "ru": "Спонсор"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 },
                 {
@@ -904,6 +1027,9 @@
                         "pl": "Partner",
                         "uk": "Партнер",
                         "ru": "Партнёр"
+                    },
+                    "stand": {
+                        "style": "shell"
                     }
                 }
             ],
@@ -989,1110 +1115,6 @@
             },
             "objects": [
                 {
-                    "id": "A-1-1",
-                    "type": "counter-1.6m",
-                    "position": [6.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-1-2",
-                    "type": "shelf-1.2m",
-                    "position": [8.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-1-3",
-                    "type": "shelf-1.2m",
-                    "position": [7.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-1-4",
-                    "type": "plant-pot",
-                    "position": [6.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-2-1",
-                    "type": "counter-1.6m",
-                    "position": [9.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-2-2",
-                    "type": "shelf-1.2m",
-                    "position": [11.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-2-3",
-                    "type": "shelf-1.2m",
-                    "position": [10.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-2-4",
-                    "type": "plant-pot",
-                    "position": [9.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-3-1",
-                    "type": "counter-1.6m",
-                    "position": [12.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-3-2",
-                    "type": "shelf-1.2m",
-                    "position": [14.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-3-3",
-                    "type": "shelf-1.2m",
-                    "position": [13.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-3-4",
-                    "type": "plant-pot",
-                    "position": [12.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-4-1",
-                    "type": "counter-1.6m",
-                    "position": [15.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-4-2",
-                    "type": "shelf-1.2m",
-                    "position": [17.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-4-3",
-                    "type": "shelf-1.2m",
-                    "position": [16.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-4-4",
-                    "type": "plant-pot",
-                    "position": [15.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-5-1",
-                    "type": "counter-1.6m",
-                    "position": [18.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-5-2",
-                    "type": "shelf-1.2m",
-                    "position": [20.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-5-3",
-                    "type": "shelf-1.2m",
-                    "position": [19.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-5-4",
-                    "type": "plant-pot",
-                    "position": [18.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-6-1",
-                    "type": "counter-1.6m",
-                    "position": [21.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-6-2",
-                    "type": "shelf-1.2m",
-                    "position": [23.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-6-3",
-                    "type": "shelf-1.2m",
-                    "position": [22.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-6-4",
-                    "type": "plant-pot",
-                    "position": [21.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-7-1",
-                    "type": "counter-1.6m",
-                    "position": [24.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-7-2",
-                    "type": "shelf-1.2m",
-                    "position": [26.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-7-3",
-                    "type": "shelf-1.2m",
-                    "position": [25.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-7-4",
-                    "type": "plant-pot",
-                    "position": [24.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-8-1",
-                    "type": "counter-1.6m",
-                    "position": [27.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-8-2",
-                    "type": "shelf-1.2m",
-                    "position": [29.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-8-3",
-                    "type": "shelf-1.2m",
-                    "position": [28.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-8-4",
-                    "type": "plant-pot",
-                    "position": [27.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-9-1",
-                    "type": "counter-1.6m",
-                    "position": [30.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-9-2",
-                    "type": "shelf-1.2m",
-                    "position": [32.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-9-3",
-                    "type": "shelf-1.2m",
-                    "position": [31.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-9-4",
-                    "type": "plant-pot",
-                    "position": [30.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-10-1",
-                    "type": "counter-1.6m",
-                    "position": [33.92, 6.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-10-2",
-                    "type": "shelf-1.2m",
-                    "position": [35.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-10-3",
-                    "type": "shelf-1.2m",
-                    "position": [34.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "A-10-4",
-                    "type": "plant-pot",
-                    "position": [33.25, 8.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "B-1-1",
-                    "type": "counter-1.6m",
-                    "position": [8.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-1-2",
-                    "type": "shelf-1.2m",
-                    "position": [6.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-1-3",
-                    "type": "shelf-1.2m",
-                    "position": [7.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-1-4",
-                    "type": "plant-pot",
-                    "position": [8.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-2-1",
-                    "type": "counter-1.6m",
-                    "position": [11.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-2-2",
-                    "type": "shelf-1.2m",
-                    "position": [9.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-2-3",
-                    "type": "shelf-1.2m",
-                    "position": [10.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-2-4",
-                    "type": "plant-pot",
-                    "position": [11.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-3-1",
-                    "type": "counter-1.6m",
-                    "position": [14.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-3-2",
-                    "type": "shelf-1.2m",
-                    "position": [12.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-3-3",
-                    "type": "shelf-1.2m",
-                    "position": [13.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-3-4",
-                    "type": "plant-pot",
-                    "position": [14.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-4-1",
-                    "type": "counter-1.6m",
-                    "position": [17.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-4-2",
-                    "type": "shelf-1.2m",
-                    "position": [15.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-4-3",
-                    "type": "shelf-1.2m",
-                    "position": [16.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-4-4",
-                    "type": "plant-pot",
-                    "position": [17.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-5-1",
-                    "type": "counter-1.6m",
-                    "position": [20.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-5-2",
-                    "type": "shelf-1.2m",
-                    "position": [18.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-5-3",
-                    "type": "shelf-1.2m",
-                    "position": [19.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-5-4",
-                    "type": "plant-pot",
-                    "position": [20.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-6-1",
-                    "type": "counter-1.6m",
-                    "position": [23.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-6-2",
-                    "type": "shelf-1.2m",
-                    "position": [21.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-6-3",
-                    "type": "shelf-1.2m",
-                    "position": [22.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-6-4",
-                    "type": "plant-pot",
-                    "position": [23.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-7-1",
-                    "type": "counter-1.6m",
-                    "position": [26.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-7-2",
-                    "type": "shelf-1.2m",
-                    "position": [24.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-7-3",
-                    "type": "shelf-1.2m",
-                    "position": [25.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-7-4",
-                    "type": "plant-pot",
-                    "position": [26.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-8-1",
-                    "type": "counter-1.6m",
-                    "position": [29.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-8-2",
-                    "type": "shelf-1.2m",
-                    "position": [27.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-8-3",
-                    "type": "shelf-1.2m",
-                    "position": [28.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-8-4",
-                    "type": "plant-pot",
-                    "position": [29.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-9-1",
-                    "type": "counter-1.6m",
-                    "position": [32.08, 11.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-9-2",
-                    "type": "shelf-1.2m",
-                    "position": [30.62, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-9-3",
-                    "type": "shelf-1.2m",
-                    "position": [31.82, 9.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-9-4",
-                    "type": "plant-pot",
-                    "position": [32.75, 9.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "B-10-1",
-                    "type": "counter-1.6m",
-                    "position": [35.39, 9.92],
-                    "rotation": 90
-                },
-                {
-                    "id": "B-10-2",
-                    "type": "shelf-1.2m",
-                    "position": [33.21, 11.38],
-                    "rotation": 90
-                },
-                {
-                    "id": "B-10-3",
-                    "type": "shelf-1.2m",
-                    "position": [33.21, 10.18],
-                    "rotation": 90
-                },
-                {
-                    "id": "B-10-4",
-                    "type": "plant-pot",
-                    "position": [33.25, 9.25],
-                    "rotation": 90
-                },
-                {
-                    "id": "C-1-1",
-                    "type": "counter-1.6m",
-                    "position": [6.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-1-2",
-                    "type": "shelf-1.2m",
-                    "position": [8.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-1-3",
-                    "type": "shelf-1.2m",
-                    "position": [7.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-1-4",
-                    "type": "plant-pot",
-                    "position": [6.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-2-1",
-                    "type": "counter-1.6m",
-                    "position": [9.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-2-2",
-                    "type": "shelf-1.2m",
-                    "position": [11.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-2-3",
-                    "type": "shelf-1.2m",
-                    "position": [10.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-2-4",
-                    "type": "plant-pot",
-                    "position": [9.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-3-1",
-                    "type": "counter-1.6m",
-                    "position": [12.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-3-2",
-                    "type": "shelf-1.2m",
-                    "position": [14.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-3-3",
-                    "type": "shelf-1.2m",
-                    "position": [13.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-3-4",
-                    "type": "plant-pot",
-                    "position": [12.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-4-1",
-                    "type": "counter-1.6m",
-                    "position": [15.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-4-2",
-                    "type": "shelf-1.2m",
-                    "position": [17.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-4-3",
-                    "type": "shelf-1.2m",
-                    "position": [16.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-4-4",
-                    "type": "plant-pot",
-                    "position": [15.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-5-1",
-                    "type": "counter-1.6m",
-                    "position": [18.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-5-2",
-                    "type": "shelf-1.2m",
-                    "position": [20.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-5-3",
-                    "type": "shelf-1.2m",
-                    "position": [19.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-5-4",
-                    "type": "plant-pot",
-                    "position": [18.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-6-1",
-                    "type": "counter-1.6m",
-                    "position": [21.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-6-2",
-                    "type": "shelf-1.2m",
-                    "position": [23.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-6-3",
-                    "type": "shelf-1.2m",
-                    "position": [22.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-6-4",
-                    "type": "plant-pot",
-                    "position": [21.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-7-1",
-                    "type": "counter-1.6m",
-                    "position": [24.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-7-2",
-                    "type": "shelf-1.2m",
-                    "position": [26.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-7-3",
-                    "type": "shelf-1.2m",
-                    "position": [25.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-7-4",
-                    "type": "plant-pot",
-                    "position": [24.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-8-1",
-                    "type": "counter-1.6m",
-                    "position": [27.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-8-2",
-                    "type": "shelf-1.2m",
-                    "position": [29.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-8-3",
-                    "type": "shelf-1.2m",
-                    "position": [28.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-8-4",
-                    "type": "plant-pot",
-                    "position": [27.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-9-1",
-                    "type": "counter-1.6m",
-                    "position": [30.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-9-2",
-                    "type": "shelf-1.2m",
-                    "position": [32.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-9-3",
-                    "type": "shelf-1.2m",
-                    "position": [31.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-9-4",
-                    "type": "plant-pot",
-                    "position": [30.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-10-1",
-                    "type": "counter-1.6m",
-                    "position": [33.92, 18.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-10-2",
-                    "type": "shelf-1.2m",
-                    "position": [35.38, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-10-3",
-                    "type": "shelf-1.2m",
-                    "position": [34.18, 20.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "C-10-4",
-                    "type": "plant-pot",
-                    "position": [33.25, 20.75],
-                    "rotation": 0
-                },
-                {
-                    "id": "D-1-1",
-                    "type": "counter-1.6m",
-                    "position": [8.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-1-2",
-                    "type": "shelf-1.2m",
-                    "position": [6.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-1-3",
-                    "type": "shelf-1.2m",
-                    "position": [7.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-1-4",
-                    "type": "plant-pot",
-                    "position": [8.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-2-1",
-                    "type": "counter-1.6m",
-                    "position": [11.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-2-2",
-                    "type": "shelf-1.2m",
-                    "position": [9.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-2-3",
-                    "type": "shelf-1.2m",
-                    "position": [10.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-2-4",
-                    "type": "plant-pot",
-                    "position": [11.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-3-1",
-                    "type": "counter-1.6m",
-                    "position": [14.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-3-2",
-                    "type": "shelf-1.2m",
-                    "position": [12.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-3-3",
-                    "type": "shelf-1.2m",
-                    "position": [13.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-3-4",
-                    "type": "plant-pot",
-                    "position": [14.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-4-1",
-                    "type": "counter-1.6m",
-                    "position": [17.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-4-2",
-                    "type": "shelf-1.2m",
-                    "position": [15.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-4-3",
-                    "type": "shelf-1.2m",
-                    "position": [16.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-4-4",
-                    "type": "plant-pot",
-                    "position": [17.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-5-1",
-                    "type": "counter-1.6m",
-                    "position": [20.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-5-2",
-                    "type": "shelf-1.2m",
-                    "position": [18.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-5-3",
-                    "type": "shelf-1.2m",
-                    "position": [19.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-5-4",
-                    "type": "plant-pot",
-                    "position": [20.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-6-1",
-                    "type": "counter-1.6m",
-                    "position": [23.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-6-2",
-                    "type": "shelf-1.2m",
-                    "position": [21.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-6-3",
-                    "type": "shelf-1.2m",
-                    "position": [22.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-6-4",
-                    "type": "plant-pot",
-                    "position": [23.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-7-1",
-                    "type": "counter-1.6m",
-                    "position": [26.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-7-2",
-                    "type": "shelf-1.2m",
-                    "position": [24.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-7-3",
-                    "type": "shelf-1.2m",
-                    "position": [25.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-7-4",
-                    "type": "plant-pot",
-                    "position": [26.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-8-1",
-                    "type": "counter-1.6m",
-                    "position": [29.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-8-2",
-                    "type": "shelf-1.2m",
-                    "position": [27.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-8-3",
-                    "type": "shelf-1.2m",
-                    "position": [28.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-8-4",
-                    "type": "plant-pot",
-                    "position": [29.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-9-1",
-                    "type": "counter-1.6m",
-                    "position": [32.08, 23.39],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-9-2",
-                    "type": "shelf-1.2m",
-                    "position": [30.62, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-9-3",
-                    "type": "shelf-1.2m",
-                    "position": [31.82, 21.21],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-9-4",
-                    "type": "plant-pot",
-                    "position": [32.75, 21.25],
-                    "rotation": 180
-                },
-                {
-                    "id": "D-10-1",
-                    "type": "counter-1.6m",
-                    "position": [35.39, 21.92],
-                    "rotation": 90
-                },
-                {
-                    "id": "D-10-2",
-                    "type": "shelf-1.2m",
-                    "position": [33.21, 23.38],
-                    "rotation": 90
-                },
-                {
-                    "id": "D-10-3",
-                    "type": "shelf-1.2m",
-                    "position": [33.21, 22.18],
-                    "rotation": 90
-                },
-                {
-                    "id": "D-10-4",
-                    "type": "plant-pot",
-                    "position": [33.25, 21.25],
-                    "rotation": 90
-                },
-                {
-                    "id": "sponsor-1",
-                    "type": "counter-1.6m",
-                    "position": [42, 3.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-2",
-                    "type": "shelf-1.2m",
-                    "position": [47.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-3",
-                    "type": "shelf-1.2m",
-                    "position": [46.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-4",
-                    "type": "shelf-1.2m",
-                    "position": [44.98, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-5",
-                    "type": "shelf-1.2m",
-                    "position": [43.78, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-6",
-                    "type": "shelf-1.2m",
-                    "position": [42.58, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-7",
-                    "type": "shelf-1.2m",
-                    "position": [41.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-8",
-                    "type": "shelf-0.6m",
-                    "position": [40.48, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-9",
-                    "type": "table-cafe-0.7m",
-                    "position": [44, 6],
-                    "rotation": 0
-                },
-                {
-                    "id": "sponsor-10",
-                    "type": "stool",
-                    "position": [44.5, 6],
-                    "rotation": 270
-                },
-                {
-                    "id": "sponsor-11",
-                    "type": "stool",
-                    "position": [43.5, 6],
-                    "rotation": 90
-                },
-                {
-                    "id": "sponsor-12",
-                    "type": "sofa-2m",
-                    "position": [47.565, 5.02],
-                    "rotation": 270
-                },
-                {
-                    "id": "partner-1",
-                    "type": "counter-1.6m",
-                    "position": [52, 3.61],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-2",
-                    "type": "shelf-1.2m",
-                    "position": [57.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-3",
-                    "type": "shelf-1.2m",
-                    "position": [56.18, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-4",
-                    "type": "shelf-1.2m",
-                    "position": [54.98, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-5",
-                    "type": "shelf-1.2m",
-                    "position": [53.78, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-6",
-                    "type": "shelf-1.2m",
-                    "position": [52.58, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-7",
-                    "type": "shelf-1.2m",
-                    "position": [51.38, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-8",
-                    "type": "shelf-0.6m",
-                    "position": [50.48, 8.79],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-9",
-                    "type": "table-cafe-0.7m",
-                    "position": [54, 6],
-                    "rotation": 0
-                },
-                {
-                    "id": "partner-10",
-                    "type": "stool",
-                    "position": [54.5, 6],
-                    "rotation": 270
-                },
-                {
-                    "id": "partner-11",
-                    "type": "stool",
-                    "position": [53.5, 6],
-                    "rotation": 90
-                },
-                {
-                    "id": "partner-12",
-                    "type": "sofa-2m",
-                    "position": [57.565, 5.02],
-                    "rotation": 270
-                },
-                {
                     "id": "cafe-1",
                     "type": "table-cafe-0.7m",
                     "position": [49.65, 28.55],
@@ -2162,6 +1184,1653 @@
                     "id": "cafe-12",
                     "type": "chair-cafe",
                     "position": [51.83, 30.45],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-1-1",
+                    "type": "counter-1.6m",
+                    "position": [6.92, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-1-2",
+                    "type": "brochure-rack",
+                    "position": [8.74, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-1-3",
+                    "type": "cabinet-0.8m",
+                    "position": [8.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-1-4",
+                    "type": "cabinet-0.8m",
+                    "position": [7.779999999999999, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-1-5",
+                    "type": "cabinet-0.8m",
+                    "position": [6.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-1",
+                    "type": "counter-1.6m",
+                    "position": [11.08, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-2",
+                    "type": "brochure-rack",
+                    "position": [9.26, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [11.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-4",
+                    "type": "cabinet-0.8m",
+                    "position": [10.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-5",
+                    "type": "cabinet-0.8m",
+                    "position": [9.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-2-6",
+                    "type": "cabinet-0.8m",
+                    "position": [9.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-2-7",
+                    "type": "plant-pot",
+                    "position": [9.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-1",
+                    "type": "counter-1.6m",
+                    "position": [12.92, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-2",
+                    "type": "brochure-rack",
+                    "position": [14.74, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-3",
+                    "type": "cabinet-0.8m",
+                    "position": [14.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-4",
+                    "type": "cabinet-0.8m",
+                    "position": [13.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-5",
+                    "type": "cabinet-0.8m",
+                    "position": [12.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-3-6",
+                    "type": "cabinet-0.8m",
+                    "position": [12.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-3-7",
+                    "type": "plant-pot",
+                    "position": [12.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-1",
+                    "type": "counter-1.6m",
+                    "position": [17.08, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-2",
+                    "type": "brochure-rack",
+                    "position": [15.26, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-3",
+                    "type": "cabinet-0.8m",
+                    "position": [17.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-4",
+                    "type": "cabinet-0.8m",
+                    "position": [16.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-5",
+                    "type": "cabinet-0.8m",
+                    "position": [15.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-4-6",
+                    "type": "cabinet-0.8m",
+                    "position": [15.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-4-7",
+                    "type": "plant-pot",
+                    "position": [15.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-5-1",
+                    "type": "counter-1.6m",
+                    "position": [18.92, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-5-2",
+                    "type": "brochure-rack",
+                    "position": [20.74, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-5-3",
+                    "type": "shelf-1.2m",
+                    "position": [20.38, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-5-4",
+                    "type": "shelf-1.2m",
+                    "position": [19.18, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-5-5",
+                    "type": "shelf-1.2m",
+                    "position": [18.28, 7.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-5-6",
+                    "type": "plant-pot",
+                    "position": [18.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-6-1",
+                    "type": "counter-1.6m",
+                    "position": [22.5, 6.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "A-6-2",
+                    "type": "brochure-rack",
+                    "position": [21.26, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-6-3",
+                    "type": "cabinet-0.8m",
+                    "position": [23.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-6-4",
+                    "type": "cabinet-0.8m",
+                    "position": [22.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-6-5",
+                    "type": "cabinet-0.8m",
+                    "position": [21.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-6-6",
+                    "type": "cabinet-0.8m",
+                    "position": [21.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-6-7",
+                    "type": "plant-pot",
+                    "position": [21.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-7-1",
+                    "type": "counter-1.6m",
+                    "position": [26.08, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-7-2",
+                    "type": "brochure-rack",
+                    "position": [24.26, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-7-3",
+                    "type": "shelf-1.2m",
+                    "position": [26.38, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-7-4",
+                    "type": "shelf-1.2m",
+                    "position": [25.18, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-7-5",
+                    "type": "shelf-1.2m",
+                    "position": [24.28, 7.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-7-6",
+                    "type": "plant-pot",
+                    "position": [24.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-8-1",
+                    "type": "counter-1.6m",
+                    "position": [28.5, 6.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "A-8-2",
+                    "type": "display-column",
+                    "position": [27.36, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-8-3",
+                    "type": "cabinet-0.8m",
+                    "position": [29.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-8-4",
+                    "type": "cabinet-0.8m",
+                    "position": [28.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-8-5",
+                    "type": "cabinet-0.8m",
+                    "position": [27.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-8-6",
+                    "type": "cabinet-0.8m",
+                    "position": [27.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-8-7",
+                    "type": "plant-pot",
+                    "position": [27.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-9-1",
+                    "type": "counter-1.6m",
+                    "position": [30.92, 6.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-9-2",
+                    "type": "brochure-rack",
+                    "position": [32.74, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-9-3",
+                    "type": "shelf-1.2m",
+                    "position": [32.38, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-9-4",
+                    "type": "shelf-1.2m",
+                    "position": [31.18, 8.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-9-5",
+                    "type": "shelf-1.2m",
+                    "position": [30.28, 7.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-9-6",
+                    "type": "plant-pot",
+                    "position": [30.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-10-1",
+                    "type": "counter-1.6m",
+                    "position": [34.5, 6.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "A-10-2",
+                    "type": "brochure-rack",
+                    "position": [33.26, 6.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-10-3",
+                    "type": "cabinet-0.8m",
+                    "position": [35.58, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-10-4",
+                    "type": "cabinet-0.8m",
+                    "position": [34.78, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-10-5",
+                    "type": "cabinet-0.8m",
+                    "position": [33.98, 8.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "A-10-6",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 8.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "A-10-7",
+                    "type": "plant-pot",
+                    "position": [33.32, 8.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "B-1-1",
+                    "type": "counter-1.6m",
+                    "position": [8.08, 11.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-1-2",
+                    "type": "brochure-rack",
+                    "position": [6.26, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-1-3",
+                    "type": "shelf-1.2m",
+                    "position": [6.62, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-1-4",
+                    "type": "shelf-1.2m",
+                    "position": [7.82, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-1-5",
+                    "type": "shelf-1.2m",
+                    "position": [8.72, 10.120000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-1-6",
+                    "type": "plant-pot",
+                    "position": [8.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-2-1",
+                    "type": "counter-1.6m",
+                    "position": [10.5, 11.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "B-2-2",
+                    "type": "brochure-rack",
+                    "position": [11.74, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [9.42, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-2-4",
+                    "type": "cabinet-0.8m",
+                    "position": [10.22, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-2-5",
+                    "type": "cabinet-0.8m",
+                    "position": [11.02, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-2-6",
+                    "type": "cabinet-0.8m",
+                    "position": [11.69, 9.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-2-7",
+                    "type": "plant-pot",
+                    "position": [11.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-3-1",
+                    "type": "counter-1.6m",
+                    "position": [13.5, 11.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "B-3-2",
+                    "type": "display-column",
+                    "position": [14.64, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-3-3",
+                    "type": "shelf-1.2m",
+                    "position": [12.62, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-3-4",
+                    "type": "shelf-1.2m",
+                    "position": [13.82, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-3-5",
+                    "type": "shelf-1.2m",
+                    "position": [14.72, 10.120000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-3-6",
+                    "type": "plant-pot",
+                    "position": [14.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-4-1",
+                    "type": "counter-1.6m",
+                    "position": [17.08, 11.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-4-2",
+                    "type": "brochure-rack",
+                    "position": [15.26, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-4-3",
+                    "type": "shelf-1.2m",
+                    "position": [15.62, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-4-4",
+                    "type": "shelf-1.2m",
+                    "position": [16.82, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-4-5",
+                    "type": "shelf-1.2m",
+                    "position": [17.72, 10.120000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-4-6",
+                    "type": "plant-pot",
+                    "position": [17.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-1",
+                    "type": "counter-1.6m",
+                    "position": [18.92, 11.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-2",
+                    "type": "brochure-rack",
+                    "position": [20.74, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-3",
+                    "type": "cabinet-0.8m",
+                    "position": [18.42, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-4",
+                    "type": "cabinet-0.8m",
+                    "position": [19.22, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-5",
+                    "type": "cabinet-0.8m",
+                    "position": [20.02, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-5-6",
+                    "type": "cabinet-0.8m",
+                    "position": [20.69, 9.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-5-7",
+                    "type": "plant-pot",
+                    "position": [20.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-1",
+                    "type": "counter-1.6m",
+                    "position": [23.08, 11.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-2",
+                    "type": "brochure-rack",
+                    "position": [21.26, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-3",
+                    "type": "cabinet-0.8m",
+                    "position": [21.42, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-4",
+                    "type": "cabinet-0.8m",
+                    "position": [22.22, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-5",
+                    "type": "cabinet-0.8m",
+                    "position": [23.02, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-6-6",
+                    "type": "cabinet-0.8m",
+                    "position": [23.69, 9.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-6-7",
+                    "type": "plant-pot",
+                    "position": [23.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-7-1",
+                    "type": "counter-1.6m",
+                    "position": [24.92, 11.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-7-2",
+                    "type": "brochure-rack",
+                    "position": [26.74, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-7-3",
+                    "type": "shelf-1.2m",
+                    "position": [24.62, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-7-4",
+                    "type": "shelf-1.2m",
+                    "position": [25.82, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-7-5",
+                    "type": "shelf-1.2m",
+                    "position": [26.72, 10.120000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-7-6",
+                    "type": "plant-pot",
+                    "position": [26.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-8-1",
+                    "type": "counter-1.6m",
+                    "position": [28.5, 11.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "B-8-2",
+                    "type": "brochure-rack",
+                    "position": [29.74, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-8-3",
+                    "type": "shelf-1.2m",
+                    "position": [27.62, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-8-4",
+                    "type": "shelf-1.2m",
+                    "position": [28.82, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-8-5",
+                    "type": "shelf-1.2m",
+                    "position": [29.72, 10.120000000000001],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-8-6",
+                    "type": "plant-pot",
+                    "position": [29.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-9-1",
+                    "type": "counter-1.6m",
+                    "position": [31.5, 11.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "B-9-2",
+                    "type": "display-column",
+                    "position": [32.64, 11.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-9-3",
+                    "type": "cabinet-0.8m",
+                    "position": [30.42, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-9-4",
+                    "type": "cabinet-0.8m",
+                    "position": [31.22, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-9-5",
+                    "type": "cabinet-0.8m",
+                    "position": [32.02, 9.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-9-6",
+                    "type": "cabinet-0.8m",
+                    "position": [32.69, 9.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "B-9-7",
+                    "type": "plant-pot",
+                    "position": [32.68, 9.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-10-1",
+                    "type": "counter-1.6m",
+                    "position": [35.39, 11.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "B-10-2",
+                    "type": "brochure-rack",
+                    "position": [35.65, 9.26],
+                    "rotation": 90
+                },
+                {
+                    "id": "B-10-3",
+                    "type": "shelf-1.2m",
+                    "position": [33.28, 11.38],
+                    "rotation": 90
+                },
+                {
+                    "id": "B-10-4",
+                    "type": "shelf-1.2m",
+                    "position": [33.28, 10.18],
+                    "rotation": 90
+                },
+                {
+                    "id": "B-10-5",
+                    "type": "shelf-1.2m",
+                    "position": [34.12, 9.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "B-10-6",
+                    "type": "plant-pot",
+                    "position": [33.32, 9.32],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-1-1",
+                    "type": "counter-1.6m",
+                    "position": [7.5, 18.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "C-1-2",
+                    "type": "display-column",
+                    "position": [6.36, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-1-3",
+                    "type": "cabinet-0.8m",
+                    "position": [8.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-1-4",
+                    "type": "cabinet-0.8m",
+                    "position": [7.779999999999999, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-1-5",
+                    "type": "cabinet-0.8m",
+                    "position": [6.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-1",
+                    "type": "counter-1.6m",
+                    "position": [9.92, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-2",
+                    "type": "brochure-rack",
+                    "position": [11.74, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [11.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-4",
+                    "type": "cabinet-0.8m",
+                    "position": [10.78, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-5",
+                    "type": "cabinet-0.8m",
+                    "position": [9.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-2-6",
+                    "type": "cabinet-0.8m",
+                    "position": [9.31, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-2-7",
+                    "type": "plant-pot",
+                    "position": [9.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-3-1",
+                    "type": "counter-1.6m",
+                    "position": [12.92, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-3-2",
+                    "type": "brochure-rack",
+                    "position": [14.74, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-3-3",
+                    "type": "shelf-1.2m",
+                    "position": [14.38, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-3-4",
+                    "type": "shelf-1.2m",
+                    "position": [13.18, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-3-5",
+                    "type": "shelf-1.2m",
+                    "position": [12.28, 19.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-3-6",
+                    "type": "plant-pot",
+                    "position": [12.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-4-1",
+                    "type": "counter-1.6m",
+                    "position": [17.08, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-4-2",
+                    "type": "brochure-rack",
+                    "position": [15.26, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-4-3",
+                    "type": "shelf-1.2m",
+                    "position": [17.38, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-4-4",
+                    "type": "shelf-1.2m",
+                    "position": [16.18, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-4-5",
+                    "type": "shelf-1.2m",
+                    "position": [15.28, 19.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-4-6",
+                    "type": "plant-pot",
+                    "position": [15.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-1",
+                    "type": "counter-1.6m",
+                    "position": [20.08, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-2",
+                    "type": "brochure-rack",
+                    "position": [18.26, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-3",
+                    "type": "cabinet-0.8m",
+                    "position": [20.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-4",
+                    "type": "cabinet-0.8m",
+                    "position": [19.78, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-5",
+                    "type": "cabinet-0.8m",
+                    "position": [18.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-5-6",
+                    "type": "cabinet-0.8m",
+                    "position": [18.31, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-5-7",
+                    "type": "plant-pot",
+                    "position": [18.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-6-1",
+                    "type": "counter-1.6m",
+                    "position": [22.5, 18.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "C-6-2",
+                    "type": "display-column",
+                    "position": [21.36, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-6-3",
+                    "type": "shelf-1.2m",
+                    "position": [23.38, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-6-4",
+                    "type": "shelf-1.2m",
+                    "position": [22.18, 20.72],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-6-5",
+                    "type": "shelf-1.2m",
+                    "position": [21.28, 19.88],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-6-6",
+                    "type": "plant-pot",
+                    "position": [21.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-1",
+                    "type": "counter-1.6m",
+                    "position": [26.08, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-2",
+                    "type": "brochure-rack",
+                    "position": [24.26, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-3",
+                    "type": "cabinet-0.8m",
+                    "position": [26.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-4",
+                    "type": "cabinet-0.8m",
+                    "position": [25.78, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-5",
+                    "type": "cabinet-0.8m",
+                    "position": [24.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-7-6",
+                    "type": "cabinet-0.8m",
+                    "position": [24.31, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-7-7",
+                    "type": "plant-pot",
+                    "position": [24.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-1",
+                    "type": "counter-1.6m",
+                    "position": [29.08, 18.61],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-2",
+                    "type": "brochure-rack",
+                    "position": [27.26, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-3",
+                    "type": "cabinet-0.8m",
+                    "position": [29.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-4",
+                    "type": "cabinet-0.8m",
+                    "position": [28.78, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-5",
+                    "type": "cabinet-0.8m",
+                    "position": [27.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-8-6",
+                    "type": "cabinet-0.8m",
+                    "position": [27.31, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-8-7",
+                    "type": "plant-pot",
+                    "position": [27.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-9-1",
+                    "type": "counter-1.6m",
+                    "position": [31.5, 18.61],
+                    "rotation": 0,
+                    "length": 1.4
+                },
+                {
+                    "id": "C-9-2",
+                    "type": "display-column",
+                    "position": [30.36, 18.35],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-9-3",
+                    "type": "cabinet-0.8m",
+                    "position": [32.58, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-9-4",
+                    "type": "cabinet-0.8m",
+                    "position": [31.78, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-9-5",
+                    "type": "cabinet-0.8m",
+                    "position": [30.98, 20.69],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-9-6",
+                    "type": "cabinet-0.8m",
+                    "position": [30.31, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-9-7",
+                    "type": "plant-pot",
+                    "position": [30.32, 20.68],
+                    "rotation": 0
+                },
+                {
+                    "id": "C-10-1",
+                    "type": "counter-1.6m",
+                    "position": [35.39, 20.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-10-2",
+                    "type": "brochure-rack",
+                    "position": [35.65, 18.26],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-10-3",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 20.58],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-10-4",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 19.78],
+                    "rotation": 90
+                },
+                {
+                    "id": "C-10-5",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 18.98],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-1-1",
+                    "type": "counter-1.6m",
+                    "position": [6.61, 22.5],
+                    "rotation": 270,
+                    "length": 1.4
+                },
+                {
+                    "id": "D-1-2",
+                    "type": "brochure-rack",
+                    "position": [6.35, 23.74],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-1-3",
+                    "type": "shelf-1.2m",
+                    "position": [8.72, 21.62],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-1-4",
+                    "type": "shelf-1.2m",
+                    "position": [8.72, 22.82],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-2-1",
+                    "type": "counter-1.6m",
+                    "position": [11.08, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-2-2",
+                    "type": "brochure-rack",
+                    "position": [9.26, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-2-3",
+                    "type": "cabinet-0.8m",
+                    "position": [9.42, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-2-4",
+                    "type": "cabinet-0.8m",
+                    "position": [10.22, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-2-5",
+                    "type": "cabinet-0.8m",
+                    "position": [11.02, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-2-6",
+                    "type": "cabinet-0.8m",
+                    "position": [11.69, 21.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-2-7",
+                    "type": "plant-pot",
+                    "position": [11.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-3-1",
+                    "type": "counter-1.6m",
+                    "position": [14.08, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-3-2",
+                    "type": "brochure-rack",
+                    "position": [12.26, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-3-3",
+                    "type": "shelf-1.2m",
+                    "position": [12.62, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-3-4",
+                    "type": "shelf-1.2m",
+                    "position": [13.82, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-3-5",
+                    "type": "shelf-1.2m",
+                    "position": [14.72, 22.12],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-3-6",
+                    "type": "plant-pot",
+                    "position": [14.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-4-1",
+                    "type": "counter-1.6m",
+                    "position": [15.92, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-4-2",
+                    "type": "brochure-rack",
+                    "position": [17.74, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-4-3",
+                    "type": "shelf-1.2m",
+                    "position": [15.62, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-4-4",
+                    "type": "shelf-1.2m",
+                    "position": [16.82, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-4-5",
+                    "type": "shelf-1.2m",
+                    "position": [17.72, 22.12],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-4-6",
+                    "type": "plant-pot",
+                    "position": [17.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-5-1",
+                    "type": "counter-1.6m",
+                    "position": [19.5, 23.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "D-5-2",
+                    "type": "brochure-rack",
+                    "position": [20.74, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-5-3",
+                    "type": "shelf-1.2m",
+                    "position": [18.62, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-5-4",
+                    "type": "shelf-1.2m",
+                    "position": [19.82, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-5-5",
+                    "type": "shelf-1.2m",
+                    "position": [20.72, 22.12],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-5-6",
+                    "type": "plant-pot",
+                    "position": [20.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-6-1",
+                    "type": "counter-1.6m",
+                    "position": [23.08, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-6-2",
+                    "type": "brochure-rack",
+                    "position": [21.26, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-6-3",
+                    "type": "shelf-1.2m",
+                    "position": [21.62, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-6-4",
+                    "type": "shelf-1.2m",
+                    "position": [22.82, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-6-5",
+                    "type": "shelf-1.2m",
+                    "position": [23.72, 22.12],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-6-6",
+                    "type": "plant-pot",
+                    "position": [23.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-1",
+                    "type": "counter-1.6m",
+                    "position": [26.08, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-2",
+                    "type": "brochure-rack",
+                    "position": [24.26, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-3",
+                    "type": "cabinet-0.8m",
+                    "position": [24.42, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-4",
+                    "type": "cabinet-0.8m",
+                    "position": [25.22, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-5",
+                    "type": "cabinet-0.8m",
+                    "position": [26.02, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-7-6",
+                    "type": "cabinet-0.8m",
+                    "position": [26.69, 21.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-7-7",
+                    "type": "plant-pot",
+                    "position": [26.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-8-1",
+                    "type": "counter-1.6m",
+                    "position": [28.5, 23.39],
+                    "rotation": 180,
+                    "length": 1.4
+                },
+                {
+                    "id": "D-8-2",
+                    "type": "display-column",
+                    "position": [29.64, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-8-3",
+                    "type": "shelf-1.2m",
+                    "position": [27.62, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-8-4",
+                    "type": "shelf-1.2m",
+                    "position": [28.82, 21.28],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-8-5",
+                    "type": "shelf-1.2m",
+                    "position": [29.72, 22.12],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-8-6",
+                    "type": "plant-pot",
+                    "position": [29.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-1",
+                    "type": "counter-1.6m",
+                    "position": [32.08, 23.39],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-2",
+                    "type": "brochure-rack",
+                    "position": [30.26, 23.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-3",
+                    "type": "cabinet-0.8m",
+                    "position": [30.42, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-4",
+                    "type": "cabinet-0.8m",
+                    "position": [31.22, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-5",
+                    "type": "cabinet-0.8m",
+                    "position": [32.02, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-9-6",
+                    "type": "cabinet-0.8m",
+                    "position": [32.69, 21.92],
+                    "rotation": 270
+                },
+                {
+                    "id": "D-9-7",
+                    "type": "plant-pot",
+                    "position": [32.68, 21.32],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-10-1",
+                    "type": "counter-1.6m",
+                    "position": [35.39, 23.08],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-10-2",
+                    "type": "brochure-rack",
+                    "position": [35.65, 21.26],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-10-3",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 23.58],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-10-4",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 22.78],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-10-5",
+                    "type": "cabinet-0.8m",
+                    "position": [33.31, 21.98],
+                    "rotation": 90
+                },
+                {
+                    "id": "D-10-6",
+                    "type": "cabinet-0.8m",
+                    "position": [33.92, 21.31],
+                    "rotation": 180
+                },
+                {
+                    "id": "D-10-7",
+                    "type": "plant-pot",
+                    "position": [33.32, 21.32],
+                    "rotation": 90
+                },
+                {
+                    "id": "sponsor-1",
+                    "type": "counter-1.6m",
+                    "position": [44, 8.39],
+                    "rotation": 180,
+                    "length": 4
+                },
+                {
+                    "id": "sponsor-2",
+                    "type": "brochure-rack",
+                    "position": [47.74, 8.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-3",
+                    "type": "display-column",
+                    "position": [40.36, 8.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-4",
+                    "type": "sofa-2m",
+                    "position": [42.57, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-5",
+                    "type": "plant-pot",
+                    "position": [41.27, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-6",
+                    "type": "plant-pot",
+                    "position": [43.87, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-7",
+                    "type": "table-cafe-0.7m",
+                    "position": [46.8, 6],
+                    "rotation": 180
+                },
+                {
+                    "id": "sponsor-8",
+                    "type": "stool",
+                    "position": [47.3, 6],
+                    "rotation": 270
+                },
+                {
+                    "id": "sponsor-9",
+                    "type": "stool",
+                    "position": [46.3, 6],
+                    "rotation": 90
+                },
+                {
+                    "id": "partner-1",
+                    "type": "counter-1.6m",
+                    "position": [55.32, 8.39],
+                    "rotation": 180,
+                    "length": 4
+                },
+                {
+                    "id": "partner-2",
+                    "type": "display-column",
+                    "position": [57.64, 8.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-3",
+                    "type": "brochure-rack",
+                    "position": [50.26, 8.65],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-4",
+                    "type": "sofa-2m",
+                    "position": [52.57, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-5",
+                    "type": "plant-pot",
+                    "position": [51.27, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-6",
+                    "type": "plant-pot",
+                    "position": [53.87, 4.475],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-7",
+                    "type": "table-cafe-0.7m",
+                    "position": [56.8, 6],
+                    "rotation": 180
+                },
+                {
+                    "id": "partner-8",
+                    "type": "stool",
+                    "position": [57.3, 6],
+                    "rotation": 270
+                },
+                {
+                    "id": "partner-9",
+                    "type": "stool",
+                    "position": [56.3, 6],
                     "rotation": 90
                 }
             ]

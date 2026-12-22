@@ -8,6 +8,23 @@ export interface Placement {
     angle: number;
 }
 
+/** A Wall as a segment: where its two ends are, and how thick it is. */
+export interface WallSegment {
+    a: Vec2;
+    b: Vec2;
+    thickness: number;
+}
+
+/** Each Wall on the Level as a segment; a Wall whose Wall Nodes are missing is left out. */
+export function wallSegments(level: Level): WallSegment[] {
+    const nodes = new Map(level.wallNodes.map((n) => [n.id, n.position]));
+    return level.walls.flatMap((wall) => {
+        const a = nodes.get(wall.a);
+        const b = nodes.get(wall.b);
+        return a && b ? [{ a, b, thickness: wall.thickness }] : [];
+    });
+}
+
 /** Where an Opening is on its Level, or null if its Wall or Wall Nodes are missing. */
 export function resolveOpening(level: Level, opening: Opening): Placement | null {
     if (opening.host === 'free') return { position: opening.position, angle: opening.angle };

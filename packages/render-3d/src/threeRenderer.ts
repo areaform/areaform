@@ -1,7 +1,14 @@
 // Thin Three.js adapter (ADR-0007): uploads the meshes from buildLevelMeshes and wires up
 // OrbitControls. What to draw is decided in the tested pure layers (meshes.ts, view.ts, sync.ts).
 // It is loaded on demand by createRenderer3D, so Three.js stays out of the bundle until then.
-import type { AreaformDocument, ElementRef, Id, Vec2, Viewpoint } from '@areaform/core';
+import {
+    containsPoint,
+    type AreaformDocument,
+    type ElementRef,
+    type Id,
+    type Vec2,
+    type Viewpoint,
+} from '@areaform/core';
 import {
     contentLabelResolver,
     cooperativeTouch,
@@ -18,8 +25,10 @@ import {
     Color,
     CustomBlending,
     DirectionalLight,
+    DynamicDrawUsage,
     Group,
     HemisphereLight,
+    InstancedBufferAttribute,
     InstancedMesh,
     Matrix4,
     Mesh,
@@ -42,17 +51,26 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import {
-    CUT_BEYOND,
-    CUT_SOFTNESS,
+    CUT_AMOUNT,
+    CUT_DECLARATIONS,
     cutawayOf,
-    KERB_HEIGHT,
     readability,
+    toKerb,
     wallCut,
+    type CutUniforms,
 } from './cutaway.ts';
 import { createObjectModels } from './objectModels.ts';
 import { objectInstances } from './objects.ts';
+import {
+    NO_STRETCH,
+    repeatOffsets,
+    STRETCH_DECLARATIONS,
+    STRETCH_VERTEX,
+    stretchAttribute,
+} from './stretch.ts';
 import { buildLevelLabels, buildStopIcons } from './floorLabels.ts';
 import { createLabelLayer } from './labelLayer.ts';
+import { buildFasciaLabels } from './stands.ts';
 import { buildLevelMeshes, type LevelMeshes, type MeshData, type Rgb } from './meshes.ts';
 import type { FloorLine, Renderer3D, Renderer3DEvents, Renderer3DOptions } from './renderer.ts';
 import { createPicker, type WallCut } from './picking.ts';
@@ -233,7 +251,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     // Walls between the camera and the plan go down to a kerb when the camera is tilted and near
     // (cutaway.ts), worked out per vertex from its Wall's middle, so moving the camera never
     // rebuilds anything.
-    const cut = {
+    const cut: CutUniforms = {
         cutTarget: { value: new Vector2() },
         cutDirection: { value: new Vector2(0, -1) },
         cutAmount: { value: 0 },
@@ -242,7 +260,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     wallMaterial.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, cut);
         shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', CUT_DECLARATIONS)
+            .replace('#include <common>', `#include <common>\n${CUT_DECLARATIONS}`)
             .replace('#include <begin_vertex>', CUT_VERTEX);
     };
     // Window glass: see-through, cut away with its Wall (ADR-0037).
@@ -268,7 +286,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     wallShadowMaterial.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, cut);
         shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', CUT_DECLARATIONS)
+            .replace('#include <common>', `#include <common>\n${CUT_DECLARATIONS}`)
             .replace('#include <color_vertex>', CUT_FADE);
     };
 
@@ -286,15 +304,47 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     objectMaterial.onBeforeCompile = (shader) => {
         shader.uniforms['objectGrow'] = objectGrow;
         shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', OBJECT_DECLARATIONS)
-            .replace('#include <begin_vertex>', OBJECT_VERTEX)
+            .replace('#include <common>', OBJECT_DECLARATIONS + STRETCH_DECLARATIONS)
+            .replace('#include <begin_vertex>', OBJECT_VERTEX + STRETCH_VERTEX)
             .replace('#include <color_vertex>', OBJECT_COLOR);
     };
     const objectGroup = new Group();
     scene.add(objectGroup);
+    /**
+     * Each model's per-instance stretch buffer, kept on its geometry and grown as needed, so
+     * redrawing makes no new buffers; an instance past a mesh's count is never drawn. The geometry
+     * belongs to `objectModels`, whose `dispose` frees it with this buffer.
+     */
+    const stretchBufferOn = (geometry: BufferGeometry, count: number) => {
+        const current = geometry.getAttribute('objectStretch') as
+            InstancedBufferAttribute | undefined;
+        if (current && current.count >= count) return current;
+        const attribute = new InstancedBufferAttribute(
+            new Float32Array(Math.max(16, 2 ** Math.ceil(Math.log2(count))) * 3),
+            3,
+        );
+        attribute.setUsage(DynamicDrawUsage);
+        geometry.setAttribute('objectStretch', attribute);
+        return attribute;
+    };
     const clearObjects = () => {
         for (const child of objectGroup.children) (child as InstancedMesh).dispose();
         objectGroup.clear();
+    };
+    /** One instanced mesh of a Type's repeated part (ADR-0044): its copies, none stretched. */
+    const repeatMesh = (geometry: BufferGeometry, copies: RepeatCopy[]) => {
+        const mesh = new InstancedMesh(geometry, objectMaterial, copies.length);
+        mesh.renderOrder = OBJECT_ORDER;
+        const stretchBuffer = stretchBufferOn(geometry, copies.length);
+        const colour = new Color();
+        copies.forEach((copy, i) => {
+            mesh.setMatrixAt(i, copy.matrix);
+            mesh.setColorAt(i, colour.setRGB(...copy.accent));
+            stretchBuffer.setXYZ(i, ...NO_STRETCH);
+        });
+        stretchBuffer.needsUpdate = true;
+        mesh.computeBoundingSphere();
+        return mesh;
     };
     const objectModels = createObjectModels(
         theme3d,
@@ -328,14 +378,32 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             if (!geometry) continue;
             const mesh = new InstancedMesh(geometry, objectMaterial, instances.length);
             mesh.renderOrder = OBJECT_ORDER;
+            if (!geometry.boundingBox) geometry.computeBoundingBox();
+            const { min, max } = geometry.boundingBox!;
+            const stretchBuffer = stretchBufferOn(geometry, instances.length);
+            let longest = 0;
+            const copies: RepeatCopy[] = [];
             instances.forEach((instance, i) => {
                 turn.setFromAxisAngle(up, instance.angle);
                 matrix.compose(new Vector3(...instance.position), turn, one);
                 mesh.setMatrixAt(i, matrix);
                 mesh.setColorAt(i, accent.setRGB(...instance.accent));
+                const stretch = stretchAttribute(instance.stretch, [min.x, max.x]);
+                stretchBuffer.setXYZ(i, ...stretch);
+                longest = Math.max(longest, stretch[0]);
+                for (const x of repeatOffsets(stretch, instance.stretch?.repeat ?? 0))
+                    copies.push({
+                        matrix: matrix.clone().multiply(new Matrix4().makeTranslation(x, 0, 0)),
+                        accent: instance.accent,
+                    });
             });
+            stretchBuffer.needsUpdate = true;
             mesh.computeBoundingSphere();
+            // Culling must see the longest instance whole, past the model's own ends.
+            mesh.boundingSphere!.radius += longest / 2;
             objectGroup.add(mesh);
+            const repeat = objectModels.repeatOf(typeId);
+            if (repeat && copies.length > 0) objectGroup.add(repeatMesh(repeat, copies));
         }
         dirty = true;
     };
@@ -350,6 +418,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         color: parse,
         haloPx: theme3d.labelHalo?.width ?? theme.labelHalo.width,
         ...(options.namesThrough === false && { behind: 0 }),
+        cut,
     });
     /** The names shown now, for `restyle` to colour their halos. */
     let shownLabels: Group | null = null;
@@ -371,21 +440,15 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                 group.add(obstacles);
             }
             group.add(new Mesh(geometryOf(meshes.marks), markMaterial));
-            const walls = geometryOf(meshes.walls);
-            walls.setAttribute('anchor', new BufferAttribute(meshes.walls.anchors, 2));
-            group.add(new Mesh(walls, wallMaterial));
+            group.add(new Mesh(anchoredGeometry(meshes.walls), wallMaterial));
             if (meshes.glass.positions.length > 0) {
-                const glass = geometryOf(meshes.glass);
-                glass.setAttribute('anchor', new BufferAttribute(meshes.glass.anchors, 2));
-                const panes = new Mesh(glass, glassMaterial);
+                const panes = new Mesh(anchoredGeometry(meshes.glass), glassMaterial);
                 // After the Walls, the floor and the shadows on it, so they all show through it.
                 panes.renderOrder = PANE_ORDER;
                 group.add(panes);
             }
             if (meshes.shadows.walls.positions.length > 0) {
-                const bands = geometryOf(meshes.shadows.walls);
-                bands.setAttribute('anchor', new BufferAttribute(meshes.shadows.walls.anchors, 2));
-                const band = new Mesh(bands, wallShadowMaterial);
+                const band = new Mesh(anchoredGeometry(meshes.shadows.walls), wallShadowMaterial);
                 band.renderOrder = SHADOW_ORDER;
                 group.add(band);
             }
@@ -406,9 +469,20 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                       })
                     : []),
                 ...buildStopIcons(doc, level, { theme, theme3d }),
+                // A stand's name on its fasciae is part of the stand: shown without floor names too.
+                ...buildFasciaLabels(level, {
+                    color: theme3d.label ?? theme.label.fill ?? '#2b2b29',
+                    plinths,
+                    ...(resolver && { labelResolver: resolver }),
+                }),
             ]);
             group.add(labels);
-            const picker = createPicker(doc, level, { theme3d, doorHeight }, meshes.wallPieces);
+            const picker = createPicker(
+                doc,
+                level,
+                { theme3d, doorHeight, plinths },
+                meshes.wallPieces,
+            );
             return { group, labels, bounds: meshes.bounds, picker };
         },
         ({ group, labels }) => {
@@ -432,6 +506,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         }
         zones = null;
     };
+    /** Booths a host hides now, by id: their stands, hidden with them, stop no ray. */
+    let hiddenBooths = new Set<string>();
     const restyle = () => {
         clearZones();
         // Objects take their Zone's look; they are drawn after the frame that shows the plan.
@@ -446,22 +522,34 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             highlight: highlighted,
             focus: focused,
             plinths,
+            theme3d,
+            shadows,
         });
+        const lookOf = zoneLooks(level, {
+            theme: themeWithCategories(theme, doc!),
+            ...(styleResolver && { styleResolver }),
+            highlight: highlighted,
+            focus: focused,
+        });
+        hiddenBooths = new Set(
+            level.zones
+                .filter((z) => z.stand && (lookOf(z).style.opacity ?? 1) <= 0)
+                .map((z) => z.id),
+        );
         if (shownLabels) {
             // Each name's halo in its Zone's colour as drawn on the floor now.
             const floor = theme3d.floor ?? theme.outline.fill ?? '#ffffff';
             const fixed = theme3d.labelHalo?.color ?? theme.labelHalo.color;
-            const lookOf = zoneLooks(level, {
-                theme: themeWithCategories(theme, doc!),
-                ...(styleResolver && { styleResolver }),
-                highlight: highlighted,
-                focus: focused,
-            });
             const byId = new Map(level.zones.map((z) => [z.id, z]));
             labelLayer.setHalos(shownLabels, (id) => {
                 const zone = byId.get(id);
                 if (!zone) return undefined;
                 return parse(fixed ?? drawnZoneColor(lookOf(zone).style, floor));
+            });
+            // A stand's names are as strong as its booth is drawn: hidden or faded with it.
+            labelLayer.setFasciaOpacity(shownLabels, (id) => {
+                const zone = byId.get(id);
+                return zone ? (lookOf(zone).style.opacity ?? 1) : 0;
             });
         }
         zones = new Group();
@@ -470,6 +558,10 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         glass.renderOrder = 1;
         zones.add(glass);
         for (const outline of layer.outlines) zones.add(outlineOf(outline, pixelRatio));
+        // Stands (ADR-0043) go down in the cutaway as Walls do.
+        if (layer.stands.positions.length > 0) {
+            zones.add(new Mesh(anchoredGeometry(layer.stands), wallMaterial));
+        }
         scene.add(zones);
         dirty = true;
     };
@@ -685,6 +777,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
         const found = picker(
             { origin: origin.toArray(), direction: direction.toArray() },
             wallCutNow(),
+            (id) => hiddenBooths.has(id),
         );
         // Off into the sky there is no plan point: the one the camera looks at stands in.
         return {
@@ -928,8 +1021,15 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             const direction: Vec3 = [x - origin[0], height - origin[1], -y - origin[2]];
             const length = Math.hypot(...direction);
             // What stands within a hand of the point, e.g. the booth a pin is at the edge of,
-            // does not hide it.
-            const { distance } = picker({ origin, direction }, wallCutNow(true));
+            // does not hide it; nor does the stand of a booth the point is in, so a booth's own
+            // pin shows over its panels and fascia.
+            const inside = new Set(
+                (currentLevel()?.zones ?? [])
+                    .filter((z) => z.stand && containsPoint(z.shape, [x, y]))
+                    .map((z) => z.id),
+            );
+            const through = (id: string) => hiddenBooths.has(id) || inside.has(id);
+            const { distance } = picker({ origin, direction }, wallCutNow(true), through);
             return distance * length < length - HIDDEN_SLACK;
         },
         getCamera,
@@ -1073,6 +1173,12 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
 }
 
+/** A copy of a Type's repeated part: where it stands and its Object's accent. */
+interface RepeatCopy {
+    matrix: Matrix4;
+    accent: Rgb;
+}
+
 const OBJECT_DECLARATIONS = /* glsl */ `
     #include <common>
     attribute float objectAccent;
@@ -1092,30 +1198,15 @@ const OBJECT_COLOR = /* glsl */ `
     #endif
 `;
 
-const CUT_DECLARATIONS = /* glsl */ `
-    #include <common>
-    attribute vec2 anchor;
-    uniform vec2 cutTarget;
-    uniform vec2 cutDirection;
-    uniform float cutAmount;
-`;
-
 /** How near in front of a point something may stand without hiding it, metres. */
 const HIDDEN_SLACK = 0.3;
-
-// As wallCut in cutaway.ts: how far down a whole Wall goes, 0–1, by how much nearer its middle is
-// than CUT_BEYOND past the target. Declares `cut` for what follows it.
-const CUT_AMOUNT = /* glsl */ `
-    float depth = dot(anchor - cutTarget, cutDirection) - ${CUT_BEYOND.toFixed(1)};
-    float cut = cutAmount * (1.0 - smoothstep(-${CUT_SOFTNESS.toFixed(1)}, ${CUT_SOFTNESS.toFixed(1)}, depth));
-`;
 
 // The Wall goes down to its kerb.
 const CUT_VERTEX = /* glsl */ `
     #include <begin_vertex>
     {
         ${CUT_AMOUNT}
-        transformed.y = mix(transformed.y, min(transformed.y, ${KERB_HEIGHT.toFixed(2)}), cut);
+        ${toKerb('transformed.y')}
     }
 `;
 
@@ -1160,6 +1251,13 @@ function geometryOf(data: MeshData): BufferGeometry {
     geometry.setAttribute('normal', new BufferAttribute(data.normals, 3));
     geometry.setAttribute('color', new BufferAttribute(data.colors, 4));
     geometry.computeBoundingSphere();
+    return geometry;
+}
+
+/** As `geometryOf`, with each vertex's anchor, for what the cutaway lowers. */
+function anchoredGeometry(data: Required<MeshData>): BufferGeometry {
+    const geometry = geometryOf(data);
+    geometry.setAttribute('anchor', new BufferAttribute(data.anchors, 2));
     return geometry;
 }
 

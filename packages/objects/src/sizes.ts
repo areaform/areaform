@@ -1,11 +1,14 @@
 // Written by scripts/footprints.ts from the models; do not edit by hand.
 export const SIZES: Record<string, { footprint: [number, number]; height: number }> = {
     'basket-eggs': { footprint: [0.5, 0.48], height: 0.5 },
+    'brochure-rack': { footprint: [0.4, 0.4], height: 1.5 },
     'cabinet-0.8m': { footprint: [0.8, 0.46], height: 0.75 },
     'chair-cafe': { footprint: [0.44, 0.47], height: 0.84 },
     'chair-office': { footprint: [0.54, 0.57], height: 0.95 },
     'counter-1.6m': { footprint: [1.64, 0.62], height: 1.3 },
+    'counter-bar-1.6m': { footprint: [1.6, 0.6], height: 1.05 },
     'desk-1.6m': { footprint: [1.6, 0.8], height: 0.75 },
+    'display-column': { footprint: [0.6, 0.4], height: 2.2 },
     'egg-easter': { footprint: [0.76, 0.76], height: 1.16 },
     gifts: { footprint: [0.81, 0.45], height: 0.59 },
     'heart-frame': { footprint: [2, 0.5], height: 1.89 },

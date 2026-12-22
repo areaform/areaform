@@ -33,7 +33,14 @@ import {
     shapeArea,
     type ShapedRef,
 } from '../interaction/shapeEdit.ts';
-import { formatArea, formatDecimal, formatSize, parseDecimal } from '../interaction/units.ts';
+import { withLength } from '../interaction/objectLength.ts';
+import {
+    formatArea,
+    formatDecimal,
+    formatSize,
+    parseDecimal,
+    toInputValue,
+} from '../interaction/units.ts';
 import { CategoryList } from './CategoryList.tsx';
 import { TranslatableField, translatableCaption } from './LanguagesPanel.tsx';
 import { CommitInput } from './CommitInput.tsx';
@@ -41,6 +48,8 @@ import { HereValue, type HereLink } from './HereValue.tsx';
 import type { InnerSpaceSource } from '../document/innerSpaces.ts';
 import { InsidePanel } from './InsidePanel.tsx';
 import { FurnishPanel } from './FurnishPanel.tsx';
+import { StandPanel, StandsForSelection } from './StandPanel.tsx';
+import { execInOneStep } from '../document/oneStep.ts';
 import { Picture } from './CataloguePanel.tsx';
 import { objectTypeName, useI18n } from './i18n.ts';
 import { LengthCaption, LengthInput, useUnits } from './LengthInput.tsx';
@@ -87,6 +96,7 @@ export function PropertiesPanel({
             <>
                 {count}
                 <ZoneFlags editor={editor} levelId={level.id} zones={zones} />
+                <StandsForSelection editor={editor} level={level} zones={zones} />
             </>
         );
     }
@@ -365,17 +375,16 @@ type ZoneFlag = 'restricted' | 'walkAround';
 /** Restricted and Walk-around for several selected Zones at once, each change one undo step. */
 function ZoneFlags({ editor, levelId, zones }: { editor: Editor; levelId: string; zones: Zone[] }) {
     const i18n = useI18n();
-    const set = (flag: ZoneFlag, on: boolean) => {
-        const tx = editor.begin();
-        for (const zone of zones)
-            tx.exec({
+    const set = (flag: ZoneFlag, on: boolean) =>
+        execInOneStep(
+            editor,
+            zones.map((zone) => ({
                 type: 'zone.update',
                 levelId,
                 zoneId: zone.id,
                 changes: { [flag]: on || undefined },
-            });
-        tx.commit();
-    };
+            })),
+        );
     return (
         <dl className="af-props">
             {(['restricted', 'walkAround'] as const).map((flag) => (
@@ -454,6 +463,7 @@ function ZoneProperties({
 }) {
     const update = (changes: ZoneChanges) =>
         editor.exec({ type: 'zone.update', levelId, zoneId: zone.id, changes });
+    const level = doc.levels.find((l) => l.id === levelId);
     const suggestions = useId();
     const fill =
         zone.style?.fill ??
@@ -534,6 +544,10 @@ function ZoneProperties({
                 presets={presets}
                 source={innerSpaces}
             />
+            {/* An exhibition stand built from the booth's outline (ADR-0043). */}
+            {level && (
+                <StandPanel editor={editor} controller={controller} level={level} zone={zone} />
+            )}
             {/* Furniture for the Zone's Category, proposed on the plan (ADR-0040 update: Furnish). */}
             <FurnishPanel controller={controller} doc={doc} zone={zone} />
             <dt>{i18n.t('props.fill')}</dt>
@@ -626,8 +640,9 @@ function ShapeSize({ shape, onReshape }: { shape: Shape; onReshape: (shape: Shap
 }
 
 /**
- * An Object (ADR-0040): its Type's name in the interface language, its size, and its
- * rotation in degrees, with quarter turns about its centre (R and Shift+R do the same).
+ * An Object (ADR-0040): its Type's name in the interface language, its size, its length to type
+ * for a Type that stretches (ADR-0044; its centre stays), and its rotation in degrees, with
+ * quarter turns about its centre (R and Shift+R do the same).
  */
 function ObjectProperties({
     editor,
@@ -642,7 +657,7 @@ function ObjectProperties({
     const units = useUnits();
     const type = objectType(object.type);
     const name = type && objectTypeName(type, i18n);
-    const [width, depth] = footprintOf(object.type);
+    const [width, depth] = footprintOf(object);
     const turnTo = (rotation: number) =>
         editor.exec({ type: 'object.update', levelId, objectId: object.id, changes: { rotation } });
     return (
@@ -657,6 +672,34 @@ function ObjectProperties({
                 <dd>{name ?? i18n.t('props.objectUnknown', { type: object.type })}</dd>
                 <dt>{i18n.t('props.size')}</dt>
                 <dd>{formatSize(width, depth, units, i18n)}</dd>
+                {type?.stretch && (
+                    <>
+                        <LengthCaption name={i18n.t('props.length')} />
+                        <dd>
+                            <div className="af-row">
+                                <LengthInput
+                                    metres={width}
+                                    label={i18n.t('props.length')}
+                                    range={type.stretch}
+                                    onCommit={(length) => {
+                                        const changes = withLength(object, length);
+                                        if (changes)
+                                            editor.exec({
+                                                type: 'object.update',
+                                                levelId,
+                                                objectId: object.id,
+                                                changes,
+                                            });
+                                    }}
+                                />
+                                <span className="af-muted">
+                                    {toInputValue(type.stretch.min, units, i18n)}–
+                                    {toInputValue(type.stretch.max, units, i18n)}
+                                </span>
+                            </div>
+                        </dd>
+                    </>
+                )}
                 <dt>{i18n.t('props.rotation')}</dt>
                 <dd>
                     <CommitInput

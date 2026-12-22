@@ -213,6 +213,19 @@ describe('hitTest Objects', () => {
         });
     });
 
+    it('picks an Object of its own length all along it (ADR-0044)', () => {
+        const { doc, G } = expo();
+        const editor = createEditor(doc);
+        // A counter 3 m long at (20, 20): 1.4 m from its middle is past its Type's 1.64 m.
+        editor.exec({
+            type: 'object.add',
+            levelId: G,
+            object: { id: 'c', type: 'counter-1.6m', position: [20, 20], rotation: 0, length: 3 },
+        });
+        const hit = hitTest(editor.getDocument(), G, [21.4, 20], 0.01, { objects: true });
+        expect(hit).toEqual({ kind: 'object', id: 'c', levelId: G });
+    });
+
     it('picks a turned Object by its own shape, not the box round it', () => {
         const { doc, G } = expo();
         const editor = createEditor(doc);

@@ -690,7 +690,7 @@ describe('createServer', () => {
             const dry = await call('furnish_zone', { levelId, zoneId: 'room', dryRun: true });
             expect(dry.body).toEqual({
                 rule: 'meeting-room',
-                adds: { 'table-meeting-2.4m': 1, 'chair-office': 6 },
+                adds: { 'table-meeting-2.4m': 1, 'chair-office': 14 },
                 replaces: [],
             });
             const done = await call('furnish_zone', { levelId, zoneId: 'room' });
@@ -699,14 +699,14 @@ describe('createServer', () => {
             expect(diagnostics.filter((d) => d.code.startsWith('object'))).toEqual([]);
             const { body } = await call('get_document');
             const level = (body as { levels: { objects?: unknown[] }[] }).levels[0]!;
-            expect(level.objects).toHaveLength(7);
+            expect(level.objects).toHaveLength(15);
             const preview = (await client.callTool({
                 name: 'render_preview',
                 arguments: { width: 300 },
             })) as CallToolResult;
             const info = preview.content.find((c) => c.type === 'text');
             expect(JSON.parse(info?.type === 'text' ? info.text : '{}')).toMatchObject({
-                objectsDrawn: 7,
+                objectsDrawn: 15,
             });
         });
 
@@ -793,14 +793,14 @@ describe('createServer', () => {
                     {
                         zoneId: 'room2',
                         rule: 'meeting-room',
-                        adds: { 'table-meeting-2.4m': 1, 'chair-office': 6 },
+                        adds: { 'table-meeting-2.4m': 1, 'chair-office': 14 },
                         replaces: 0,
                     },
                 ],
                 skipped: [
                     { zoneId: 'wc', reason: expect.stringContaining('No Furnish rule') },
                     { zoneId: 'nope', reason: expect.stringContaining('No Zone "nope"') },
-                    { zoneId: 'room', reason: expect.stringContaining('already holds 7') },
+                    { zoneId: 'room', reason: expect.stringContaining('already holds 15') },
                 ],
             });
 
@@ -817,7 +817,7 @@ describe('createServer', () => {
             const level = (
                 (await call('get_document')).body as { levels: { objects?: unknown[] }[] }
             ).levels[0]!;
-            expect(level.objects).toHaveLength(14);
+            expect(level.objects).toHaveLength(30);
 
             const nothing = await call('furnish_zone', { levelId, zoneIds: ['wc'] });
             expect(nothing).toMatchObject({ isError: true });
@@ -832,7 +832,7 @@ describe('createServer', () => {
             expect(again.isError).toBe(true);
             expect(again.body.error).toContain('Ask the person');
             const replaced = await call('furnish_zone', { levelId, zoneId: 'room', replace: true });
-            expect((replaced.body.replaces as string[]).length).toBe(7);
+            expect((replaced.body.replaces as string[]).length).toBe(15);
 
             await call('apply_commands', {
                 commands: [

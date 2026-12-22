@@ -1,3 +1,4 @@
+import { withChanges } from '../commands/shared.ts';
 import { removedRefs, type ElementRef } from '../elements.ts';
 import { checkInvariants, type InvariantError } from '../checks/invariants.ts';
 import { isLanguageTag } from '../languages.ts';
@@ -17,7 +18,10 @@ export type LoadError =
     | { code: 'malformed'; path: string; expected: string }
     | InvariantError;
 
-/** One element removal made by `repair`, and the Invariant it fixed. */
+/**
+ * One fix made by `repair`, and the Invariant it fixed: the elements it removed, if any (some fixes
+ * drop a setting instead, such as a stand off its Zone).
+ */
 export interface Repair {
     error: InvariantError;
     removed: ElementRef[];
@@ -119,6 +123,17 @@ function repairOne(doc: AreaformDocument, error: InvariantError): AreaformDocume
             return removeLast(doc, error.id);
         case 'too-few-stops':
             return removeLast(doc, error.id);
+        case 'invalid-stand':
+            // The booth stays; only its stand goes.
+            return {
+                ...doc,
+                levels: doc.levels.map((level) => ({
+                    ...level,
+                    zones: level.zones.map((zone) =>
+                        zone.id === error.id ? withChanges(zone, { stand: undefined }) : zone,
+                    ),
+                })),
+            };
         case 'invalid-shape':
             // A Level's Outline is the Level itself; dropping a whole Level is too destructive.
             return doc.levels.some((level) => level.id === error.id)

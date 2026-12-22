@@ -10,13 +10,15 @@ import type {
     Underlay,
     Vec2,
 } from '@areaform/core';
+import { footprintOf } from '@areaform/objects';
 import type { OverlayItem } from '@areaform/render-2d';
 import { hitTest, objectAt, zoneLabelBoxes } from '@areaform/render-2d';
+import { dragObjectEnd, objectEnds, type ObjectEnd } from '../interaction/objectLength.ts';
 import { placeObject } from '../interaction/objectPlacement.ts';
 import type { PointerInput } from '../interaction/controller.ts';
 import type { SnapResult } from '../interaction/snap.ts';
 import { boxesOverlap, dimensionLabels, overlayLabelBox } from '../interaction/dimensions.ts';
-import { formatSize } from '../interaction/units.ts';
+import { formatLength, formatSize } from '../interaction/units.ts';
 import {
     flipDoorCommands,
     moveCommand,
@@ -106,6 +108,16 @@ type Gesture =
           /** Which corner, counter-clockwise from the image's bottom-left, as `underlayCorners`. */
           corner: number;
           tx: Transaction;
+      }
+    | {
+          kind: 'length';
+          /** The Object when the drag began; every step is worked out from it. */
+          start: PlacedObject;
+          end: ObjectEnd;
+          from: Vec2;
+          /** Whether the pointer has gone far enough to be a drag, not a click that slipped. */
+          dragging: boolean;
+          tx: Transaction;
       };
 
 /** How far (screen px) the pointer must travel before a press becomes a drag. */
@@ -115,9 +127,11 @@ const HANDLE_PX = 24;
 const ROTATE_STEP = Math.PI / 12; // 15°
 /** Edges shorter than this on screen (px) show no midpoint handle. */
 const MIDPOINT_MIN_PX = 24;
+/** Objects shorter than this on screen (px) show no end handles: they would cover the Object. */
+const OBJECT_ENDS_MIN_PX = 40;
 /** The smallest an Underlay is resized to: its longer side, metres. */
 const UNDERLAY_MIN_SIDE = 1;
-/** How far (screen px) the size label sits below the pointer while an Underlay is resized. */
+/** How far (screen px) the size label sits below the pointer while something is resized. */
 const SIZE_LABEL_PX = 20;
 
 const activeHandle = { stroke: '#ff6a00', fill: '#ff6a00', strokeWidth: 1.5 };
@@ -141,6 +155,9 @@ const midpointHandle = { stroke: '#2f6fdb', fill: '#ffffff', strokeWidth: 1 };
  * A lone unlocked Underlay shows a handle on each corner: dragging one resizes the image, keeping
  * its proportions and the opposite corner in place (Alt: the centre), never below 1 m on its
  * longer side. Esc during any drag puts things back as they were.
+ *
+ * A lone Object of a Type that stretches (ADR-0044) shows a handle on each end: dragging one makes
+ * it whole grid steps long (Alt: any length), within its Type's range, the other end staying.
  */
 export function createSelectTool(
     ctx: ToolContext,
@@ -267,11 +284,10 @@ export function createSelectTool(
             kind: 'vertex',
             style: picked ? activeHandle : snapMarker,
         }));
-    const wallEndAt = (point: Vec2) =>
-        wallEnds().some(
-            ({ position }) =>
-                Math.hypot(position[0] - point[0], position[1] - point[1]) <= ctx.hitTolerance(),
-        );
+    /** Whether a handle at `position` is within reach of `point`. */
+    const reaches = (position: Vec2, point: Vec2) =>
+        Math.hypot(position[0] - point[0], position[1] - point[1]) <= ctx.hitTolerance();
+    const wallEndAt = (point: Vec2) => wallEnds().some(({ position }) => reaches(position, point));
     const underlayHandles = (): OverlayItem[] =>
         (resizable()?.corners ?? []).map((position) => ({
             type: 'marker',
@@ -294,6 +310,54 @@ export function createSelectTool(
             ? { underlay: target.underlay, corner: reach.corner, corners: target.corners }
             : null;
     };
+    /** The lone selected Object's ends, when its Type stretches and it is long enough on screen. */
+    const lengthEnds = () => {
+        const selection = ctx.selection();
+        const ref = selection.length === 1 ? selection[0]! : null;
+        if (ref?.kind !== 'object') return null;
+        const object = ctx.level().objects?.find((o) => o.id === ref.id);
+        if (!object || footprintOf(object)[0] * ctx.zoom() < OBJECT_ENDS_MIN_PX) return null;
+        return { object, ends: objectEnds(object) };
+    };
+    const lengthHandles = (): OverlayItem[] =>
+        (lengthEnds()?.ends ?? []).map(({ position }) => ({
+            type: 'marker',
+            position,
+            kind: 'edge',
+            style: midpointHandle,
+        }));
+    const lengthEndAt = (point: Vec2) => {
+        const target = lengthEnds();
+        const hit = target?.ends.find(({ position }) => reaches(position, point));
+        return target && hit ? { object: target.object, end: hit.end } : null;
+    };
+    const lengthTo = (gesture: Extract<Gesture, { kind: 'length' }>, input: PointerInput) => {
+        const { start, end, from, tx } = gesture;
+        const { grid } = ctx.editor.getDocument();
+        const changes = dragObjectEnd(
+            start,
+            end,
+            [input.point[0] - from[0], input.point[1] - from[1]],
+            grid.snap && !input.alt ? grid.step : undefined,
+        );
+        tx.exec({
+            type: 'object.update',
+            levelId: ctx.levelId(),
+            objectId: start.id,
+            changes,
+        });
+        const now = ctx.level().objects?.find((o) => o.id === start.id) ?? start;
+        const [length] = footprintOf(now);
+        ctx.setOverlay([
+            ...frame(),
+            {
+                type: 'label',
+                position: [input.point[0], input.point[1] - SIZE_LABEL_PX / ctx.zoom()],
+                text: formatLength(length, ctx.units(), ctx.i18n()),
+            },
+        ]);
+    };
+
     /** A diagonal resize cursor along the line from the image's centre to its corner, on screen. */
     const resizeCursor = (corners: Vec2[], corner: number) => {
         const [cx, cy] = [
@@ -523,6 +587,7 @@ export function createSelectTool(
             ...shapeHandles(),
             ...wallEndHandles(),
             ...underlayHandles(),
+            ...lengthHandles(),
         ];
     };
     const showFrame = () => ctx.setOverlay(frame());
@@ -609,6 +674,7 @@ export function createSelectTool(
                 rotation: object.rotation,
                 free: input.alt ?? false,
                 grid: ctx.editor.getDocument().grid,
+                ...(object.length !== undefined && { length: object.length }),
             });
             move.tx.exec({
                 type: 'object.update',
@@ -750,6 +816,18 @@ export function createSelectTool(
                 };
                 return;
             }
+            const lengthEnd = lengthEndAt(input.point);
+            if (lengthEnd) {
+                gesture = {
+                    kind: 'length',
+                    start: lengthEnd.object,
+                    end: lengthEnd.end,
+                    from: input.point,
+                    dragging: false,
+                    tx: ctx.editor.begin(),
+                };
+                return;
+            }
             const handle = handleAt(input.point);
             if (handle) {
                 gesture = startReshape(handle, input);
@@ -791,18 +869,29 @@ export function createSelectTool(
         pointerMove(input) {
             if (!gesture) {
                 const corner = underlayCornerAt(input.point);
+                const lengthEnd = corner ? null : lengthEndAt(input.point);
                 ctx.setCursor(
                     corner
                         ? resizeCursor(corner.corners, corner.corner)
-                        : wallEndAt(input.point)
-                          ? 'move'
-                          : null,
+                        : lengthEnd
+                          ? lengthCursor(lengthEnd.object.rotation)
+                          : wallEndAt(input.point)
+                            ? 'move'
+                            : null,
                 );
-                ctx.setHover(corner ? null : hitAt(input.point));
+                ctx.setHover(corner || lengthEnd ? null : hitAt(input.point));
                 return;
             }
             if (gesture.kind === 'scale') {
                 scaleTo(gesture, input);
+                return;
+            }
+            if (gesture.kind === 'length') {
+                const { from } = gesture;
+                const moved = Math.hypot(input.point[0] - from[0], input.point[1] - from[1]);
+                if (!gesture.dragging && moved < DRAG_PX / ctx.zoom()) return;
+                gesture.dragging = true;
+                lengthTo(gesture, input);
                 return;
             }
             if (gesture.kind === 'reshape') {
@@ -859,7 +948,8 @@ export function createSelectTool(
                 done.kind === 'move' ||
                 done.kind === 'rotate' ||
                 done.kind === 'reshape' ||
-                done.kind === 'scale'
+                done.kind === 'scale' ||
+                done.kind === 'length'
             ) {
                 if (done.kind === 'move') joinDropped(done);
                 done.tx.commit();
@@ -974,6 +1064,12 @@ export function createSelectTool(
             ctx.setCursor(null);
         },
     };
+}
+
+/** The resize cursor nearest an Object's own X, turned `rotation` degrees counter-clockwise. */
+function lengthCursor(rotation: number): string {
+    const cursors = ['ew-resize', 'nesw-resize', 'ns-resize', 'nwse-resize'];
+    return cursors[Math.round(rotation / 45) % 4]!;
 }
 
 /** How near, in degrees, an Object's turn catches the angle of a Wall (ADR-0040 update). */

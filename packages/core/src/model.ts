@@ -116,6 +116,11 @@ export interface PlacedObject {
      * a degree (ADR-0040 update 2026-12-08).
      */
     rotation: number;
+    /**
+     * Its length along its own X (its width at rotation 0), metres, for a Type that stretches
+     * (ADR-0044); the Type's own when absent. The catalogue gives each such Type its range.
+     */
+    length?: number;
 }
 
 /**
@@ -193,6 +198,17 @@ interface OpeningBase {
 /** Whether visitors pass through the Opening: every kind but a window (ADR-0037). */
 export const walksThrough = (opening: { kind: OpeningKind }): boolean => opening.kind !== 'window';
 
+/** Zone Categories people walk through: nothing but plants and small pieces stands in one. */
+export const WALKWAY_CATEGORIES: ReadonlySet<string> = new Set([
+    'aisle',
+    'corridor',
+    'mall',
+    'walkway',
+    'road',
+    'entrance',
+    'hall',
+]);
+
 export interface HostedOpening extends OpeningBase {
     host: 'wall';
     wallId: Id;
@@ -235,8 +251,39 @@ export interface Zone {
      */
     innerSpace?: InnerSpaceRef;
     style?: { fill?: string; stroke?: string; opacity?: number };
+    /** A stand built on it from its outline (ADR-0043): a booth's walls, posts and fascia. */
+    stand?: ZoneStand;
     data?: Record<string, unknown>;
 }
+
+/** A stand's sides switched by hand: by the index in `shape.outer` of the point each starts at, `true` open. */
+export type StandSides = Record<number, boolean>;
+
+/** A Zone's stand (ADR-0043): settings only; it is built from the Zone's outline when drawn. */
+export interface ZoneStand {
+    /** The style; `shell` (a shell scheme) only, for now. */
+    style: 'shell';
+    /**
+     * Sides switched by hand, by the index in `shape.outer` of the point each starts at: `true`
+     * open, `false` closed. A side not listed is worked out from its neighbours (`zoneSides`).
+     */
+    sides?: StandSides;
+    /** The text on its fascia; when absent, the booth's name as on the floor (a host's, else `label`). */
+    fascia?: string;
+    /** The height of its panels and posts, metres; `STAND_HEIGHT` when absent. */
+    height?: number;
+}
+
+/** A stand's height when it sets none, metres: what exhibitions rent (ADR-0043). */
+export const STAND_HEIGHT = 2.5;
+/** The lowest and highest a stand may be, metres. */
+export const MIN_STAND_HEIGHT = 1;
+export const MAX_STAND_HEIGHT = 6;
+/**
+ * How far in from a closed side a stand's posts reach, metres, its panels within them: furniture
+ * stands clear of this, and the 3D posts are this square (ADR-0043).
+ */
+export const STAND_DEPTH = 0.05;
 
 /** A Zone's Inner Space: which Space it is, and where its plan lies in the outer one. */
 export interface InnerSpaceRef {

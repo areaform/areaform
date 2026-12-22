@@ -209,6 +209,23 @@ describe('labelQuads', () => {
         expect([...q!.indices]).toEqual([0, 3, 2, 0, 2, 1]);
     });
 
+    it('stands a fascia name upright: its text direction and side kept per corner, none on the floor', () => {
+        const labels = [
+            label({ id: 'A', upright: { right: [0, 1], anchor: [4, 5] } }),
+            label({ id: 'B' }),
+        ];
+        const bitmaps = labels.map((l) => labelBitmap(l, 256));
+        const { places, pages } = packAtlas(bitmaps, 256);
+
+        const [q] = labelQuads(labels, bitmaps, places, pages, 256, color);
+
+        expect(q!.uprightIds).toEqual(['A', undefined]);
+        // Plan north is world −z.
+        expect([...q!.rights.slice(0, 12)]).toEqual([0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1]);
+        expect([...q!.anchors.slice(0, 2)]).toEqual([4, -5]);
+        expect([...q!.rights.slice(12)].every((v) => v === 0)).toBe(true);
+    });
+
     it("names each label's Zone for its halo, and leaves the halo blank until coloured", () => {
         const labels = [label({ id: 'A', halo: true }), label({ id: 'lift' })];
         const bitmaps = labels.map((l) => labelBitmap(l, 256));

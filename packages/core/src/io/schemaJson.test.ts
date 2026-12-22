@@ -109,6 +109,12 @@ const withEveryProperty = {
                     walkAround: true,
                     innerSpace: { space: 'sp_volt', fit: { x: 1, y: 1, rotation: 0.5 } },
                     style: { fill: '#eeeeee', stroke: '#333333', opacity: 0.8 },
+                    stand: {
+                        style: 'shell',
+                        sides: { 0: false, 2: true },
+                        fascia: 'Volt',
+                        height: 2.5,
+                    },
                     data: { exhibitorId: 42 },
                 },
             ],
@@ -139,7 +145,9 @@ const withEveryProperty = {
                     pause: 2,
                 },
             ],
-            objects: [{ id: 'X1', type: 'shelf-1.2m', position: [4, 2], rotation: 1 }],
+            objects: [
+                { id: 'X1', type: 'counter-1.6m', position: [4, 2], rotation: 1, length: 2.4 },
+            ],
         },
         {
             id: 'L2',

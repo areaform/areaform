@@ -44,6 +44,23 @@ export interface ObjectType {
     colors?: Partial<Record<FixedSlot, string>>;
     /** Small enough to stand where people pass (a pile of gifts): no Problem in a walkway. */
     walkway?: boolean;
+    /**
+     * How it is made to length (ADR-0044): only along its X, its middle stretched, its ends
+     * kept. An Object of it may have a `length` within `min` to `max`; without one it is
+     * `footprint[0]` long.
+     */
+    stretch?: Stretch;
+}
+
+/** How an Object Type is made to length (ADR-0044). */
+export interface Stretch {
+    /** Shortest and longest, metres. */
+    min: number;
+    max: number;
+    /** How far in from each end (−X, +X) the model keeps its shape, metres. */
+    ends: [number, number];
+    /** A part repeated along the middle (a pair of legs): every how many metres at most. */
+    repeat?: number;
 }
 
 /** The material slots a Type may fix the colour of; `accent` always takes the place's colour. */
@@ -57,8 +74,9 @@ type Entry = Omit<ObjectType, 'footprint' | 'height'>;
 const ENTRIES: Entry[] = [
     {
         id: 'desk-1.6m',
-        name: { en: 'Desk, 1.6 m', pl: 'Biurko, 1,6 m', uk: 'Стіл, 1,6 м', ru: 'Стол, 1,6 м' },
+        name: { en: 'Desk', pl: 'Biurko', uk: 'Стіл', ru: 'Стол' },
         group: 'tables',
+        stretch: { min: 1.2, max: 4.8, ends: [0.1, 0.1], repeat: 1.6 },
         description: {
             en: 'A desk for one person to work at. An office chair tucks under its front.',
             pl: 'Biurko do pracy dla jednej osoby. Krzesło biurowe wsuwa się pod jego przód.',
@@ -88,12 +106,13 @@ const ENTRIES: Entry[] = [
     {
         id: 'table-meeting-2.4m',
         name: {
-            en: 'Meeting table, 2.4 m',
-            pl: 'Stół konferencyjny, 2,4 m',
-            uk: 'Стіл для нарад, 2,4 м',
-            ru: 'Стол для переговоров, 2,4 м',
+            en: 'Meeting table',
+            pl: 'Stół konferencyjny',
+            uk: 'Стіл для нарад',
+            ru: 'Стол для переговоров',
         },
         group: 'tables',
+        stretch: { min: 1.6, max: 6, ends: [0.6, 0.6], repeat: 1.8 },
         description: {
             en: 'A table for meetings of six to eight, with chairs on both long sides.',
             pl: 'Stół na spotkania od sześciu do ośmiu osób, z krzesłami po obu dłuższych stronach.',
@@ -234,12 +253,13 @@ const ENTRIES: Entry[] = [
     {
         id: 'counter-1.6m',
         name: {
-            en: 'Counter, 1.6 m',
-            pl: 'Lada, 1,6 m',
-            uk: 'Прилавок, 1,6 м',
-            ru: 'Прилавок, 1,6 м',
+            en: 'Counter',
+            pl: 'Lada',
+            uk: 'Прилавок',
+            ru: 'Прилавок',
         },
         group: 'shop',
+        stretch: { min: 0.8, max: 4, ends: [0.06, 0.4] },
         description: {
             en: 'A counter to serve or pay at, in a shop, a café or on a stand.',
             pl: 'Lada do obsługi lub płatności: w sklepie, kawiarni lub na stoisku.',
@@ -247,6 +267,58 @@ const ENTRIES: Entry[] = [
             ru: 'Прилавок для обслуживания или оплаты: в магазине, кафе или на стенде.',
         },
         kinds: ['store', 'mall', 'cafe', 'exhibition'],
+    },
+    {
+        id: 'counter-bar-1.6m',
+        name: {
+            en: 'Bar counter',
+            pl: 'Lada barowa',
+            uk: 'Барна стійка',
+            ru: 'Барная стойка',
+        },
+        group: 'shop',
+        stretch: { min: 1, max: 4, ends: [0.08, 0.08] },
+        description: {
+            en: 'A high counter with a foot rail, for bar stools: in a café, at a bar or on a stand.',
+            pl: 'Wysoka lada z podnóżkiem, do hokerów: w kawiarni, przy barze lub na stoisku.',
+            uk: 'Висока стійка з підставкою для ніг, для барних стільців: у кав’ярні, барі чи на стенді.',
+            ru: 'Высокая стойка с подставкой для ног, для барных стульев: в кафе, баре или на стенде.',
+        },
+        kinds: ['cafe', 'exhibition', 'mall'],
+    },
+    {
+        id: 'display-column',
+        name: {
+            en: 'Display column',
+            pl: 'Kolumna reklamowa',
+            uk: 'Рекламна колона',
+            ru: 'Рекламная колонна',
+        },
+        group: 'shop',
+        description: {
+            en: 'A column with a screen and a band in the booth’s or shop’s colour, on a stand or at a shop door.',
+            pl: 'Kolumna z ekranem i pasem w kolorze stoiska lub sklepu: na stoisku lub przy wejściu do sklepu.',
+            uk: 'Колона з екраном і смугою в кольорі стенда чи магазину: на стенді чи біля входу в магазин.',
+            ru: 'Колонна с экраном и полосой в цвете стенда или магазина: на стенде или у входа в магазин.',
+        },
+        kinds: ['exhibition', 'mall', 'store'],
+    },
+    {
+        id: 'brochure-rack',
+        name: {
+            en: 'Brochure rack',
+            pl: 'Stojak na ulotki',
+            uk: 'Стійка для буклетів',
+            ru: 'Стойка для буклетов',
+        },
+        group: 'shop',
+        description: {
+            en: 'A zig-zag rack of leaflets for visitors to take, on a stand or at a reception.',
+            pl: 'Zygzakowaty stojak z ulotkami dla odwiedzających: na stoisku lub w recepcji.',
+            uk: 'Зигзагоподібна стійка з буклетами для відвідувачів: на стенді чи на рецепції.',
+            ru: 'Зигзагообразная стойка с буклетами для посетителей: на стенде или на ресепшене.',
+        },
+        kinds: ['exhibition', 'office', 'mall'],
     },
     {
         id: 'rack-clothes-1.2m',
@@ -501,10 +573,42 @@ export function typesFor(kind: string): { suited: ObjectType[]; others: ObjectTy
 /** The footprint and height an unknown Type is drawn with: a plain box (ADR-0040). */
 export const UNKNOWN_SIZE = { footprint: [0.6, 0.6] as [number, number], height: 0.75 };
 
-/** A Type's footprint, width and depth in metres before turning; the plain box for an unknown one. */
-export function footprintOf(typeId: string): [number, number] {
-    return objectType(typeId)?.footprint ?? UNKNOWN_SIZE.footprint;
+/**
+ * A footprint, width and depth in metres before turning: a Type's, by its id, the plain box for
+ * an unknown one; or an Object's, whose own `length` (ADR-0044) is its width when its Type
+ * stretches, kept within the Type's range. This is the one place the rule lives: a length a Type
+ * does not take, from an import or a save that did not check it, changes nothing.
+ */
+export function footprintOf(of: string | { type: string; length?: number }): [number, number] {
+    const typeId = typeof of === 'string' ? of : of.type;
+    const [width, depth] = objectType(typeId)?.footprint ?? UNKNOWN_SIZE.footprint;
+    const own = typeof of === 'string' || of.length === undefined ? undefined : of.length;
+    return [(own !== undefined && withinLength(typeId, own)) || width, depth];
 }
+
+/** The Types made to length (ADR-0044), in the catalogue's order. */
+export const STRETCHING_TYPES: readonly ObjectType[] = OBJECT_TYPES.filter((type) => type.stretch);
+
+/**
+ * Why `length` will not do for an Object of `typeId` (ADR-0044), in words an assistant learns
+ * from: its Type does not stretch, or it is out of the Type's range. Undefined when it will.
+ */
+export function lengthProblem(typeId: string, length: number): string | undefined {
+    const type = objectType(typeId);
+    if (!type?.stretch) return `${typeId} has one length; only ${stretchingTypes()} take a length`;
+    const { min, max } = type.stretch;
+    if (!(length >= min - 1e-9 && length <= max + 1e-9))
+        return `${typeId} is ${min}–${max} m long; ${length} m is out of range`;
+    return undefined;
+}
+
+/** `length` brought within `typeId`'s range, or undefined for a Type that does not stretch. */
+export function withinLength(typeId: string, length: number): number | undefined {
+    const stretch = objectType(typeId)?.stretch;
+    return stretch && Math.min(Math.max(length, stretch.min), stretch.max);
+}
+
+const stretchingTypes = () => STRETCHING_TYPES.map((type) => type.id).join(', ');
 
 /**
  * Where a Type's model is: `<base><id>.glb`, or without `base` the package's own `models/` file.

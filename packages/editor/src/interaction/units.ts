@@ -47,3 +47,20 @@ export function parseLength(text: string, units: DisplayUnits): number | undefin
     const inches = Number(match[2] ?? 0);
     return feet * METRES_PER_FOOT + inches * METRES_PER_INCH;
 }
+
+/**
+ * The length typed in a field, one step up or down, in metres: 0.1 m, or 1 ft in imperial units.
+ * Undefined when the text is not a length. Rounded to a millimetre or a thousandth of a foot, as
+ * the field shows it, so 0.3 less 0.1 three times is 0, not a hair above.
+ */
+export function stepLength(
+    text: string,
+    direction: 1 | -1,
+    units: DisplayUnits,
+): number | undefined {
+    const metres = parseLength(text, units);
+    if (metres === undefined) return undefined;
+    const unit = units === 'metric' ? 1 : METRES_PER_FOOT;
+    const step = units === 'metric' ? 0.1 : 1;
+    return Number((metres / unit + direction * step).toFixed(3)) * unit;
+}

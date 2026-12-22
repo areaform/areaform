@@ -3,23 +3,15 @@
 import { resolveOpening } from '../geometry/queries.ts';
 import { rectangle } from '../geometry/geometry.ts';
 import type { Level, Opening, Ring, Vec2 } from '../model.ts';
-import { walksThrough } from '../model.ts';
+import { walksThrough, WALKWAY_CATEGORIES } from '../model.ts';
+
+export { WALKWAY_CATEGORIES };
 
 /** Kept clear on either side of a door, from the Wall's face, metres. */
 export const DOOR_CLEAR = 1;
 /** Kept clear past each end of a door, beside its frame, metres. */
 const DOOR_SIDE_CLEAR = 0.2;
 
-/** Zone Categories people walk through: nothing but plants and small pieces stands in one. */
-export const WALKWAY_CATEGORIES: ReadonlySet<string> = new Set([
-    'aisle',
-    'corridor',
-    'mall',
-    'walkway',
-    'road',
-    'entrance',
-    'hall',
-]);
 /** Object groups that may stand in a walkway. */
 export const WALKWAY_OBJECT_GROUPS: ReadonlySet<string> = new Set(['plants']);
 

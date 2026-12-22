@@ -66,6 +66,15 @@ def start(model_id, plant=False):
     _state.clear()
     _state.update(show=show)
     _state.update(id=model_id, plant=plant, bm=bmesh.new(), scene=_scene(), colors=fixed_colors(model_id))
+    _state['main'] = _state['bm']
+
+
+def repeat():
+    """The parts added from here on are the model's repeated part (ADR-0044): a long Object gets
+    a copy of it every `stretch.repeat` metres along its middle. Model it centred on x = 0, as one
+    copy; it is its own object, named `repeat`, in the .glb, and the model at its own length shows
+    none."""
+    _state['bm'] = _state['repeat_bm'] = bmesh.new()
 
 
 def show_mode(on=True):
@@ -218,40 +227,51 @@ def inset(outline, d):
 
 
 def finish():
-    """The model as one object in the model scene, base centred on the pivot at z = 0."""
-    bm = _state['bm']
+    """The model as one object in the model scene, base centred on the pivot at z = 0; its
+    repeated part, if it has one, as a second object moved with it (`repeat_obj`). The repeated
+    part stands at x = 0 of the model as finished, so a model with one is built symmetric about
+    x = 0 (its centring moves nothing along X)."""
+    bm = _state['main']
+    rep = _state.get('repeat_bm')
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     xs = [v.co.x for v in bm.verts]
     ys = [v.co.y for v in bm.verts]
     shift = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(v.co.z for v in bm.verts))
-    for v in bm.verts:
-        v.co.x -= shift[0]
-        v.co.y -= shift[1]
-        v.co.z -= shift[2]
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    assert rep is None or abs(shift[0]) < 1e-4, 'a model with a repeated part is symmetric about x = 0'
+    for mesh_bm in (bm, rep) if rep else (bm,):
+        for v in mesh_bm.verts:
+            v.co.x -= shift[0]
+            v.co.y -= shift[1]
+            v.co.z -= shift[2]
+        bmesh.ops.recalc_face_normals(mesh_bm, faces=mesh_bm.faces)
     model_id = _state['id']
-    old_obj = bpy.data.objects.get(model_id)
+    # In a file of many models (show mode) each repeated part is named after its model; `export`
+    # names it `repeat`, as the .glb needs.
+    _state['repeat_obj'] = _mesh_object(rep, f'{model_id} repeat' if _state['show'] else 'repeat') if rep else None
+    return _mesh_object(bm, model_id)
+
+
+def _mesh_object(bm, name):
+    """`bm` as the object `name` (replacing one of that name, and its mesh), its faces in their
+    slots' colours, linked into the model scene, or the show collection in show mode."""
+    old_obj = bpy.data.objects.get(name)
     if old_obj is not None:
         bpy.data.objects.remove(old_obj, do_unlink=True)
-    old = bpy.data.meshes.get(model_id)
+    old = bpy.data.meshes.get(name)
     if old:
         bpy.data.meshes.remove(old)
-    mesh = bpy.data.meshes.new(model_id)
+    mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     colors = PLANT if _state['plant'] else {**PREVIEW, **_state['colors']}
     used = sorted({p.material_index for p in mesh.polygons})
     for slot in SLOTS:
-        mesh.materials.append(_material(slot if not _state['plant'] else f'{slot}', colors.get(slot, (1, 0, 1, 1))))
+        mesh.materials.append(_material(slot, colors.get(slot, (1, 0, 1, 1))))
     # Drop slots no face uses, keeping the names (Blender moves the faces' indices down itself).
     for index in reversed(range(len(SLOTS))):
         if index not in used:
             mesh.materials.pop(index=index)
-    if _state['show']:
-        old_obj = bpy.data.objects.get(model_id)
-        if old_obj is not None:
-            bpy.data.objects.remove(old_obj, do_unlink=True)
-    obj = bpy.data.objects.new(model_id, mesh)
+    obj = bpy.data.objects.new(name, mesh)
     if _state['show']:
         scene = _state['scene']
         coll = bpy.data.collections.get(SHOW)
@@ -271,9 +291,11 @@ def report(obj):
         # A plant's footprint is its pot (the `dark` slot): what stands on the floor, not the leaves.
         dark = [i for i, m in enumerate(obj.data.materials) if m.name == 'dark']
         co = [obj.data.vertices[i].co for p in obj.data.polygons if p.material_index in dark for i in p.vertices]
+    rep = _state.get('repeat_obj')
     return {
         'id': obj.name,
         'triangles': sum(len(p.vertices) - 2 for p in obj.data.polygons),
+        **({'repeat triangles': sum(len(p.vertices) - 2 for p in rep.data.polygons)} if rep else {}),
         'footprint': [round(max(c.x for c in co) - min(c.x for c in co), 2), round(max(c.y for c in co) - min(c.y for c in co), 2)],
         'height': round(height, 2),
         'slots': [m.name for m in obj.data.materials],
@@ -282,13 +304,19 @@ def report(obj):
 
 def export(obj, path):
     scene = obj.users_scene[0]
+    rep = _state.get('repeat_obj')
+    named = rep.name if rep else None
+    if rep:
+        rep.name = 'repeat'  # the name the loader and the model check look for
     for other in scene.objects:
-        other.select_set(other == obj, view_layer=scene.view_layers[0])
+        other.select_set(other == obj or other == rep, view_layer=scene.view_layers[0])
     bpy.ops.export_scene.gltf(
         filepath=path, export_format='GLB', use_selection=True, export_apply=True,
         export_texcoords=False, export_cameras=False, export_lights=False,
         export_animations=False, export_yup=True,
     )
+    if rep:
+        rep.name = named
 
 
 def preview(obj, path):

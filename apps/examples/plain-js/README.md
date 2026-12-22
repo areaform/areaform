@@ -21,7 +21,6 @@ No framework: [`createView`](https://github.com/areaform/areaform/tree/main/pack
 - [`index.html`](index.html) is the page: the plan on the left, the list and the card on the right.
 - [`src/main.js`](src/main.js) loads the plan, starts the view and wires up the buttons and the plan's clicks.
 - [`src/style.css`](src/style.css) is the page's look. The plan's own look is the `theme` passed to the view.
-- [`vite.config.js`](vite.config.js) keeps Vite from pre-bundling `@areaform/objects` in `npm run dev`. The furniture's 3D models sit next to that package's code, and pre-bundling moves the code away from them, so the furniture would show as grey boxes.
 
 ## How it works
 

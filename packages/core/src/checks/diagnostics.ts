@@ -14,7 +14,7 @@ import {
     type Box,
 } from '../geometry/geometry.ts';
 import { doorClearArea, WALKWAY_CATEGORIES, WALKWAY_OBJECT_GROUPS } from './clearance.ts';
-import type { AreaformDocument, Level, Shape, Vec2 } from '../model.ts';
+import type { AreaformDocument, Level, PlacedObject, Shape, Vec2 } from '../model.ts';
 import { exclusiveCategories, presetFor, type Preset } from '../presets.ts';
 import { holesOverlap } from '../geometry/queries.ts';
 import {
@@ -70,6 +70,22 @@ export interface ObjectTypeInfo {
     group?: string;
     /** Small enough to stand where people pass (a pile of gifts): no Problem in a walkway. */
     walkway?: boolean;
+    /** How long an Object of it may be (ADR-0044); without it, its own length is ignored. */
+    stretch?: { min: number; max: number };
+}
+
+/**
+ * An Object's footprint: its Type's, with its own length for the width where the Type stretches,
+ * kept within the Type's range (ADR-0044), as `footprintOf` in `@areaform/objects` gives it.
+ */
+export function objectFootprint(
+    object: PlacedObject,
+    info: ObjectTypeInfo | undefined,
+): [number, number] {
+    const [width, depth] = info?.footprint ?? UNKNOWN_OBJECT_FOOTPRINT;
+    const { length } = object;
+    if (length === undefined || !info?.stretch) return [width, depth];
+    return [Math.min(Math.max(length, info.stretch.min), info.stretch.max), depth];
 }
 
 export function diagnose(
@@ -103,7 +119,9 @@ function objectProblems(
     const levelId = level.id;
     const ref = (id: string): ElementRef => ({ kind: 'object', id, levelId });
     const info = (type: string) => objectTypes?.(type) ?? { footprint: UNKNOWN_OBJECT_FOOTPRINT };
-    const rings = objects.map((o) => objectRing(o, info(o.type).footprint, OBJECT_SLACK));
+    const rings = objects.map((o) =>
+        objectRing(o, objectFootprint(o, objectTypes?.(o.type)), OBJECT_SLACK),
+    );
     const boxes = rings.map(boundingBox);
     const diagnostics: Diagnostic[] = [];
 

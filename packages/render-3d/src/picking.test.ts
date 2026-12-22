@@ -199,6 +199,67 @@ describe('pick', () => {
     });
 });
 
+describe('pick with stands (ADR-0043)', () => {
+    // Booth A (2–5, 4–7) with a stand, its east side against booth B (5–8, 4–7), which has none.
+    const expo = () =>
+        office(
+            (G) => ({
+                type: 'zone.add',
+                levelId: G,
+                zone: { id: 'A', shape: { outer: rect(2, 4, 3, 3) }, stand: { style: 'shell' } },
+            }),
+            (G) => ({
+                type: 'zone.add',
+                levelId: G,
+                zone: { id: 'B', shape: { outer: rect(5, 4, 3, 3) } },
+            }),
+        );
+
+    it('stops at a stand’s panel, which is its booth', () => {
+        const doc = expo();
+        // From the east at eye height, across B towards A: A's panel at x = 5 is in the way.
+        const hit = at(doc, ray([12, 5.5], 1.6, [3, 5.5], 0.2));
+
+        expect(hit.ref).toMatchObject({ kind: 'zone', id: 'A' });
+        expect(hit.point![0]).toBeCloseTo(5, 1);
+    });
+
+    it('sees through a stand’s open side under its fascia', () => {
+        const doc = expo();
+        // From the south, low, into A through its open front: the floor of A, not a part.
+        const hit = at(doc, ray([3.5, -2], 1, [3.5, 6], 0));
+
+        expect(hit.point![1]).toBeCloseTo(6);
+    });
+
+    it('stops at a stand’s fascia over its open side', () => {
+        const doc = expo();
+        // From the south, high, aimed at the board over A's open front (y = 4, about 2.4 m up).
+        const hit = at(doc, ray([3.5, -6], 2.4, [3.5, 6], 2.4));
+
+        expect(hit.ref).toMatchObject({ kind: 'zone', id: 'A' });
+        expect(hit.point![1]).toBeCloseTo(4, 1);
+    });
+
+    it('looks through the stands it is told to: a booth a host hides, or the one a point is in', () => {
+        const doc = expo();
+        const across = ray([12, 5.5], 1.6, [3, 5.5], 0);
+        const pick = createPicker(doc, doc.levels[0]!, options);
+
+        expect(pick(across).point![0]).toBeCloseTo(5, 1);
+        expect(pick(across, undefined, (id) => id === 'A').point![0]).toBeCloseTo(3);
+        expect(pick(across, undefined, (id) => id === 'B').point![0]).toBeCloseTo(5, 1);
+    });
+
+    it('lets a side the cutaway takes down stop hiding what is behind it', () => {
+        const doc = expo();
+        const across = ray([12, 5.5], 1.6, [3, 5.5], 0);
+
+        expect(at(doc, across).point![0]).toBeCloseTo(5, 1);
+        expect(at(doc, across, () => 1).point![0]).toBeCloseTo(3);
+    });
+});
+
 describe('rayPrism', () => {
     const square = { outer: rect(0, 0, 2, 2) };
 

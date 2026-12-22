@@ -509,6 +509,15 @@ test('a typed length places the next Wall corner; the Length field changes it la
             [35, 22],
         ],
     ]);
+
+    // ↑ steps the field by 0.1 m; the wall changes once, on Enter.
+    for (let i = 0; i < 3; i++) await length.press('ArrowUp');
+    await expect(length).toHaveValue('5.3');
+    expect((await wall())[0]![1]).toEqual([35, 22]);
+    await length.press('Enter');
+    await expect.poll(async () => (await wall())[0]![1]).toEqual([35.3, 22]);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect.poll(async () => (await wall())[0]![1]).toEqual([35, 22]);
 });
 
 test('⌘C / ⌘V pastes a copy of a booth one grid step away, as one undo step', async ({ page }) => {
@@ -981,4 +990,42 @@ test('Here for visitors: a point picked in the Editor, and its link starts route
     const box = (await pin.boundingBox())!;
     const at = await pageAt(page, [15, 3]);
     expect(Math.hypot(box.x + box.width / 2 - at.x, box.y + box.height / 2 - at.y)).toBeLessThan(3);
+});
+
+test('a counter is made longer by a handle on its end, and to a length typed', async ({ page }) => {
+    await open(page, '&mode=edit');
+    const counter = async () =>
+        (await documentOf(page)).levels[0]!.objects!.find((o) => o.id === 'A-1-1')!;
+    const { position } = await counter();
+    // Close enough for its end handles: they show from 40 px of length.
+    const at = await pageAt(page, position);
+    await page.mouse.move(at.x, at.y);
+    await page.keyboard.down('Control');
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -120);
+    await page.keyboard.up('Control');
+    await expect
+        .poll(async () => {
+            const [a, b] = [await pageAt(page, [0, 0]), await pageAt(page, [1, 0])];
+            return b.x - a.x;
+        })
+        .toBeGreaterThan(40);
+    await clickAt(page, position);
+    const length = page.getByLabel('Length in metres', { exact: true });
+    await expect(length).toHaveValue('1.64');
+
+    const right = position[0] + 0.82;
+    await dragAt(page, [right, position[1]], [right + 0.6, position[1]]);
+    // 2.24 m, to a whole step of the 1 m grid.
+    await expect(length).toHaveValue('2');
+    // The left end stayed.
+    expect((await counter()).position[0] - 1).toBeCloseTo(position[0] - 0.82);
+
+    // Past the range it becomes the longest there is.
+    await length.fill('9');
+    await length.press('Enter');
+    await expect(length).toHaveValue('4');
+    expect((await counter()).length).toBe(4);
+    for (let i = 0; i < 2; i++)
+        await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    expect(await counter()).not.toHaveProperty('length');
 });

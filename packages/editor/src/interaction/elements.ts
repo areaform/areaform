@@ -16,7 +16,7 @@ import { shapeArea } from './shapeEdit.ts';
 
 /** An Object's footprint on the plan, from the catalogue, or the plain box of an unknown Type. */
 export function objectFootprint(object: PlacedObject): Vec2[] {
-    return objectRing(object, footprintOf(object.type));
+    return objectRing(object, footprintOf(object));
 }
 
 /**

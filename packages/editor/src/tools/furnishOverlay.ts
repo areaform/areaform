@@ -10,7 +10,7 @@ import { pickedSide, previewFill, previewLine } from './overlayStyles.ts';
  */
 export function furnishOverlay(objects: PlacedObject[], side?: [Vec2, Vec2]): OverlayItem[] {
     const items = objects.flatMap((object): OverlayItem[] => {
-        const size = footprintOf(object.type);
+        const size = footprintOf(object);
         const front = objectFront(object.rotation);
         const reach = size[1] / 2;
         const [x, y] = object.position;

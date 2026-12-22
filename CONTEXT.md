@@ -110,6 +110,10 @@ _Avoid_: Landing, Station
 A named, styled area on a Level that carries client data (a booth, a department, a bookable desk area).
 _Avoid_: Area, Region, Room, Space
 
+**Stand**:
+An exhibition stand on a Zone, usually a booth: walls, posts and a fascia with the exhibitor's name, built from the Zone's outline when drawn, so it fits a booth of any size ([ADR-0043](docs/adr/0043-stands-as-a-style-of-the-booth-zone.md)). The Document keeps only its settings (`Zone.stand`): its style, the sides switched open or closed by hand, the fascia's text and its height. Its other sides are open or closed by what lies beyond them: a Wall or another booth closes a side, an aisle opens it. The **fascia** is the board over each open side that carries the name.
+_Avoid_: Booth (the Zone itself), Shell (one style of stand)
+
 **Zone Category**:
 A client-defined classification of a Zone (booth, aisle, room…), suggested by the Preset or defined in the Document with a name, colour and an icon from the collection ([ADR-0018](docs/adr/0018-zone-categories-in-the-document.md)), and used for default styling. The core attaches no meaning to it.
 _Avoid_: Zone type, Kind, Tag
@@ -137,12 +141,12 @@ _Avoid_: Blocker, Dead zone
 ### Furnishing
 
 **Object**:
-A physical thing placed on a Level's floor, inside its Outline — a shelf, desk, counter, pot plant — as an instance of an Object Type, at a position with a rotation in degrees (any angle, so it can stand along a slanted Wall). For looks only: it never changes routes ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md)). Distinct from a Zone: a Zone is an area, an Object is a thing that may stand inside one; and from an Obstacle, which blocks movement.
+A physical thing placed on a Level's floor, inside its Outline — a shelf, desk, counter, pot plant — as an instance of an Object Type, at a position with a rotation in degrees (any angle, so it can stand along a slanted Wall), and for a Type that stretches a **length** of its own: its whole extent along its width, overhangs included, as it stands on the plan. For looks only: it never changes routes ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md)). Distinct from a Zone: a Zone is an area, an Object is a thing that may stand inside one; and from an Obstacle, which blocks movement.
 _Avoid_: Item, Furniture, Asset, Prop, Decor
 In the interface and in notes for people, "furniture" is fine where it reads more naturally ("Replace the furniture?"); in code, docs of the model and the ADRs, the thing is an Object.
 
 **Object Type**:
-A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop, plants or seasonal) and the Space Kinds it suits. Long things come in fixed lengths, each a Type of its own.
+A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop, plants or seasonal) and the Space Kinds it suits. Most long things come in fixed lengths, each a Type of its own (shelves, as shops build them from modules); a few **stretch**: a counter, a bar counter, a meeting table and a desk take any length within their Type's range, their middle stretched and their ends kept; a long one gets more of its **repeated part** (a table's pedestal, a desk's pair of legs) along its middle ([ADR-0044](docs/adr/0044-objects-of-adaptive-length.md)).
 _Avoid_: Model, Template, Kind, Category
 
 **Furnish**:
