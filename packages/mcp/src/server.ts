@@ -1,4 +1,4 @@
-import { UNKNOWN_OBJECT_FOOTPRINT, type Command, type Vec2 } from '@areaform/core';
+import { type Command, type Vec2 } from '@areaform/core';
 import { existsSync, readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -30,7 +30,7 @@ import { frameViewpoint } from './frameViewpoint.ts';
 import { rasterizeHere, type Rasterize } from './rasterize.ts';
 import { furnishZonePlan, furnishZonesPlan, MAX_ZONES_AT_ONCE } from './furnishZone.ts';
 import { documentPart, LEVEL_PARTS } from './documentParts.ts';
-import { objectType } from '@areaform/objects';
+import { footprintOf } from '@areaform/objects';
 
 const json = (value: unknown, isError = false): CallToolResult => ({
     content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
@@ -619,8 +619,7 @@ export function createServer(
                     .map((d) => d.ref.id),
             );
             const objects = {
-                footprint: (type: string) =>
-                    objectType(type)?.footprint ?? UNKNOWN_OBJECT_FOOTPRINT,
+                footprint: footprintOf,
                 problems,
             };
             const preview = renderPreview(plan, {
@@ -731,7 +730,10 @@ export function createServer(
                 "the Editor's Furnish button: what its Category gets (desks for open-space, a " +
                 'table and chairs for meeting-room, shelves for a shop, tables for dining, a ' +
                 'counter for a booth, plants for corridors), rows along its longest side, walkways ' +
-                'and doors kept clear, nothing that would be a Problem. Applies it as one undo ' +
+                "and doors kept clear; a booth with a stand gets its counter at the stand's " +
+                'open side to the widest aisle and shelves along its closed sides, so set the ' +
+                'stand first (zone.update) and furnish after. Nothing it adds would be a ' +
+                'Problem. Applies it as one undo ' +
                 'step and returns what was added with the Diagnostics; with dryRun, only says what ' +
                 'it would add. A Zone that already holds Objects is refused unless replace is ' +
                 'true; Zones inside it keep theirs. Not for a Restricted Zone or a Category ' +

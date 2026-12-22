@@ -39,7 +39,13 @@ import {
 } from './labels.ts';
 import { containIn, loadSvgImage } from './icons/svgImage.ts';
 import { underlayAsset } from './underlayAsset.ts';
-import { buildScene, type AssetResolver, type SceneItem, type StyleResolver } from './scene.ts';
+import {
+    buildScene,
+    itemKey,
+    type AssetResolver,
+    type SceneItem,
+    type StyleResolver,
+} from './scene.ts';
 import type {
     Interaction,
     PlanPointerEvent,
@@ -176,7 +182,7 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
         const seen = new Set<string>();
         const ordered: Container[] = [];
         for (const item of scene) {
-            const key = `${item.type}:${item.ref.kind}:${item.ref.id}`;
+            const key = itemKey(item);
             seen.add(key);
             const signature = JSON.stringify(item) + bandZoom;
             let entry = drawn.get(key);

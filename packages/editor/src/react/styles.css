@@ -1289,7 +1289,7 @@
     object-fit: contain;
 }
 
-/* Two lines at most, so a long name keeps its length ("Meeting table, 2.4 m") in sight. */
+/* Two lines at most, so a long name keeps its length ("Clothes rail, 1.2 m") in sight. */
 .af-catalogue-name {
     display: -webkit-box;
     overflow: hidden;

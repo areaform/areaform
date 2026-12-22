@@ -63,4 +63,13 @@ describe('createLabelLayer', () => {
             '1.0 - 0.90 * smoothstep(20.0, 60.0, near)',
         );
     });
+
+    it('stands names on fasciae up, front only, in the names’ own pass, down with their side', () => {
+        const meshes = passes();
+        const shader = meshes[0]!.material.vertexShader;
+        expect(shader).toContain('front > 0.0 && fasciae > 0.5');
+        expect(shader).toContain('* (1.0 - cut)');
+        expect(shader).toContain('corner.y = mix(corner.y, min(corner.y, 0.30), cut);');
+        expect(meshes.map((m) => m.material.uniforms.fasciae!.value)).toEqual([1, 0, 0]);
+    });
 });

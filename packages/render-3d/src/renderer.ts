@@ -24,7 +24,10 @@ export interface Renderer3DOptions {
     theme3d?: Theme3DOptions;
     /** Height of the top of doors and passages, metres (default 2.1). */
     doorHeight?: number;
-    /** Zone names painted on the floor, laid out as in 2D (default `true`). Stop icons show either way. */
+    /**
+     * Zone names painted on the floor, laid out as in 2D (default `true`). Stop icons, and the names
+     * on stands' fasciae, which are part of the stand, show either way.
+     */
     labels?: boolean;
     /**
      * A name (and its icon) that a Wall or an Obstacle stands in front of shows through it, paler
@@ -161,9 +164,9 @@ export interface Renderer3D {
      */
     toScreen(point: Vec2, height?: number): Vec2 | null;
     /**
-     * Whether a Wall, an Obstacle or a Stop stands between the camera and a plan point (metres) at
-     * `height` above the floor, e.g. to fade a pin placed with `toScreen`. A Wall lowered by the
-     * cutaway hides only what its kerb does.
+     * Whether a Wall, a booth's stand, an Obstacle or a Stop stands between the camera and a plan
+     * point (metres) at `height` above the floor, e.g. to fade a pin placed with `toScreen`. A Wall
+     * or a stand's side lowered by the cutaway hides only what its kerb does.
      */
     isHidden(point: Vec2, height?: number): boolean;
     getCamera(): Camera3D;

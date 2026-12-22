@@ -178,3 +178,30 @@ describe('Viewpoints on the preview', () => {
         expect(svg.match(/data-front=/g)).toHaveLength(2);
     });
 });
+
+describe('stands on the preview', () => {
+    it('draws a stand’s closed sides as lines, and none for its open ones', () => {
+        const level = hall();
+        const booth = (id: string, x0: number, stand = true) => ({
+            id,
+            category: 'booth',
+            ...(stand && { stand: { style: 'shell' as const } }),
+            shape: {
+                outer: [
+                    [x0, 2],
+                    [x0 + 3, 2],
+                    [x0 + 3, 5],
+                    [x0, 5],
+                ] as Vec2[],
+            },
+        });
+        // Two booths side by side: each closed to the other, open to the aisles round them.
+        level.zones = [booth('A', 2), booth('B', 5)];
+        const { svg } = renderPreview(level, { width: 400, ids: false });
+        const stands = [...svg.matchAll(/data-stand="([^"]+)"/g)].map((m) => m[1]);
+        expect(stands).toEqual(['A:1', 'B:3']);
+        // Without a stand, nothing.
+        level.zones = [booth('A', 2, false), booth('B', 5, false)];
+        expect(renderPreview(level, { width: 400, ids: false }).svg).not.toContain('data-stand');
+    });
+});

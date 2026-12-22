@@ -22,8 +22,13 @@ export function CommitInput(props: {
      * to what it was. Off by default: a field such as a pasted link keeps what was typed.
      */
     resetOnCommit?: boolean;
+    /**
+     * A number's ↑ and ↓: the text one step up (1) or down (-1), or undefined to leave it. Only
+     * the draft changes, so many steps commit as one undo step, on blur or Enter.
+     */
+    step?: (text: string, direction: 1 | -1) => string | undefined;
 }) {
-    const { value, onCommit, autoSelect, resetOnCommit, ...rest } = props;
+    const { value, onCommit, autoSelect, resetOnCommit, step, ...rest } = props;
     const [draft, setDraft] = useState(value);
     useEffect(() => setDraft(value), [value]);
     const field = useRef<HTMLInputElement>(null);
@@ -49,6 +54,12 @@ export function CommitInput(props: {
             onKeyDown={(e) => {
                 if (e.key === 'Enter') commit();
                 if (e.key === 'Escape') setDraft(value);
+                if (step && !rest.readOnly && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                    // Else the caret jumps to the start or the end of the text.
+                    e.preventDefault();
+                    const next = step(draft, e.key === 'ArrowUp' ? 1 : -1);
+                    if (next !== undefined) setDraft(next);
+                }
             }}
             {...rest}
         />

@@ -7,6 +7,7 @@ import {
     parseDecimal,
     parseLength,
     rulersFor,
+    stepLength,
     toInputValue,
 } from './units.ts';
 
@@ -99,5 +100,24 @@ describe('numbers in fields', () => {
         expect(parseDecimal('')).toBeUndefined();
         expect(parseDecimal('abc')).toBeUndefined();
         expect(parseLength('0,3', 'metric')).toBe(0.3);
+    });
+});
+
+describe('stepLength', () => {
+    it('steps metres by 0.1, from the text as typed', () => {
+        expect(stepLength('1.64', 1, 'metric')).toBe(1.74);
+        expect(stepLength('1,5', -1, 'metric')).toBe(1.4);
+        expect(stepLength('0.3', -1, 'metric')).toBe(0.2);
+        expect(stepLength('0', -1, 'metric')).toBe(-0.1);
+    });
+
+    it('steps feet by one', () => {
+        expect(toInputValue(stepLength(`10' 6"`, 1, 'imperial')!, 'imperial')).toBe('11.5');
+        expect(toInputValue(stepLength('3', -1, 'imperial')!, 'imperial')).toBe('2');
+    });
+
+    it('leaves what is not a length', () => {
+        expect(stepLength('', 1, 'metric')).toBeUndefined();
+        expect(stepLength('wide', 1, 'metric')).toBeUndefined();
     });
 });

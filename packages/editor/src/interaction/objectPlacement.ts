@@ -36,6 +36,8 @@ export interface PlaceOptions {
     free: boolean;
     /** The Space's grid, which a centre away from Walls goes to when its `snap` is on. */
     grid: { step: number; snap: boolean };
+    /** Its own length (ADR-0044), when it has one: it is kept that long along a Wall too. */
+    length?: number;
 }
 
 /**
@@ -50,14 +52,20 @@ export function placeObject(
     level: Level,
     typeId: string,
     centre: Vec2,
-    { rotation, turnsAtWall = 0, free, grid }: PlaceOptions,
+    { rotation, turnsAtWall = 0, free, grid, length }: PlaceOptions,
 ): ObjectPlacement {
     const wanted: ObjectPlacement = { position: centre, rotation: normalRotation(rotation) };
     if (free) return wanted;
     const atWall =
         objectType(typeId)?.tucks === true
             ? undefined
-            : againstWall(level, typeId, centre, turnsAtWall, grid);
+            : againstWall(
+                  level,
+                  { type: typeId, ...(length !== undefined && { length }) },
+                  centre,
+                  turnsAtWall,
+                  grid,
+              );
     if (atWall) return atWall;
     if (!grid.snap || grid.step <= 0) return wanted;
     const onGrid = (v: number) => round(Math.round(v / grid.step) * grid.step);
@@ -67,12 +75,12 @@ export function placeObject(
 /** The nearest Wall's face `centre` comes within reach of, with the Object flush against it. */
 function againstWall(
     level: Level,
-    typeId: string,
+    of: { type: string; length?: number },
     centre: Vec2,
     turns: number,
     grid: PlaceOptions['grid'],
 ): (ObjectPlacement & { wallId: Id }) | undefined {
-    const footprint = footprintOf(typeId);
+    const footprint = footprintOf(of);
     // Turned end-on, its depth runs along the Wall and its width away from it.
     const [along, across] = turns % 2 === 0 ? footprint : [footprint[1], footprint[0]];
     const nodes = new Map(level.wallNodes.map((n) => [n.id, n.position]));
@@ -115,11 +123,12 @@ function againstWall(
             rotation: normalRotation(away + turns * 90),
             wallId: wall.id,
         };
-        const ring = objectRing({ id: '', type: typeId, ...placement }, footprint, FLOOR_SLACK);
+        const ring = objectRing({ id: '', type: of.type, ...placement }, footprint, FLOOR_SLACK);
         if (!ringWithinShape(ring, level.outline)) continue;
         best = { gap, placement };
     }
     return best?.placement;
 }
 
-const round = (v: number) => Number(v.toFixed(6)) + 0;
+/** Metres to a thousandth of a millimetre, as an Object's place and length are stored. */
+export const round = (v: number) => Number(v.toFixed(6)) + 0;

@@ -21,7 +21,6 @@ A small room in 3D, from [`src/plan.json`](src/plan.json): a sofa, two plants, a
 - [`src/App.tsx`](src/App.tsx) loads the plan, shows it with `<AreaformView>` and makes the list and the card.
 - [`src/main.tsx`](src/main.tsx) mounts the app.
 - [`src/style.css`](src/style.css) is the page's look. The plan's own look is the `theme` passed to the view.
-- [`vite.config.ts`](vite.config.ts) keeps Vite from pre-bundling `@areaform/objects` in `npm run dev`. The furniture's 3D models sit next to that package's code, and pre-bundling moves the code away from them, so the furniture would show as grey boxes.
 
 ## How it works
 

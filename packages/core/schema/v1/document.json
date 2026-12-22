@@ -362,6 +362,31 @@
                         "opacity": { "type": "number" }
                     }
                 },
+                "stand": {
+                    "description": "A stand built on the Zone from its outline: a booth's walls, posts and fascia. Only its settings are kept; it is drawn from the outline.",
+                    "type": "object",
+                    "required": ["style"],
+                    "properties": {
+                        "style": {
+                            "enum": ["shell"],
+                            "description": "The style: `shell`, a shell scheme of white panels, posts and a fascia."
+                        },
+                        "sides": {
+                            "description": "Sides switched by hand, by the index in the outer ring of the point each starts at: true open, false closed. A side not listed is worked out from what lies beyond it.",
+                            "type": "object",
+                            "propertyNames": { "pattern": "^(0|[1-9][0-9]*)$" },
+                            "additionalProperties": { "type": "boolean" }
+                        },
+                        "fascia": {
+                            "type": "string",
+                            "description": "The text on the fascia; the Zone's label when absent."
+                        },
+                        "height": {
+                            "type": "number",
+                            "description": "The height of the panels and posts, metres, from 1 to 6; 2.5 when absent."
+                        }
+                    }
+                },
                 "data": {
                     "description": "The owner's own data about the Zone, such as `{ \"boothId\": \"A-12\" }`; never interpreted by Areaform.",
                     "type": "object"
@@ -400,7 +425,7 @@
             }
         },
         "object": {
-            "description": "An Object: a thing from the built-in catalogue (`@areaform/objects`) standing on a Level's floor, such as a shelf or a desk. Its size comes from its Type; a Type a reader does not know is drawn as a plain box.",
+            "description": "An Object: a thing from the built-in catalogue (`@areaform/objects`) standing on a Level's floor, such as a shelf or a desk. Its size comes from its Type, its length too unless it has its own; a Type a reader does not know is drawn as a plain box.",
             "type": "object",
             "required": ["id", "type", "position", "rotation"],
             "properties": {
@@ -419,6 +444,11 @@
                     "minimum": 0,
                     "exclusiveMaximum": 360,
                     "description": "Degrees counter-clockwise, seen from above: at 0 its front faces south (down the plan, -Y); 90 east, 180 north, 270 west. Written to a tenth of a degree."
+                },
+                "length": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Its length along its own X (its width at rotation 0), metres, for a Type that stretches, such as a counter or a meeting table; the Type's own when absent."
                 }
             }
         },

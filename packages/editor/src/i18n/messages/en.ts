@@ -485,4 +485,19 @@ export const en = {
     'furnish.replaceTextUnnamed':
         'The zone already holds {{objects}}. Furnish removes them and adds the new layout.',
     'furnish.replace': 'Replace',
+    'stand.title': 'Stand',
+    'stand.hint':
+        "An exhibition stand built from the booth's outline: panels on its closed sides, a fascia with its name over the open ones (3D)",
+    'stand.add': 'Add a stand',
+    'stand.addAll': 'On all booths of this level',
+    'stand.addAllHint': 'Adds a stand to every booth on this level that has none',
+    'stand.shell': 'Shell scheme',
+    'stand.fascia': 'Fascia text',
+    'stand.height': 'Height',
+    'stand.sides': 'Open or close sides',
+    'stand.pickSides': 'Click a side of the booth to open or close it; Esc stops.',
+    'stand.withFurniture': 'With furniture',
+    'stand.withFurnitureHint':
+        'Furnishes each booth for its stand too: a counter at an open side, shelves along the closed ones, in place of any furniture it holds. Undo brings it back.',
+    'stand.remove': 'Remove stand',
 } as const;

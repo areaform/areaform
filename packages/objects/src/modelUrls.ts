@@ -7,11 +7,14 @@
 /** Each Type's model in this package, as a function so nothing is resolved until it is needed. */
 export const MODEL_URLS: Readonly<Record<string, () => URL>> = {
     'basket-eggs': () => new URL('../models/basket-eggs.glb', import.meta.url),
+    'brochure-rack': () => new URL('../models/brochure-rack.glb', import.meta.url),
     'cabinet-0.8m': () => new URL('../models/cabinet-0.8m.glb', import.meta.url),
     'chair-cafe': () => new URL('../models/chair-cafe.glb', import.meta.url),
     'chair-office': () => new URL('../models/chair-office.glb', import.meta.url),
     'counter-1.6m': () => new URL('../models/counter-1.6m.glb', import.meta.url),
+    'counter-bar-1.6m': () => new URL('../models/counter-bar-1.6m.glb', import.meta.url),
     'desk-1.6m': () => new URL('../models/desk-1.6m.glb', import.meta.url),
+    'display-column': () => new URL('../models/display-column.glb', import.meta.url),
     'egg-easter': () => new URL('../models/egg-easter.glb', import.meta.url),
     gifts: () => new URL('../models/gifts.glb', import.meta.url),
     'heart-frame': () => new URL('../models/heart-frame.glb', import.meta.url),

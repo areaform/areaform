@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { createObjectModels } from './objectModels.ts';
 import { defaultTheme3D } from './theme3d.ts';
 
-const part = (slot: 'base' | 'dark' | 'accent') => ({
+const part = (
+    slot: 'base' | 'dark' | 'accent',
+): { geometry: BufferGeometry; slot: typeof slot; repeat?: boolean } => ({
     geometry: new BoxGeometry(0.5, 0.5, 0.5).toNonIndexed(),
     slot,
 });
@@ -45,6 +47,31 @@ describe('Object models', () => {
         await vi.waitFor(() => expect(loaded).toHaveBeenCalledWith('desk-1.6m'));
         models.get('desk-1.6m')!.computeBoundingBox();
         expect(models.get('desk-1.6m')!.boundingBox!.min.y).toBeCloseTo(0);
+    });
+
+    it('keeps a model’s repeated part apart from it (ADR-0044)', async () => {
+        const loaded = vi.fn();
+        const models = createObjectModels(defaultTheme3D, loaded, undefined, async () => [
+            part('base'),
+            part('dark'),
+            { ...part('dark'), repeat: true },
+        ]);
+        expect(models.repeatOf('table-meeting-2.4m')).toBeUndefined();
+        models.get('table-meeting-2.4m');
+        await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+        const count = (g: BufferGeometry | undefined) => g?.getAttribute('position').count;
+        expect(count(models.get('table-meeting-2.4m'))).toBe(72);
+        expect(count(models.repeatOf('table-meeting-2.4m'))).toBe(36);
+    });
+
+    it('has no repeated part when the model has none', async () => {
+        const loaded = vi.fn();
+        const models = createObjectModels(defaultTheme3D, loaded, undefined, async () => [
+            part('base'),
+        ]);
+        models.get('desk-1.6m');
+        await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+        expect(models.repeatOf('desk-1.6m')).toBeUndefined();
     });
 
     it('drops a model that arrives after it was disposed', async () => {

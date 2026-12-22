@@ -4,6 +4,7 @@ import {
     furnishRule,
     furnishZone as propose,
     sideDirection,
+    zoneVariant,
     type FurnishRule,
 } from '@areaform/objects';
 import { DraftError } from './session.ts';
@@ -109,8 +110,8 @@ export interface FurnishZonesPlan {
 
 /**
  * Furnish for several Zones of one Level at once, so a hall of stands is one call and one undo
- * step rather than one each. Each Zone is planned as `furnishZonePlan` plans it, with the same
- * variant; a Zone it would refuse is skipped with the reason instead, so one odd Zone does not
+ * step rather than one each. Each Zone is planned as `furnishZonePlan` plans it, with a variant
+ * of its own (`zoneVariant`, moved on by `variant`); a Zone it would refuse is skipped with the reason instead, so one odd Zone does not
  * stop the rest. Each Zone's Objects stay inside it, so planning them one by one on the same
  * Document gives what furnishing them in turn would.
  */
@@ -123,7 +124,9 @@ export function furnishZonesPlan(
     const plan: FurnishZonesPlan = { furnished: [], skipped: [], commands: [] };
     for (const zoneId of new Set(input.zoneIds)) {
         try {
-            const one = furnishZonePlan(doc, { ...input, zoneId });
+            // Each Zone its own mix, so a hall of booths is not one layout over and over.
+            const variant = (input.variant ?? 0) + zoneVariant(zoneId);
+            const one = furnishZonePlan(doc, { ...input, zoneId, variant });
             plan.furnished.push({
                 zoneId,
                 rule: one.rule,

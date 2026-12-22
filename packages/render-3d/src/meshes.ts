@@ -223,18 +223,15 @@ export function buildLevelMeshes(
             obstacleBounds.max[i]!,
         );
     }
-    const built = walls.build();
-    const panes = glass.build();
-    const bands = wallBands.build();
     return {
         opaque: opaque.build(),
         obstacles: obstacles.build(),
         marks: marks.build(),
-        walls: { ...built, anchors: built.anchors ?? new Float32Array() },
+        walls: walls.buildAnchored(),
         wallPieces: pieces,
-        glass: { ...panes, anchors: panes.anchors ?? new Float32Array() },
+        glass: glass.buildAnchored(),
         shadows: {
-            walls: { ...bands, anchors: bands.anchors ?? new Float32Array() },
+            walls: wallBands.buildAnchored(),
             solids: solidBands.build(),
         },
         bounds,
@@ -702,6 +699,12 @@ export class MeshBuilder {
 
     bounds(): { min: [number, number, number]; max: [number, number, number] } {
         return { min: [...this.min] as typeof this.min, max: [...this.max] as typeof this.max };
+    }
+
+    /** As `build`, with an anchor for every vertex: for a builder given one before each part. */
+    buildAnchored(): Required<MeshData> {
+        const built = this.build();
+        return { ...built, anchors: built.anchors ?? new Float32Array() };
     }
 
     build(): MeshData {

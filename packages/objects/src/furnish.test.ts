@@ -5,6 +5,7 @@ import {
     diagnose,
     locateInShape,
     objectRing,
+    rectangle,
     ringsOverlap,
     type AreaformDocument,
     type Level,
@@ -12,7 +13,7 @@ import {
     type Zone,
 } from '@areaform/core';
 import { describe, expect, it } from 'vitest';
-import { objectType } from './catalogue.ts';
+import { footprintOf, objectType } from './catalogue.ts';
 import {
     furnishCommands,
     furnishPlan,
@@ -20,7 +21,10 @@ import {
     furnishZone,
     longestSide,
     sideDirection,
+    STAND_INSET,
+    widestGap,
     zoneObjects,
+    type Span,
 } from './furnish.ts';
 
 const square = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [
@@ -394,4 +398,411 @@ describe('the demo plans as written', () => {
             expect(objectProblems(doc)).toEqual([]);
         },
     );
+});
+
+describe('widestGap', () => {
+    it('gives the widest stretch nothing covers, at the ends too', () => {
+        expect(widestGap(3, [])).toBe(3);
+        expect(widestGap(3, [[0.1, 1.7]])).toBeCloseTo(1.3);
+        expect(
+            widestGap(3, [
+                [2.5, 2.9],
+                [0.1, 1.7],
+            ]),
+        ).toBeCloseTo(0.8);
+        expect(
+            widestGap(3, [
+                [0, 2],
+                [1, 3],
+            ]),
+        ).toBe(0);
+    });
+});
+
+/** Each shelf, cabinet or counter whose 0.6 m in front holds another Object, by Type. */
+function blockedFronts(objects: { type: string; position: Vec2; rotation: number }[]): string[] {
+    const units = /^(shelf|cabinet|counter)/;
+    const rings = objects.map((o) =>
+        objectRing({ ...o, id: '' }, objectType(o.type)!.footprint, 0.01),
+    );
+    return objects.flatMap((o, i) => {
+        if (!units.test(o.type)) return [];
+        const [w, d] = objectType(o.type)!.footprint;
+        const a = (o.rotation * Math.PI) / 180;
+        // Rotation 0 faces south (-Y), counter-clockwise.
+        const front: Vec2 = [Math.sin(a), -Math.cos(a)];
+        const centre: Vec2 = [
+            o.position[0] + front[0] * (d / 2 + 0.3),
+            o.position[1] + front[1] * (d / 2 + 0.3),
+        ];
+        const strip = rectangle(centre, [-front[1], front[0]], w - 0.06, 0.58);
+        return rings.some((r, j) => j !== i && ringsOverlap(strip, r)) ? [o.type] : [];
+    });
+}
+
+describe('a unit stays usable', () => {
+    it('never faces into another Object within 0.6 m, on stands and in a shop', () => {
+        const doc = createSpace({ name: 'E', kind: 'exhibition', size: [30, 20] });
+        const level = doc.levels[0]!;
+        const row = (ids: string[], y: number): Zone[] =>
+            ids.map((id, i) => ({
+                id,
+                category: 'booth',
+                stand: { style: 'shell' },
+                shape: { outer: square(4 + 3 * i, y, 7 + 3 * i, y + 3) },
+            }));
+        level.zones = [...row(['A', 'B', 'C', 'D'], 6), ...row(['E', 'F', 'G', 'H'], 9)];
+        const mall = createSpace({ name: 'M', kind: 'mall', size: [20, 20] });
+        mall.levels[0]!.zones = [
+            { id: 'S', category: 'unit', shape: { outer: square(2, 2, 8, 7) } },
+        ];
+        for (let variant = 0; variant < 12; variant++) {
+            for (const id of ['A', 'B'])
+                expect(
+                    blockedFronts(furnishZone(doc, level.id, id, { variant })!.objects),
+                    `${id} ${variant}`,
+                ).toEqual([]);
+            expect(
+                blockedFronts(furnishZone(mall, mall.levels[0]!.id, 'S', { variant })!.objects),
+                `shop ${variant}`,
+            ).toEqual([]);
+        }
+    });
+
+    it("puts a plant on a stand's side panel where a unit there would face into the back run", () => {
+        const doc = createSpace({ name: 'E', kind: 'exhibition', size: [30, 20] });
+        const level = doc.levels[0]!;
+        level.zones = ['A', 'B', 'C', 'E', 'F', 'G'].map((id, i) => ({
+            id,
+            category: 'booth',
+            stand: { style: 'shell' },
+            shape: {
+                outer: square(4 + 3 * (i % 3), i < 3 ? 6 : 9, 7 + 3 * (i % 3), i < 3 ? 9 : 12),
+            },
+        }));
+        const objects = furnishZone(doc, level.id, 'B', { variant: 0 })!.objects;
+        const plant = objects.find((o) => o.type.startsWith('plant'));
+        // Backed to a side panel (x 7 or 10), in the back half.
+        expect(plant).toBeDefined();
+        expect(
+            Math.min(Math.abs(plant!.position[0] - 7), Math.abs(plant!.position[0] - 10)),
+        ).toBeLessThan(0.5);
+        expect(plant!.position[1]).toBeGreaterThan(7.5);
+    });
+});
+
+describe('Objects made to length (ADR-0044)', () => {
+    const tableIn = (w: number, d: number) => {
+        const { doc, level } = room('office', 'meeting-room', w, d);
+        const { objects } = applied(doc, level, 'z');
+        expect(objectProblems(doc), `${w} × ${d}`).toEqual([]);
+        const table = objects.find((o) => o.type === 'table-meeting-2.4m');
+        return {
+            length: table && footprintOf(table)[0],
+            stored: table?.length,
+            chairs: objects.filter((o) => o.type === 'chair-office').length,
+        };
+    };
+
+    it('makes a meeting table to its room, two chairs for every 0.8 m', () => {
+        // A walkway of 1.2 m stays at each end of the longer ones, to the Walls' faces.
+        expect(tableIn(6, 4)).toEqual({ length: 3.2, stored: 3.2, chairs: 8 });
+        expect(tableIn(8, 5)).toEqual({ length: 4.8, stored: 4.8, chairs: 12 });
+        expect(tableIn(8.2, 5)).toEqual({ length: 5.6, stored: 5.6, chairs: 14 });
+        // Never longer than the Type goes.
+        expect(tableIn(14, 6)).toEqual({ length: 5.6, stored: 5.6, chairs: 14 });
+    });
+
+    it('keeps the table’s own length in a usual room, and a shorter one where that will not fit', () => {
+        expect(tableIn(4.5, 4)).toEqual({ length: 2.4, stored: undefined, chairs: 6 });
+        expect(tableIn(2.2, 3.4)).toMatchObject({ length: 1.6, chairs: 4 });
+    });
+
+    it('makes a stand’s counter to its front, a way in beside it, on any front and variant', () => {
+        const lengths = new Map<number, Set<number>>();
+        for (const front of [2, 2.5, 3, 3.4, 4, 5, 6, 8, 12]) {
+            const doc = createSpace({ name: 'Expo', kind: 'exhibition', size: [30, 20] });
+            const level = doc.levels[0]!;
+            const booth = (id: string, x: number, w: number): Zone => ({
+                id,
+                category: 'booth',
+                shape: { outer: square(x, 6, x + w, 9) },
+            });
+            // Closed on its west, east and south sides; its front the north one, y = 9.
+            level.zones = [
+                { ...booth('B', 8, front), stand: { style: 'shell', sides: { 0: false } } },
+                booth('W', 5, 3),
+                booth('E', 8 + front, 3),
+            ];
+            for (let variant = 0; variant < 12; variant++) {
+                const objects = furnishZone(doc, level.id, 'B', { variant })!.objects;
+                const counter = objects.find((o) => o.type === 'counter-1.6m');
+                expect(counter, `${front} m, variant ${variant}`).toBeDefined();
+                const [length] = footprintOf(counter!);
+                lengths.set(front, (lengths.get(front) ?? new Set()).add(length));
+                const spans = objects
+                    .filter((o) => o.position[1] > 7.6)
+                    .filter((o) => /^(counter|display|brochure)/.test(o.type))
+                    .map((o) => objectRing(o, footprintOf(o)).map((p) => p[0] - 8))
+                    .map((xs): Span => [Math.min(...xs), Math.max(...xs)]);
+                expect(
+                    widestGap(front, spans),
+                    `${front} m, variant ${variant}`,
+                ).toBeGreaterThanOrEqual(0.799);
+            }
+        }
+        const longest = (front: number) => Math.max(...lengths.get(front)!);
+        expect(longest(2)).toBeCloseTo(1.1);
+        expect(longest(3)).toBeCloseTo(1.64);
+        expect(longest(3.4)).toBeCloseTo(2);
+        expect(longest(6)).toBeCloseTo(3.6);
+        expect(longest(12)).toBe(4);
+    });
+
+    it('keeps the walkway at a table’s ends in a room with slanted sides', () => {
+        const rooms: Vec2[][] = [
+            [
+                [1, 1],
+                [9, 1],
+                [6, 5],
+                [1, 5],
+            ],
+            [
+                [1, 1],
+                [7, 1],
+                [9, 5],
+                [3, 5],
+            ],
+            [
+                [1, 1],
+                [12, 1],
+                [9, 6],
+                [1, 6],
+            ],
+        ];
+        const lengths: number[] = [];
+        for (const outer of rooms) {
+            const doc = createSpace({ name: 'Test', kind: 'office', size: [14, 8] });
+            const level = doc.levels[0]!;
+            level.wallNodes = outer.map((position, i) => ({ id: `n${i}`, position }));
+            level.walls = outer.map((_, i) => ({
+                id: `w${i}`,
+                a: `n${i}`,
+                b: `n${(i + 1) % outer.length}`,
+                thickness: 0.1,
+            }));
+            level.zones = [{ id: 'z', category: 'meeting-room', shape: { outer } }];
+            const { objects } = applied(doc, level, 'z');
+            const table = objects.find((o) => o.type === 'table-meeting-2.4m')!;
+            const [length] = footprintOf(table);
+            lengths.push(length);
+            if (length <= 2.4) continue;
+            const angle = (table.rotation * Math.PI) / 180;
+            for (const end of [1, -1]) {
+                const reach = end * (length / 2 + 1.18);
+                const at: Vec2 = [
+                    table.position[0] + Math.cos(angle) * reach,
+                    table.position[1] + Math.sin(angle) * reach,
+                ];
+                expect(locateInShape(at, { outer }), JSON.stringify(outer)).toBe('inside');
+            }
+        }
+        expect(lengths).toEqual([4, 2.4, 5.6]);
+    });
+
+    it('makes a shorter counter where something stands in the way of the long one', () => {
+        for (const [front, from, to] of [
+            [6, 2.8, 3.2],
+            [4, 1.8, 2.1],
+            [8, 3.8, 4.2],
+        ] as const) {
+            const doc = createSpace({ name: 'Expo', kind: 'exhibition', size: [30, 20] });
+            const level = doc.levels[0]!;
+            level.zones = [
+                {
+                    id: 'B',
+                    category: 'booth',
+                    stand: { style: 'shell', sides: { 0: false, 1: false, 3: false } },
+                    shape: { outer: square(8, 6, 8 + front, 9) },
+                },
+                { id: 'cabin', shape: { outer: square(8 + from, 8, 8 + to, 9) } },
+            ];
+            for (let variant = 0; variant < 6; variant++) {
+                const { objects } = furnishZone(doc, level.id, 'B', { variant })!;
+                const counter = objects.find((o) => o.type === 'counter-1.6m');
+                expect(counter, `${front} m, variant ${variant}`).toBeDefined();
+                expect(footprintOf(counter!)[0]).toBeGreaterThan(1.2);
+            }
+        }
+    });
+
+    it('leaves the counter of a booth without a stand its own length', () => {
+        const { doc, level } = room('exhibition', 'booth', 6, 4);
+        const { objects } = applied(doc, level, 'z');
+        expect(objects.find((o) => o.type === 'counter-1.6m')).not.toHaveProperty('length');
+    });
+});
+
+describe('a booth with a stand (ADR-0043)', () => {
+    /**
+     * An exhibition hall 30 × 20 m with a row of 3 × 3 m booths along y 6–9, A to D from x 4; an
+     * aisle 2 m wide south of it to a row of booths along y 1–4, and 11 m of hall north of it.
+     */
+    function hall(stand: Zone['stand'] = { style: 'shell' }) {
+        const doc = createSpace({ name: 'Expo', kind: 'exhibition', size: [30, 20] });
+        const level = doc.levels[0]!;
+        const booth = (id: string, x: number, y: number, extra: Partial<Zone> = {}): Zone => ({
+            id,
+            category: 'booth',
+            shape: { outer: square(x, y, x + 3, y + 3) },
+            ...extra,
+        });
+        level.zones = [
+            ...['A', 'B', 'C', 'D'].map((id, i) => booth(id, 4 + 3 * i, 6, stand ? { stand } : {})),
+            ...['S1', 'S2', 'S3', 'S4'].map((id, i) => booth(id, 4 + 3 * i, 1)),
+        ];
+        return { doc, level };
+    }
+    const objectsOf = (doc: AreaformDocument, level: Level, id: string) =>
+        furnishZone(doc, level.id, id)!.objects;
+    /** How near an Object's footprint comes to a side, metres: `side` gives a point's distance in. */
+    const clearanceFrom = (
+        objects: { type: string; position: Vec2; rotation: number }[],
+        side: (p: Vec2) => number,
+    ) =>
+        Math.min(
+            ...objects.flatMap((o) =>
+                objectRing({ ...o, id: '' }, objectType(o.type)!.footprint).map(side),
+            ),
+        );
+
+    it('puts the counter at the open side and shelves along every closed one, clear of the panels', () => {
+        const { doc, level } = hall();
+        // B: neighbours east and west; its north side, 11 m of hall, and south, the 2 m aisle, open.
+        const objects = objectsOf(doc, level, 'B');
+        const counter = objects.find((o) => o.type === 'counter-1.6m')!;
+        // To the wider walkway: the north.
+        expect(counter.position[1]).toBeGreaterThan(7.5);
+        const shelving = objects.filter((o) => /^(shelf|cabinet)/.test(o.type));
+        expect(shelving.length).toBeGreaterThan(0);
+        // Nothing reaches into the panels along the west (x 7) and east (x 10) sides.
+        expect(clearanceFrom(objects, (p) => p[0] - 7)).toBeGreaterThanOrEqual(STAND_INSET - 0.011);
+        expect(clearanceFrom(objects, (p) => 10 - p[0])).toBeGreaterThanOrEqual(
+            STAND_INSET - 0.011,
+        );
+    });
+
+    it('turns the counter to the side opened by hand', () => {
+        // B with only its south side open: its north closed by hand.
+        const { doc, level } = hall({ style: 'shell', sides: { 2: false } });
+        const counter = objectsOf(doc, level, 'B').find((o) => o.type === 'counter-1.6m')!;
+        expect(counter.position[1]).toBeLessThan(7.5);
+    });
+
+    it('furnishes a booth without a stand as before', () => {
+        const { doc, level } = hall(undefined);
+        const withStand = hall();
+        expect(objectsOf(doc, level, 'B')).not.toEqual(
+            objectsOf(withStand.doc, withStand.level, 'B'),
+        );
+        expect(objectsOf(doc, level, 'S2').length).toBeGreaterThan(0);
+    });
+
+    it('looks across a drawn aisle, and stops at a Restricted room across it', () => {
+        const { doc, level } = hall();
+        // A staff room 1 m north of the row, and the 2 m aisle south of it drawn as a Zone: the
+        // south walkway, 2 m, is now the wider, though the aisle is a Zone and the room Restricted.
+        level.zones.push(
+            {
+                id: 'staff',
+                category: 'room',
+                restricted: true,
+                shape: { outer: square(4, 10, 16, 12) },
+            },
+            { id: 'aisle', category: 'aisle', shape: { outer: square(4, 4, 16, 6) } },
+        );
+        const counter = objectsOf(doc, level, 'B').find((o) => o.type === 'counter-1.6m')!;
+        expect(counter.position[1]).toBeLessThan(7.5);
+    });
+
+    it('keeps an island’s other open sides open: nothing with its back to an aisle, a lounge set in', () => {
+        const doc = createSpace({ name: 'Expo', kind: 'exhibition', size: [30, 20] });
+        const level = doc.levels[0]!;
+        level.zones = [
+            {
+                id: 'I',
+                category: 'booth',
+                stand: { style: 'shell' },
+                shape: { outer: square(10, 8, 16, 12) },
+            },
+        ];
+        const objects = objectsOf(doc, level, 'I');
+        expect(objects.some((o) => o.type === 'counter-1.6m')).toBe(true);
+        expect(objects.filter((o) => /^(shelf|cabinet)/.test(o.type))).toEqual([]);
+        // Its lounge, a sofa with a plant each end, stands 1 m in from the open sides.
+        expect(objects.map((o) => o.type)).toEqual(
+            expect.arrayContaining(['sofa-2m', 'plant-pot']),
+        );
+        for (const o of objects.filter((o) => /^(plant|sofa)/.test(o.type))) {
+            const ring = objectRing({ ...o, id: '' }, objectType(o.type)!.footprint, 0);
+            const xs = ring.map((p) => p[0]);
+            const ys = ring.map((p) => p[1]);
+            expect(Math.min(...xs) - 10, o.type).toBeGreaterThan(0.99);
+            expect(16 - Math.max(...xs), o.type).toBeGreaterThan(0.99);
+            expect(12 - Math.max(...ys), o.type).toBeGreaterThan(0.99);
+        }
+    });
+
+    it('never turns the counter to a door in a closed side', () => {
+        // B's north side closed by hand, with a door in a Wall drawn along it.
+        const { doc, level } = hall({ style: 'shell', sides: { 2: false } });
+        level.wallNodes = [
+            { id: 'p', position: [4, 9] },
+            { id: 'q', position: [16, 9] },
+        ];
+        level.walls = [{ id: 'w', a: 'p', b: 'q', thickness: 0.1 }];
+        level.openings = [
+            { id: 'd', kind: 'door', host: 'wall', wallId: 'w', offset: 4.5, width: 0.9 },
+        ];
+        const counter = objectsOf(doc, level, 'B').find((o) => o.type === 'counter-1.6m')!;
+        expect(counter.position[1]).toBeLessThan(7.5);
+    });
+
+    it('keeps a way in at the front beside the counter and its extras, whatever the variant', () => {
+        const { doc, level } = hall();
+        for (let variant = 0; variant < 12; variant++) {
+            // B's front is its north side, y = 9, from x 7 to 10.
+            const nearFront = furnishZone(doc, level.id, 'B', { variant })!.objects.filter(
+                (o) => o.position[1] > 7.6,
+            );
+            // Each one's stretch along the front, x from 7.
+            const spans = nearFront
+                .map((o) => objectRing({ ...o, id: '' }, footprintOf(o), 0))
+                .map((ring): Span => [
+                    Math.min(...ring.map((p) => p[0])) - 7,
+                    Math.max(...ring.map((p) => p[0])) - 7,
+                ]);
+            expect(widestGap(3, spans), `variant ${variant}`).toBeGreaterThanOrEqual(0.79);
+        }
+    });
+
+    it('stands a display column and a brochure rack at a wide stand’s front', () => {
+        const { doc, level } = hall();
+        level.zones.push({
+            id: 'W',
+            category: 'booth',
+            stand: { style: 'shell' },
+            shape: { outer: square(20, 6, 26, 9) },
+        });
+        const types = furnishZone(doc, level.id, 'W')!.objects.map((o) => o.type);
+        expect(types).toEqual(
+            expect.arrayContaining(['counter-1.6m', 'display-column', 'brochure-rack']),
+        );
+    });
+
+    it('proposes nothing that is a Problem', () => {
+        const { doc, level } = hall();
+        for (const id of ['A', 'B', 'C', 'D']) applied(doc, level, id);
+        expect(objectProblems(doc)).toEqual([]);
+    });
 });

@@ -3,6 +3,8 @@ import {
     objectZone,
     type Connection,
     resolveOpening,
+    standSides,
+    rectangle,
     wallOutlines,
     type ElementRef,
     type AreaformDocument,
@@ -32,7 +34,14 @@ import {
 
 /** One thing to draw, in plan coordinates (metres, Y-up), listed in paint order. */
 export type SceneItem =
-    | { type: 'polygon'; ref: ElementRef; shape: Shape; style: Style }
+    | {
+          type: 'polygon';
+          ref: ElementRef;
+          shape: Shape;
+          style: Style;
+          /** Which piece of its element, when it is drawn as several: a stand's sides. */
+          part?: string;
+      }
     | {
           type: 'opening';
           ref: ElementRef;
@@ -234,6 +243,8 @@ export function buildScene(doc: AreaformDocument, levelId: Id, options: SceneOpt
         });
     }
 
+    // Under the furniture: a shelf stands against a closed side, its back over the line.
+    items.push(...standItems(level, theme, options, focusOf));
     items.push(...objectItems(level, theme, options, style));
 
     for (const connection of doc.connections) {
@@ -356,7 +367,7 @@ function objectItems(
     const over: SceneItem[] = [];
     for (const object of objects) {
         const type = objectType(object.type);
-        const size = footprintOf(object.type);
+        const size = footprintOf(object);
         if (Math.max(...size) * zoom < theme.minFeaturePx) continue;
         const zone = objectZone(level, object);
         let floor: Style | undefined;
@@ -506,4 +517,54 @@ function insideSide(
 /** A plant in a pot is drawn round; a long planter keeps its trough's shape. */
 function roundFootprint([width, depth]: readonly [number, number]): boolean {
     return Math.max(width, depth) <= 1.5 * Math.min(width, depth);
+}
+
+/**
+ * The closed sides of each stand (ADR-0043) as thin bands just inside its Zone's edge; open sides
+ * have none, so a visitor sees where each booth is entered from. Drawn in the Theme's own look:
+ * a host's colours for the booth do not paint them, and a booth it hides takes them with it.
+ */
+function standItems(
+    level: Level,
+    theme: Theme,
+    options: SceneOptions,
+    focusOf: (zone: Zone) => Style | undefined,
+): SceneItem[] {
+    const width = theme.standWidth;
+    return level.zones.flatMap((zone) => {
+        if (!zone.stand) return [];
+        const ref: ElementRef = { kind: 'zone', id: zone.id, levelId: level.id };
+        if ((options.styleResolver?.(ref, zone)?.opacity ?? 1) <= 0) return [];
+        const pale = theme.unfocused.stroke;
+        const look =
+            focusOf(zone) === theme.unfocused && pale
+                ? mergeStyles(theme.stand, { fill: pale })
+                : theme.stand;
+        return standSides(level, zone).flatMap((side): SceneItem[] => {
+            if (side.open) return [];
+            const centre: Vec2 = [
+                (side.a[0] + side.b[0]) / 2 + (side.inward[0] * width) / 2,
+                (side.a[1] + side.b[1]) / 2 + (side.inward[1] * width) / 2,
+            ];
+            const band = rectangle(centre, side.along, side.length, width);
+            return [
+                {
+                    type: 'polygon',
+                    ref,
+                    part: `stand-${side.index}`,
+                    shape: { outer: band },
+                    style: look,
+                },
+            ];
+        });
+    });
+}
+
+/**
+ * What tells a scene item from every other on the plan, for a renderer that keeps one drawn shape
+ * per item: its type and element, and which part of the element when it is drawn as several.
+ */
+export function itemKey(item: SceneItem): string {
+    const part = item.type === 'polygon' && item.part ? `:${item.part}` : '';
+    return `${item.type}:${item.ref.kind}:${item.ref.id}${part}`;
 }

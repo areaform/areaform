@@ -1,15 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
+    footprintOf,
     groupsFor,
+    lengthProblem,
     modelUrl,
     OBJECT_GROUPS,
     OBJECT_TYPES,
     objectType,
     typesFor,
+    withinLength,
 } from './catalogue.ts';
 import { MODEL_URLS } from './modelUrls.ts';
-import { checkModel, glbParts, modelSize } from './glb.ts';
+import { checkModel, glbHasRepeat, glbParts, modelSize } from './glb.ts';
 import { SIZES } from './sizes.ts';
 
 const models = new URL('../models/', import.meta.url);
@@ -128,5 +131,52 @@ describe('catalogue groups', () => {
         ]);
         expect(groups.map((g) => g.suited)).toEqual([true, true, true, true, false, false]);
         expect(groups.flatMap((g) => g.types)).toHaveLength(OBJECT_TYPES.length);
+    });
+});
+
+describe('Types made to length (ADR-0044)', () => {
+    const stretching = OBJECT_TYPES.filter((type) => type.stretch);
+
+    it('are the counters, the meeting table and the desk, each its own length within its range', () => {
+        expect(stretching.map((type) => type.id).sort()).toEqual([
+            'counter-1.6m',
+            'counter-bar-1.6m',
+            'desk-1.6m',
+            'table-meeting-2.4m',
+        ]);
+        for (const { id, footprint, stretch } of stretching) {
+            const { min, max, ends } = stretch!;
+            expect(footprint[0], id).toBeGreaterThanOrEqual(min);
+            expect(footprint[0], id).toBeLessThanOrEqual(max);
+            // The ends keep their shape, so there is a middle to stretch even at the shortest.
+            expect(ends[0] + ends[1], id).toBeLessThan(min);
+        }
+    });
+
+    it('have a repeated part in the model exactly when the catalogue repeats one', () => {
+        for (const type of OBJECT_TYPES) {
+            const bytes = readFileSync(new URL(`../models/${type.id}.glb`, import.meta.url));
+            expect(glbHasRepeat(bytes), type.id).toBe(type.stretch?.repeat !== undefined);
+        }
+    });
+
+    it('give an Object its own length for its width, and a Type its own', () => {
+        // Its top overhangs a little: 1.64 m in all, the length an Object's own replaces.
+        expect(footprintOf('counter-1.6m')).toEqual([1.64, 0.62]);
+        expect(footprintOf({ type: 'counter-1.6m' })).toEqual([1.64, 0.62]);
+        expect(footprintOf({ type: 'counter-1.6m', length: 3 })).toEqual([3, 0.62]);
+        // Kept within its range; a length a Type does not take, from an import, changes nothing.
+        expect(footprintOf({ type: 'counter-1.6m', length: 9 })).toEqual([4, 0.62]);
+        expect(footprintOf({ type: 'sofa-2m', length: 5 })).toEqual(footprintOf('sofa-2m'));
+    });
+
+    it('say why a length will not do, naming the range or the Types that stretch', () => {
+        expect(lengthProblem('counter-1.6m', 2.4)).toBeUndefined();
+        expect(lengthProblem('counter-1.6m', 5)).toBe(
+            'counter-1.6m is 0.8–4 m long; 5 m is out of range',
+        );
+        expect(lengthProblem('sofa-2m', 3)).toContain('table-meeting-2.4m');
+        expect(withinLength('counter-1.6m', 9)).toBe(4);
+        expect(withinLength('sofa-2m', 3)).toBeUndefined();
     });
 });

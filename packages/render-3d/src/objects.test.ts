@@ -1,4 +1,5 @@
 import { createEditor, createSpace, type Level } from '@areaform/core';
+import { objectType } from '@areaform/objects';
 import { defaultTheme } from '@areaform/render-2d';
 import { describe, expect, it } from 'vitest';
 import { objectInstances, slotColor } from './objects.ts';
@@ -107,6 +108,25 @@ describe('Objects in 3D', () => {
 
     it('is a neutral grey until a brand colour is given', () => {
         expect(defaultTheme3D.objects.accent).toBe('#c9c7c0');
+    });
+
+    it('takes an Object’s own length within its Type’s range, and none for a Type that does not stretch', () => {
+        const level = shop();
+        level.objects = [
+            ...level.objects!,
+            { id: 'C1', type: 'counter-1.6m', position: [5, 5], rotation: 0, length: 3 },
+            { id: 'C2', type: 'counter-1.6m', position: [5, 8], rotation: 0, length: 9 },
+            { id: 'C3', type: 'counter-1.6m', position: [8, 8], rotation: 0 },
+            { id: 'S3', type: 'shelf-1.2m', position: [8, 5], rotation: 0, length: 4 },
+        ];
+        const byType = objectInstances(level, options);
+        const ends = objectType('counter-1.6m')!.stretch!.ends;
+        expect(byType.get('counter-1.6m')!.map((c) => c.stretch)).toEqual([
+            { length: 3, ends },
+            { length: 4, ends },
+            undefined,
+        ]);
+        expect(byType.get('shelf-1.2m')!.find((s) => s.id === 'S3')!.stretch).toBeUndefined();
     });
 
     it("stands on a plinth's top, or the floor with plinths off", () => {

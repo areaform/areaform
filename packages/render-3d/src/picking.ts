@@ -1,7 +1,8 @@
 // What the pointer is on in the 3D view: pure maths, tested without WebGL. A ray from the camera
-// is cast against what stands on the Level (Walls as drawn, lowered ones included, Obstacles and
-// Stops), then against the floor, where Openings and Zones are found as in 2D.
+// is cast against what stands on the Level (Walls as drawn, lowered ones included, booths' stands,
+// Obstacles and Stops), then against the floor, where Openings and Zones are found as in 2D.
 import {
+    boundingBox,
     containsPoint,
     resolveOpening,
     zoneAt,
@@ -12,8 +13,9 @@ import {
     type Shape,
     type Vec2,
 } from '@areaform/core';
-import { KERB_HEIGHT } from './cutaway.ts';
+import { lowered } from './cutaway.ts';
 import { wallPieces, type WallPiece } from './meshes.ts';
+import { standParts, type StandPart } from './stands.ts';
 import type { Theme3D } from './theme3d.ts';
 import type { Vec3 } from './view.ts';
 
@@ -26,10 +28,28 @@ export interface Ray {
 export interface PickOptions {
     theme3d: Theme3D;
     doorHeight: number;
+    /** Walk-around Zones stand on plinths (default on), their stands on top. */
+    plinths?: boolean;
+}
+
+/** A booth's stand as the picker sees it: its parts, inside a box looked at first. */
+interface PickStand {
+    ref: ElementRef;
+    /** Its bounding box, looked at before its parts. */
+    box: Shape;
+    bottom: number;
+    top: number;
+    parts: StandPart[];
 }
 
 /** How far each Wall is lowered towards the kerb, 0–1, by its anchor (plan metres). */
 export type WallCut = (anchor: Vec2) => number;
+
+/**
+ * Booths whose stands a ray passes through, by Zone id: a booth a host hides (its stand with it),
+ * or the booth a point asked about is in, which its own stand does not hide.
+ */
+export type SeeThrough = (zoneId: string) => boolean;
 
 export interface Pick {
     /** The Element hit, or null for the bare floor, the ground outside, or the sky. */
@@ -50,17 +70,46 @@ export function createPicker(
     options: PickOptions,
     /** The Level's Wall pieces when already worked out, e.g. by `buildLevelMeshes`. */
     pieces: WallPiece[] = wallPieces(level, options.doorHeight),
-): (ray: Ray, cut?: WallCut) => Pick {
-    return (ray, cut) => pick(doc, level, pieces, ray, options, cut);
+): (ray: Ray, cut?: WallCut, through?: SeeThrough) => Pick {
+    const stands = pickStands(level, options.plinths !== false);
+    return (ray, cut, through) => pick(doc, level, pieces, stands, ray, options, cut, through);
+}
+
+/** Every stand on the Level, worked out once: a click on a panel or a fascia is on its booth. */
+function pickStands(level: Level, plinths: boolean): PickStand[] {
+    return level.zones.flatMap((zone) => {
+        const parts = standParts(level, zone, plinths);
+        if (parts.length === 0) return [];
+        const { minX, minY, maxX, maxY } = boundingBox(parts.flatMap((p) => p.shape));
+        const box: Shape = {
+            outer: [
+                [minX, minY],
+                [maxX, minY],
+                [maxX, maxY],
+                [minX, maxY],
+            ],
+        };
+        return [
+            {
+                ref: { kind: 'zone', id: zone.id, levelId: level.id },
+                box,
+                bottom: Math.min(...parts.map((p) => p.bottom)),
+                top: Math.max(...parts.map((p) => p.top)),
+                parts,
+            },
+        ];
+    });
 }
 
 function pick(
     doc: AreaformDocument,
     level: Level,
     pieces: WallPiece[],
+    stands: PickStand[],
     ray: Ray,
     options: PickOptions,
     wallCut?: WallCut,
+    through?: SeeThrough,
 ): Pick {
     const levelId = level.id;
     let nearest = Infinity;
@@ -73,16 +122,22 @@ function pick(
         }
     };
 
-    for (const piece of pieces) {
-        const cut = wallCut?.(piece.anchor) ?? 0;
-        const lower = (y: number) => y + (Math.min(y, KERB_HEIGHT) - y) * cut;
-        const [bottom, top] = [lower(piece.bottom), lower(piece.top)];
-        if (top - bottom > 1e-3)
-            consider({ outer: piece.shape }, bottom, top, {
-                kind: 'wall',
-                id: piece.wallId,
-                levelId,
-            });
+    /** A Wall's piece or a stand's part, as far down as the cutaway takes it by its anchor. */
+    const considerCut = (
+        part: { shape: Ring; bottom: number; top: number; anchor: Vec2 },
+        hit: ElementRef,
+    ) => {
+        const cut = wallCut?.(part.anchor) ?? 0;
+        const [bottom, top] = [lowered(part.bottom, cut), lowered(part.top, cut)];
+        if (top - bottom > 1e-3) consider({ outer: part.shape }, bottom, top, hit);
+    };
+
+    for (const piece of pieces) considerCut(piece, { kind: 'wall', id: piece.wallId, levelId });
+    // A stand goes down in the cutaway side by side, as the Walls do.
+    for (const stand of stands) {
+        if (through?.(stand.ref.id)) continue;
+        if (rayPrism(ray, stand.box, stand.bottom, stand.top) >= nearest) continue;
+        for (const part of stand.parts) considerCut(part, stand.ref);
     }
     for (const obstacle of level.obstacles) {
         if (obstacle.kind === 'void') continue;

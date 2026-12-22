@@ -17,7 +17,7 @@ test('focus keeps the focused booths in colour and turns the others pale (ADR-00
     await open(page, '&focus=A-1');
     // On bare floor in each booth, clear of its name and its furniture: A-1 and the booth behind
     // it, B-1.
-    await expect.poll(() => colourAt(page, [8.7, 6.4])).toEqual([255, 232, 168]);
+    await expect.poll(() => colourAt(page, [8.6, 7.9])).toEqual([255, 232, 168]);
     await expect.poll(() => colourAt(page, [6.4, 10.2])).toEqual([239, 238, 234]);
 });
 

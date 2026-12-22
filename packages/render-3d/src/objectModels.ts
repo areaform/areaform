@@ -1,7 +1,7 @@
 // Loading Object models for 3D (ADR-0040): each Type's .glb, once, as one geometry whose vertex
 // colours are its slots' colours and whose `objectAccent` marks the parts that take the instance's
 // accent colour. The glTF loader is fetched only when a plan has Objects.
-import { modelUrl, objectType, UNKNOWN_SIZE } from '@areaform/objects';
+import { modelUrl, objectType, REPEAT_NODE, UNKNOWN_SIZE } from '@areaform/objects';
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { slotColor, slotOf, type Slot } from './objects.ts';
@@ -10,11 +10,19 @@ import type { Theme3D } from './theme3d.ts';
 export interface ObjectModels {
     /** The Type's geometry once loaded, or undefined while it loads; starts loading it. */
     get(typeId: string): BufferGeometry | undefined;
+    /**
+     * The Type's repeated part (ADR-0044), once `get` has loaded the model, if it has one: drawn
+     * only as copies along a long Object, never in the model at its own length.
+     */
+    repeatOf(typeId: string): BufferGeometry | undefined;
     dispose(): void;
 }
 
-/** The parts of a model, each with the slot its material names. */
-type ModelParts = { geometry: BufferGeometry; slot: Slot }[];
+/**
+ * The parts of a model, each with the slot its material names; `repeat` marks the parts of its
+ * repeated part, the .glb's object named `repeat`.
+ */
+type ModelParts = { geometry: BufferGeometry; slot: Slot; repeat?: boolean }[];
 
 /**
  * Models from `base` (the `@areaform/objects` package's own folder when absent), told by
@@ -28,6 +36,7 @@ export function createObjectModels(
     load: (url: string) => Promise<ModelParts> = loadModel,
 ): ObjectModels {
     const loaded = new Map<string, BufferGeometry>();
+    const repeats = new Map<string, BufferGeometry>();
     const loading = new Set<string>();
     let disposed = false;
     /** The parts as one geometry, each painted in its slot's colour for this Type. */
@@ -48,13 +57,18 @@ export function createObjectModels(
         geometry.translate(0, UNKNOWN_SIZE.height / 2, 0);
         return assemble(typeId, [{ geometry, slot: 'base' }]);
     };
-    const settle = (typeId: string, geometry: BufferGeometry) => {
-        if (disposed) return geometry.dispose();
+    const settle = (typeId: string, geometry: BufferGeometry, repeat?: BufferGeometry) => {
+        if (disposed) {
+            repeat?.dispose();
+            return geometry.dispose();
+        }
         loaded.set(typeId, geometry);
+        if (repeat) repeats.set(typeId, repeat);
         loading.delete(typeId);
         onLoad(typeId);
     };
     return {
+        repeatOf: (typeId) => repeats.get(typeId),
         get(typeId) {
             const ready = loaded.get(typeId);
             if (ready || loading.has(typeId)) return ready;
@@ -66,11 +80,16 @@ export function createObjectModels(
             loading.add(typeId);
             load(modelUrl(typeId, base))
                 .then((parts) => {
-                    if (parts.length === 0) throw new Error(`${typeId}: no geometry`);
-                    return assemble(typeId, parts);
+                    const model = parts.filter((part) => !part.repeat);
+                    const repeat = parts.filter((part) => part.repeat);
+                    if (model.length === 0) throw new Error(`${typeId}: no geometry`);
+                    return [
+                        assemble(typeId, model),
+                        repeat.length > 0 ? assemble(typeId, repeat) : undefined,
+                    ] as const;
                 })
                 .then(
-                    (geometry) => settle(typeId, geometry),
+                    ([geometry, repeat]) => settle(typeId, geometry, repeat),
                     () => settle(typeId, box(typeId)),
                 );
             return undefined;
@@ -78,7 +97,9 @@ export function createObjectModels(
         dispose() {
             disposed = true;
             for (const geometry of loaded.values()) geometry.dispose();
+            for (const geometry of repeats.values()) geometry.dispose();
             loaded.clear();
+            repeats.clear();
         },
     };
 }
@@ -106,10 +127,18 @@ async function loadModel(url: string): Promise<ModelParts> {
         for (const name of Object.keys(geometry.attributes))
             if (name !== 'position' && name !== 'normal') geometry.deleteAttribute(name);
         if (!geometry.attributes['normal']) geometry.computeVertexNormals();
-        parts.push({ geometry, slot: slotOf(materials[0]?.name as string | undefined) });
+        parts.push({
+            geometry,
+            slot: slotOf(materials[0]?.name as string | undefined),
+            ...(isRepeat(node) && { repeat: true }),
+        });
     });
     return parts;
 }
+
+/** A node of the .glb's repeated part, or a mesh under it (a part of several materials). */
+const isRepeat = (node: Object3D): boolean =>
+    node.name === REPEAT_NODE || (node.parent !== null && isRepeat(node.parent));
 
 /** The geometry with every vertex in `css` and `objectAccent` set to `accent` (0 or 1). */
 function paint(geometry: BufferGeometry, css: string, accent: number): BufferGeometry {

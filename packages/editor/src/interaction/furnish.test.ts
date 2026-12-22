@@ -34,12 +34,12 @@ describe('Furnish in the Editor', () => {
         h.controller.startFurnish('room');
         const furnish = h.controller.getState().furnish!;
         expect(furnish).toMatchObject({ zoneId: 'room', side: null, variant: 0, replaces: 0 });
-        expect(furnish.objects).toBe(7); // a table and six chairs
-        expect(ghosts(h)).toBe(7);
+        expect(furnish.objects).toBe(15); // a table made to the room and fourteen chairs
+        expect(ghosts(h)).toBe(15);
         expect(h.level().objects ?? []).toHaveLength(0);
 
         h.controller.applyFurnish();
-        expect(h.level().objects).toHaveLength(7);
+        expect(h.level().objects).toHaveLength(15);
         expect(h.controller.getState().furnish).toBeNull();
         expect(ghosts(h)).toBe(0);
         h.editor.undo();
@@ -51,17 +51,17 @@ describe('Furnish in the Editor', () => {
         h.controller.startFurnish('room');
         h.controller.applyFurnish();
         h.controller.startFurnish('room');
-        expect(h.controller.getState().furnish!.replaces).toBe(7);
+        expect(h.controller.getState().furnish!.replaces).toBe(15);
 
         h.controller.applyFurnish();
         expect(h.controller.getState().furnish!.confirm).toBe(true);
-        expect(h.level().objects).toHaveLength(7);
+        expect(h.level().objects).toHaveLength(15);
         // Cancel goes back to the proposal, not away from it.
         h.controller.cancelFurnish();
         expect(h.controller.getState().furnish).toMatchObject({ confirm: false });
 
         h.controller.applyFurnish(true);
-        expect(h.level().objects).toHaveLength(7);
+        expect(h.level().objects).toHaveLength(15);
         expect(h.controller.getState().furnish).toBeNull();
     });
 
