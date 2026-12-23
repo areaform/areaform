@@ -149,8 +149,12 @@ In the interface and in notes for people, "furniture" is fine where it reads mor
 A model in the built-in catalogue (`shelf-1.2m`, `plant-tall`) with its footprint, its **group** (what it is: tables, seating, storage, shop, plants or seasonal) and the Space Kinds it suits. Most long things come in fixed lengths, each a Type of its own (shelves, as shops build them from modules); a few **stretch**: a counter, a bar counter, a meeting table and a desk take any length within their Type's range, their middle stretched and their ends kept; a long one gets more of its **repeated part** (a table's pedestal, a desk's pair of legs) along its middle ([ADR-0044](docs/adr/0044-objects-of-adaptive-length.md)).
 _Avoid_: Model, Template, Kind, Category
 
+**Goods**:
+What stands for sale on an Object — plain blocks on a shelf or a display table, part of its model — in three shades of one colour: the Zone's own in every Space Kind, made deeper to be seen on a light shelf. Distinct from the Object's accent, which in an office or a store is the brand's colour ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-22-shop-rows)).
+_Avoid_: Products, Stock, Merchandise
+
 **Furnish**:
-Filling one Zone with Objects in a single step, from fixed rules per Zone Category, shown first as a proposal to Shuffle, Apply or Cancel. The rows run along a direction: the Zone's longest side, or a side the owner picks. Not AI and not saved: after Apply only the Objects remain ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-09-furnish)).
+Filling one Zone with Objects in a single step, from fixed rules per Zone Category, shown first as a proposal to Shuffle, Apply or Cancel. The rows run along a direction: the Zone's longest side, in a shop in from its front (the side shoppers enter by), or along a side the owner picks. Not AI and not saved: after Apply only the Objects remain ([ADR-0040](docs/adr/0040-objects-from-a-built-in-catalogue.md#update-2026-12-09-furnish)).
 _Avoid_: Auto-layout, Populate, Generate, Decorate
 
 ### Authoring

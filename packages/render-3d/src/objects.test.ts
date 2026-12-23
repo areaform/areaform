@@ -1,8 +1,9 @@
 import { createEditor, createSpace, type Level } from '@areaform/core';
 import { objectType } from '@areaform/objects';
 import { defaultTheme } from '@areaform/render-2d';
+import { Color, SRGBColorSpace } from 'three';
 import { describe, expect, it } from 'vitest';
-import { objectInstances, slotColor } from './objects.ts';
+import { goodsColour, objectInstances, slotColor, slotOf } from './objects.ts';
 import { LOW_PLINTH_HEIGHT } from './plinths.ts';
 import { defaultTheme3D, withTheme3D } from './theme3d.ts';
 
@@ -104,6 +105,42 @@ describe('Objects in 3D', () => {
             expect(s1!.accent).toEqual([1, 0, 0]);
             expect(s2!.accent).toEqual([0, 0, 1]);
         }
+    });
+
+    it("gives goods their Zone's colour in every Space Kind, and the brand's outside any Zone", () => {
+        for (const kind of ['mall', 'store']) {
+            const [s1, s2] = objectInstances(shop(false, '#0000ff'), { ...options, kind }).get(
+                'shelf-1.2m',
+            )!;
+            // The Zone's own Object colour is for the furniture, not for what is sold on it.
+            expect(s1!.goods).toEqual([1, 0, 0]);
+            expect(s2!.goods).toEqual([0, 0, 1]);
+        }
+    });
+
+    it('deepens a pale fill in its own hue for the goods, and leaves a deep one', () => {
+        const rgb = (css: string) => new Color(css).toArray() as [number, number, number];
+        const hsl = (c: number[]) =>
+            new Color().fromArray(c).getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace);
+        for (const fill of ['#e2f1ec', '#ffe8a8', '#ece4f4', '#eeeeea']) {
+            const [pale, deep] = [hsl(rgb(fill)), hsl(goodsColour(rgb(fill)))];
+            expect(deep.l).toBeCloseTo(0.66, 2);
+            expect(deep.h).toBeCloseTo(pale.h, 2);
+        }
+        expect(goodsColour(rgb('#8a2f2f'))).toEqual(rgb('#8a2f2f'));
+    });
+
+    it('knows the goods slots, each a lighter or darker shade, and reads any other as base', () => {
+        const shade = (slot: 'goods' | 'goods-light' | 'goods-dark') =>
+            new Color(slotColor(slot, 'shelf-1.2m', defaultTheme3D)).r;
+        expect(shade('goods-light')).toBeGreaterThan(shade('goods'));
+        expect(shade('goods')).toBeGreaterThan(shade('goods-dark'));
+        expect(slotOf('goods-dark')).toBe('goods-dark');
+        expect(slotOf('cardboard')).toBe('cardboard');
+        expect(slotColor('cardboard', 'pallet-boxes', defaultTheme3D)).not.toBe(
+            slotColor('base', 'pallet-boxes', defaultTheme3D),
+        );
+        expect(slotOf('toString')).toBe('base');
     });
 
     it('is a neutral grey until a brand colour is given', () => {

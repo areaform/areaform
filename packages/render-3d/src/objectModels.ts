@@ -1,10 +1,10 @@
 // Loading Object models for 3D (ADR-0040): each Type's .glb, once, as one geometry whose vertex
-// colours are its slots' colours and whose `objectAccent` marks the parts that take the instance's
-// accent colour. The glTF loader is fetched only when a plan has Objects.
+// colours are its slots' colours and whose `objectAccent` and `objectGoods` mark the parts that take
+// the instance's accent and goods colours. The glTF loader is fetched only when a plan has Objects.
 import { modelUrl, objectType, REPEAT_NODE, UNKNOWN_SIZE } from '@areaform/objects';
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, Mesh, type Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { slotColor, slotOf, type Slot } from './objects.ts';
+import { isGoods, slotColor, slotOf, type Slot } from './objects.ts';
 import type { Theme3D } from './theme3d.ts';
 
 export interface ObjectModels {
@@ -43,7 +43,10 @@ export function createObjectModels(
     const assemble = (typeId: string, parts: ModelParts): BufferGeometry => {
         const plant = objectType(typeId)?.plant === true;
         const painted = parts.map(({ geometry, slot }) =>
-            paint(geometry, slotColor(slot, typeId, theme3d), slot === 'accent' && !plant ? 1 : 0),
+            paint(geometry, slotColor(slot, typeId, theme3d), {
+                objectAccent: slot === 'accent' && !plant,
+                objectGoods: isGoods(slot),
+            }),
         );
         if (painted.length === 1) return painted[0]!;
         const merged = mergeGeometries(painted);
@@ -140,16 +143,21 @@ async function loadModel(url: string): Promise<ModelParts> {
 const isRepeat = (node: Object3D): boolean =>
     node.name === REPEAT_NODE || (node.parent !== null && isRepeat(node.parent));
 
-/** The geometry with every vertex in `css` and `objectAccent` set to `accent` (0 or 1). */
-function paint(geometry: BufferGeometry, css: string, accent: number): BufferGeometry {
+/** The geometry with every vertex in `css`, and each of `marks` as an attribute of 0 or 1. */
+function paint(
+    geometry: BufferGeometry,
+    css: string,
+    marks: Record<'objectAccent' | 'objectGoods', boolean>,
+): BufferGeometry {
     const count = geometry.attributes['position']!.count;
     const color = new Color(css);
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) colors.set([color.r, color.g, color.b], i * 3);
     geometry.setAttribute('color', new BufferAttribute(colors, 3));
-    geometry.setAttribute(
-        'objectAccent',
-        new BufferAttribute(new Float32Array(count).fill(accent), 1),
-    );
+    for (const [name, on] of Object.entries(marks))
+        geometry.setAttribute(
+            name,
+            new BufferAttribute(new Float32Array(count).fill(on ? 1 : 0), 1),
+        );
     return geometry;
 }

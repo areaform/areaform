@@ -135,7 +135,7 @@ export interface HerePick {
 export interface FurnishState {
     levelId: Id;
     zoneId: Id;
-    /** The side of the Zone the rows run along, by its index in the outline; null for the longest. */
+    /** The side of the Zone the rows run along, by its index in the outline; null for the rule's own. */
     side: number | null;
     /** Which mix of the rule's variants: Shuffle moves to the next. */
     variant: number;
@@ -315,12 +315,12 @@ export interface EditorController {
     pickPlace(): Promise<PickedPlace | null>;
     /**
      * Shows a Furnish proposal for a Zone of the current Level, as ghost footprints: its rule's
-     * Objects with rows along its longest side. Nothing when its Category has no rule.
+     * Objects with rows along its longest side, or in from a shop's front. Nothing when its Category has no rule.
      */
     startFurnish(zoneId: Id): void;
     /** Another mix of the rule's variants. */
     shuffleFurnish(): void;
-    /** Rows along a side of the Zone, by its index in the outline; null for the longest. */
+    /** Rows along a side of the Zone, by its index in the outline; null for the rule's own. */
     setFurnishSide(side: number | null): void;
     /** The next click on a side of the Zone sets the rows' direction. */
     pickFurnishSide(): void;

@@ -12,7 +12,7 @@ import { DraftError } from './session.ts';
 export interface FurnishZoneInput {
     levelId: Id;
     zoneId: Id;
-    /** The side of the Zone's outline the rows run along, by index; the longest when absent. */
+    /** The side of the Zone's outline the rows run along, by index; the rule's own way when absent. */
     side?: number;
     variant?: number;
     /** Replace the Objects the Zone already holds; refused without it when it holds some. */
@@ -47,7 +47,7 @@ export function furnishZonePlan(doc: AreaformDocument, input: FurnishZoneInput):
     if (!zone) throw new DraftError(`No Zone "${input.zoneId}" on Level "${level.name}"`);
     if (zone.restricted)
         throw new DraftError(`Zone "${zone.id}" is Restricted: nothing may be placed in it`);
-    if (!furnishRule(doc.kind, zone.category))
+    if (!furnishRule(doc.kind, zone.category, doc.categories))
         throw new DraftError(
             `No Furnish rule for category "${zone.category ?? '(none)'}" in a ${doc.kind} Space`,
         );

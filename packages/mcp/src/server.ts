@@ -729,7 +729,8 @@ export function createServer(
                 'Fill one Zone with Objects (furniture and pot plants) by the same fixed rules as ' +
                 "the Editor's Furnish button: what its Category gets (desks for open-space, a " +
                 'table and chairs for meeting-room, shelves for a shop, tables for dining, a ' +
-                'counter for a booth, plants for corridors), rows along its longest side, walkways ' +
+                'counter for a booth, plants for corridors), rows along its longest side (in a shop, ' +
+                'in from the side shoppers enter by), walkways ' +
                 "and doors kept clear; a booth with a stand gets its counter at the stand's " +
                 'open side to the widest aisle and shelves along its closed sides, so set the ' +
                 'stand first (zone.update) and furnish after. Nothing it adds would be a ' +
@@ -739,7 +740,7 @@ export function createServer(
                 'true; Zones inside it keep theirs. Not for a Restricted Zone or a Category ' +
                 'without a rule. Many Zones, such as every stand of a hall, go in zoneIds: one ' +
                 'call and one undo step; a Zone it cannot furnish is skipped with the reason, and ' +
-                'each runs along its longest side. An answer may carry ask: a choice the rules ' +
+                'each takes its own direction. An answer may carry ask: a choice the rules ' +
                 'leave open, such as how to seat a small open space.',
             inputSchema: {
                 levelId: z.string(),
@@ -757,7 +758,7 @@ export function createServer(
                     .optional()
                     .describe(
                         "Which side of the Zone's outline the rows run along: side i runs from " +
-                            'point i to point i+1. Default: the longest side',
+                            'point i to point i+1. Default: the longest side; in a shop, in from its front',
                     ),
                 variant: z
                     .number()
@@ -784,7 +785,7 @@ export function createServer(
             if (zoneIds !== undefined) {
                 if (side !== undefined)
                     throw new DraftError(
-                        'side is for one Zone; with zoneIds each runs along its longest side',
+                        'side is for one Zone; with zoneIds each takes its own direction',
                     );
                 const plan = furnishZonesPlan(session.document(), {
                     levelId,

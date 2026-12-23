@@ -619,7 +619,9 @@ export async function createPixiRenderer(options: RendererOptions): Promise<Rend
             touch.dispose();
             globalThis.removeEventListener('keydown', onKey);
             globalThis.removeEventListener('keyup', onKey);
-            app.destroy(true, { children: true });
+            // Never `true`: it also empties the pools Pixi shares over the page, taking batches from
+            // under the other plans still drawing, which then stop for good.
+            app.destroy({ removeView: true }, { children: true });
         },
     };
 }

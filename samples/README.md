@@ -18,7 +18,7 @@ Each file is its demo's only source: no code builds them, and nothing changes th
 | `mall.json`, `volt.json` | `sp_demo-mall`, `sp_demo-volt` | the mall leasing app, the kiosk, Linden Square and Volt |
 | `storage*.json`          | `sp_demo-storage…`             | the storage leasing app, Boxwell's example site         |
 
-They were furnished once by the Editor's Furnish rules; nothing furnishes them again on its own, so a Zone emptied by hand stays empty. The Expo's booths and sponsors got their stands, and the furniture for them, from the Editor's Stand → On all booths with "With furniture" (2026-12-21), which replaced what they held; furnished again the same way on 2026-12-22, once Furnish made counters to a stand's front (ADR-0044).
+They were furnished once by the Editor's Furnish rules; nothing furnishes them again on its own, so a Zone emptied by hand stays empty. The Expo's booths and sponsors got their stands, and the furniture for them, from the Editor's Stand → On all booths with "With furniture" (2026-12-21), which replaced what they held; furnished again the same way on 2026-12-22, once Furnish made counters to a stand's front (ADR-0044). The shopping centre's shops were furnished again on 2026-12-23 with the shop rows and furniture (ADR-0040); its cafés, plants and empty units stayed as they were.
 
 Every one is in the playground's **Demos** menu (`pnpm dev`), or `?sample=<file name>` opens it; load one in code with `fromJSON` from `@areaform/core`.
 

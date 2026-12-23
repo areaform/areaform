@@ -233,6 +233,40 @@ const ENTRIES: Entry[] = [
         },
         kinds: ['store', 'mall', 'warehouse'],
     })),
+    ...(['0.6', '0.9', '1.2'] as const).map((length): Entry => ({
+        id: `shelf-tall-${length}m`,
+        name: {
+            en: `Tall shelf, ${length} m`,
+            pl: `Regał wysoki, ${length.replace('.', ',')} m`,
+            uk: `Високий стелаж, ${length.replace('.', ',')} м`,
+            ru: `Высокий стеллаж, ${length.replace('.', ',')} м`,
+        },
+        group: 'storage',
+        description: {
+            en: 'Tall shelves full of goods, with boxes on top, to stand along a Wall of a shop.',
+            pl: 'Wysokie półki pełne towaru, z kartonami na górze, do ustawienia wzdłuż ściany sklepu.',
+            uk: 'Високі полиці з товаром і коробками зверху, щоб стояти вздовж стіни магазину.',
+            ru: 'Высокие полки с товаром и коробками сверху, чтобы стоять вдоль стены магазина.',
+        },
+        kinds: ['store', 'mall', 'warehouse'],
+    })),
+    {
+        id: 'shelf-tall-alt-1.2m',
+        name: {
+            en: 'Tall shelf, 1.2 m, other goods',
+            pl: 'Regał wysoki, 1,2 m, inny towar',
+            uk: 'Високий стелаж, 1,2 м, інший товар',
+            ru: 'Высокий стеллаж, 1,2 м, другой товар',
+        },
+        group: 'storage',
+        description: {
+            en: 'The tall shelf with other goods on it, to mix into a long run.',
+            pl: 'Regał wysoki z innym towarem, do wplecenia w długi ciąg.',
+            uk: 'Високий стелаж з іншим товаром, щоб урізноманітнити довгий ряд.',
+            ru: 'Высокий стеллаж с другим товаром, чтобы разнообразить длинный ряд.',
+        },
+        kinds: ['store', 'mall', 'warehouse'],
+    },
     {
         id: 'shelf-island-1.2m',
         name: {
@@ -249,6 +283,93 @@ const ENTRIES: Entry[] = [
             ru: 'Полки с обеих сторон, чтобы стоять посреди магазина с проходами вокруг.',
         },
         kinds: ['store', 'mall'],
+    },
+    {
+        id: 'shelf-island-alt-1.2m',
+        name: {
+            en: 'Island shelf, 1.2 m, other goods',
+            pl: 'Regał wyspowy, 1,2 m, inny towar',
+            uk: 'Острівний стелаж, 1,2 м, інший товар',
+            ru: 'Островной стеллаж, 1,2 м, другой товар',
+        },
+        group: 'shop',
+        description: {
+            en: 'The island shelf with other goods on it, to mix into a long row.',
+            pl: 'Regał wyspowy z innym towarem, do wplecenia w długi rząd.',
+            uk: 'Острівний стелаж з іншим товаром, щоб урізноманітнити довгий ряд.',
+            ru: 'Островной стеллаж с другим товаром, чтобы разнообразить длинный ряд.',
+        },
+        kinds: ['store', 'mall'],
+    },
+    {
+        id: 'shelf-end-0.9m',
+        name: {
+            en: 'End shelf, 0.9 m',
+            pl: 'Regał szczytowy, 0,9 m',
+            uk: 'Торцевий стелаж, 0,9 м',
+            ru: 'Торцевой стеллаж, 0,9 м',
+        },
+        group: 'shop',
+        description: {
+            en: 'Closes the end of a row of island shelves, its back against the row, for goods on offer.',
+            pl: 'Zamyka koniec rzędu regałów wyspowych, tyłem do rzędu: na towary w promocji.',
+            uk: 'Закриває кінець ряду острівних стелажів, спиною до ряду: для товарів за акцією.',
+            ru: 'Закрывает конец ряда островных стеллажей, спиной к ряду: для товаров по акции.',
+        },
+        kinds: ['store', 'mall'],
+    },
+    {
+        id: 'table-display-1.2m',
+        name: {
+            en: 'Display table, 1.2 m',
+            pl: 'Stół ekspozycyjny, 1,2 m',
+            uk: 'Стіл для викладки, 1,2 м',
+            ru: 'Стол для выкладки, 1,2 м',
+        },
+        group: 'shop',
+        description: {
+            en: 'A low table of goods for the front of a shop, open from every side.',
+            pl: 'Niski stół z towarem na przód sklepu, dostępny z każdej strony.',
+            uk: 'Низький стіл із товаром для передньої частини магазину, доступний з усіх боків.',
+            ru: 'Низкий стол с товаром для передней части магазина, доступный со всех сторон.',
+        },
+        kinds: ['store', 'mall'],
+    },
+    {
+        id: 'table-nesting',
+        name: {
+            en: 'Nesting tables',
+            pl: 'Stoły wsuwane',
+            uk: 'Столи-матрьошка',
+            ru: 'Столы-матрёшка',
+        },
+        group: 'shop',
+        description: {
+            en: 'Two display tables, one pulled out from under the other, with folded clothes.',
+            pl: 'Dwa stoły ekspozycyjne, jeden wysunięty spod drugiego, ze złożonymi ubraniami.',
+            uk: 'Два столи для викладки, один висунутий з-під іншого, зі складеним одягом.',
+            ru: 'Два стола для выкладки, один выдвинут из-под другого, со сложенной одеждой.',
+        },
+        kinds: ['store', 'mall'],
+    },
+    {
+        id: 'pallet-boxes',
+        name: {
+            en: 'Pallet of boxes',
+            pl: 'Paleta z kartonami',
+            uk: 'Палета з коробками',
+            ru: 'Паллета с коробками',
+        },
+        group: 'shop',
+        // Plain wood; the boxes are in the `cardboard` slot.
+        colors: { base: '#b8926a' },
+        description: {
+            en: 'Cardboard boxes on a wooden pallet, at the front of a big shop or in a warehouse.',
+            pl: 'Kartony na drewnianej palecie, na przodzie dużego sklepu lub w magazynie.',
+            uk: 'Картонні коробки на дерев’яній палеті, у передній частині великого магазину чи на складі.',
+            ru: 'Картонные коробки на деревянной паллете, в передней части большого магазина или на складе.',
+        },
+        kinds: ['store', 'mall', 'warehouse'],
     },
     {
         id: 'counter-1.6m',
