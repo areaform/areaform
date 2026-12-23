@@ -22,7 +22,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createObjectModels, type ObjectModels } from './objectModels.ts';
-import { pictureCamera, withAccent } from './objectPictures.ts';
+import { pictureCamera, withInstanceColours } from './objectPictures.ts';
 import { withTheme3D, type Theme3DOptions } from './theme3d.ts';
 
 export interface ObjectViewerOptions {
@@ -150,7 +150,7 @@ export function createObjectViewer(
             painted = null;
         }
         if (!geometry) return;
-        painted = new Mesh(withAccent(geometry, accent), material);
+        painted = new Mesh(withInstanceColours(geometry, accent), material);
         turned.add(painted);
     };
 

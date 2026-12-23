@@ -1,6 +1,7 @@
 // Furnish (ADR-0040, update 2026-12-09): a proposal of Objects for one Zone, from fixed rules per
 // Zone Category, never AI, so the same Zone, direction and variant always give the same layout.
-// Rows run along the Zone's longest side unless a direction is given (the Editor's edge pick).
+// Rows run along the Zone's longest side, a shop's in from its front, unless a direction is given
+// (the Editor's edge pick).
 // Every Object proposed is checked as the Problems check it: on the floor and inside the Zone,
 // clear of Walls, Stops, doors, open sides, Zones inside this one and each other.
 import {
@@ -12,6 +13,7 @@ import {
     newId,
     normalRotation,
     objectRing,
+    presetFor,
     ringCentre,
     ringsOverlap,
     ringWithinShape,
@@ -22,6 +24,7 @@ import {
     wallSegments,
     zoneSides,
     type AreaformDocument,
+    type Category,
     type Command,
     type Id,
     type Level,
@@ -50,7 +53,10 @@ export type FurnishRule =
     | 'plants';
 
 export interface FurnishOptions {
-    /** The direction the rows run along, radians CCW from +X; the Zone's longest side when absent. */
+    /**
+     * The direction the rows run along, radians CCW from +X. When absent, the Zone's longest side;
+     * a shop's rows run in from its front.
+     */
     direction?: number;
     /** Which mix of each rule's variants (Shuffle): any whole number; 0 when absent. */
     variant?: number;
@@ -128,6 +134,44 @@ const STOOL_PITCH = 0.8;
  */
 export { DOOR_CLEAR };
 
+/** Between a shop's rows of island shelves, where its Zone is wide enough for it, metres. */
+const SHOP_AISLE = 2;
+/** A shop at least this deep from its front has a display strip there, metres. */
+const STRIP_FROM = 8;
+/** The deepest thing on the display strip, metres: a table or a pallet. */
+const STRIP_ITEM = 0.8;
+/**
+ * How deep the display strip is, metres: a tenth of the shop's depth, within these. The least is a
+ * table and a walkway behind it.
+ */
+const STRIP_DEPTH = [STRIP_ITEM + AISLE, 3] as const;
+/**
+ * A shop's front up to this long has its promo stand in the corner, beside the Wall, metres: a
+ * quarter of the way along, it would leave no room for a table with a walkway at both its ends.
+ */
+const PROMO_ASIDE = 12;
+/** From this many rows of tables a clothes shop has rails among them. */
+const MIXED_ROWS = 3;
+/** What Shuffle leaves between two things on the display strip, metres. */
+const STRIP_GAPS = [AISLE, 1.6, 2, 2.4];
+/** How many of the things on a display strip are pallets, where there are any. */
+const PALLET_SHARE = 0.4;
+/** The shelves that have a twin with other goods on it, so that a long run does not repeat. */
+const OTHER_GOODS: Readonly<Record<string, string>> = {
+    'shelf-tall-1.2m': 'shelf-tall-alt-1.2m',
+    'shelf-island-1.2m': 'shelf-island-alt-1.2m',
+};
+/** The longest row of island shelves before a cross aisle (`SHOP_AISLE`) cuts it, metres. */
+const ROW_LENGTH = 12;
+/** Past each end of a door the display strip keeps clear, metres, as the door clear area does. */
+const DOOR_SIDE = 0.2;
+/** Left over in the narrowest aisles for the shelves' own clearances, metres. */
+const AISLE_SLACK = 0.02;
+/** The least cosine between a side's normal and a direction for the side to face that way: 45°. */
+const FACING = 0.7;
+/** How far in from the Zone's edge a side still counts as at that edge, metres. */
+const EDGE_REACH = 0.5;
+
 const SHOP_CATEGORIES = new Set([
     'department',
     'anchor',
@@ -143,10 +187,30 @@ const SHOP_CATEGORIES = new Set([
     'kids',
 ]);
 const RAIL_CATEGORIES = new Set(['fashion', 'kids']);
+/**
+ * Shops with no pallet of boxes at their front: small, fine ones, and a `unit`, whose trade nobody
+ * gave (the owner, 2026-12-23).
+ */
+const NO_PALLETS = new Set([...RAIL_CATEGORIES, 'books', 'pharmacy', 'optics', 'shoes', 'unit']);
 
-/** The rule a Zone gets in a Space of `kind`, or undefined when Furnish has none for it. */
-export function furnishRule(kind: string, category: string | undefined): FurnishRule | undefined {
+/**
+ * The rule a Zone gets in a Space of `kind`, or undefined when Furnish has none for it. `own` are
+ * the Space's own Categories (ADR-0018): in a store, one that the store's Preset does not have is a
+ * department, "Kitchen" and "Bathroom" too; one with a walkway's id stays a walkway.
+ */
+export function furnishRule(
+    kind: string,
+    category: string | undefined,
+    own: readonly Category[] = [],
+): FurnishRule | undefined {
     if (!category) return undefined;
+    if (
+        kind === 'store' &&
+        own.some((c) => c.id === category) &&
+        !presetFor(kind).categories.some((c) => c.id === category) &&
+        !WALKWAY_CATEGORIES.has(category)
+    )
+        return 'shop';
     if (SHOP_CATEGORIES.has(category)) return 'shop';
     if (category === 'unit') return kind === 'mall' ? 'shop' : undefined;
     switch (category) {
@@ -251,7 +315,7 @@ export function furnishZone(
     const zone = level?.zones.find((z) => z.id === zoneId);
     // Nothing may be placed in a Restricted Zone, so Furnish has nothing for one.
     if (!level || !zone || zone.restricted) return undefined;
-    const rule = furnishRule(doc.kind, zone.category);
+    const rule = furnishRule(doc.kind, zone.category, doc.categories);
     if (!rule) return undefined;
     const layout = new Layout(doc, level, zone, options);
     RULES[rule](layout, zone, options);
@@ -376,8 +440,8 @@ class Layout {
     readonly placed: PlacedObject[] = [];
     readonly sides: ZoneSide[];
     /** Along the rows and across them, unit. */
-    readonly u: Vec2;
-    readonly v: Vec2;
+    u!: Vec2;
+    v!: Vec2;
     readonly centre: Vec2;
     readonly area: number;
     readonly pick: () => number;
@@ -387,7 +451,7 @@ class Layout {
     private readonly keepOut: Ring[] = [];
     private restricted: Zone[] = [];
     /**
-     * What ends a walkway beyond a stand's open side: the Walls' footprints (`blocked` holds Stops
+     * What ends a walkway beyond an open side: the Walls' footprints (`blocked` holds Stops
      * and Zones inside this one too) and every other Zone not a Walkway Zone, Restricted ones
      * included (a staff room across the aisle is no aisle).
      */
@@ -401,8 +465,7 @@ class Layout {
         this.level = level;
         this.zone = zone;
         const angle = options.direction ?? longestSide(zone);
-        this.u = [Math.cos(angle), Math.sin(angle)];
-        this.v = [-this.u[1], this.u[0]];
+        this.turn([Math.cos(angle), Math.sin(angle)]);
         this.pick = random(options.variant ?? 0);
         this.area = shapeArea(zone.shape);
         this.centre = ringCentre(zone.shape.outer);
@@ -728,7 +791,7 @@ class Layout {
                 const [w, d] = footprint(type);
                 if (t + w > side.length - 0.02) continue;
                 const item: Placing = {
-                    type,
+                    type: shelfAt(type, made.length),
                     at: add(
                         add(side.a, scale(side.along, t + w / 2)),
                         scale(side.inward, side.face + gap + d / 2),
@@ -818,23 +881,24 @@ class Layout {
     /**
      * The side visitors come in through: a door, else the longest open side. On a stand
      * (ADR-0043) only an open side, a door or not: the one to the widest aisle, as on a corner
-     * booth, else the longest.
+     * booth, else the longest. `byAisle` chooses among open sides that way without a stand too.
      */
-    entrance(): ZoneSide | undefined {
+    entrance({ byAisle = false } = {}): ZoneSide | undefined {
         const longest = (sides: ZoneSide[]) =>
             sides.reduce((m, s) => (s.length > m.length ? s : m));
         const open = this.sides.filter((s) => s.kind === 'open');
-        if (this.stand) {
-            if (open.length === 0) return undefined;
+        const widest = () => {
             const aisles = new Map(open.map((s) => [s, this.aisleBeyond(s)]));
             return open.reduce((m, s) => {
                 const wider = aisles.get(s)! - aisles.get(m)!;
                 return wider > AISLE_STEP || (wider > -AISLE_STEP && s.length > m.length) ? s : m;
             });
-        }
+        };
+        if (this.stand) return open.length > 0 ? widest() : undefined;
         const withDoor = this.sides.filter((s) => s.doors.length > 0);
         if (withDoor.length > 0) return longest(withDoor);
-        return open.length > 0 ? longest(open) : undefined;
+        if (open.length === 0) return undefined;
+        return byAisle ? widest() : longest(open);
     }
 
     /**
@@ -856,6 +920,82 @@ class Layout {
             return AISLE_LOOK;
         };
         return Math.min(across(0.25), across(0.5), across(0.75));
+    }
+
+    /** Whether the Level has a Zone of `category`. */
+    levelHas(category: string): boolean {
+        return this.level.zones.some((z) => z.category === category);
+    }
+
+    /** Turns the rows to run along `direction`, unit. */
+    turn(direction: Vec2) {
+        this.u = direction;
+        this.v = [-direction[1], direction[0]];
+    }
+
+    /**
+     * What lies along the Zone's edge in the direction `out`: the sides that face that way, at the
+     * edge itself (an L's inner sides are not).
+     */
+    sidesAt(out: Vec2): ZoneSide[] {
+        const reach = Math.max(...this.zone.shape.outer.map((p) => dot(p, out)));
+        return this.sides.filter(
+            (s) =>
+                dot(s.inward, out) < -FACING &&
+                dot(scale(add(s.a, s.b), 0.5), out) > reach - EDGE_REACH,
+        );
+    }
+
+    /**
+     * Where a row `depth` metres deep, `y` across the rows from the Zone's centre, lies in the Zone:
+     * its stretches along the rows, each end drawn in by what `takes` gives for the side there,
+     * metres square to that side.
+     */
+    stretches(y: number, depth: number, takes: (side: ZoneSide) => number): [number, number][] {
+        const local = (p: Vec2): Vec2 => {
+            const rel: Vec2 = [p[0] - this.centre[0], p[1] - this.centre[1]];
+            return [dot(rel, this.u), dot(rel, this.v)];
+        };
+        const ring = this.zone.shape.outer;
+        // The row's two long edges and its middle, each cut by the Zone's sides.
+        const lines = [y - depth / 2 + 0.01, y, y + depth / 2 - 0.01].map((at) => {
+            const cuts: { x: number; in: number }[] = [];
+            ring.forEach((p, i) => {
+                const [a, b] = [local(p), local(ring[(i + 1) % ring.length]!)];
+                if (a[1] > at === b[1] > at) return;
+                const x = a[0] + ((at - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+                // A side too short to count as one (a slip of the pen) takes nothing.
+                const side = this.sides.find((s) => s.index === i);
+                cuts.push({ x, in: side ? takes(side) / Math.abs(dot(side.inward, this.u)) : 0 });
+            });
+            cuts.sort((p, q) => p.x - q.x);
+            const spans: [number, number][] = [];
+            for (let i = 0; i + 1 < cuts.length; i += 2)
+                spans.push([cuts[i]!.x + cuts[i]!.in, cuts[i + 1]!.x - cuts[i + 1]!.in]);
+            return spans;
+        });
+        return lines
+            .reduce((some, others) =>
+                some.flatMap(([a, b]) =>
+                    others.map(([c, d]): [number, number] => [Math.max(a, c), Math.min(b, d)]),
+                ),
+            )
+            .filter(([a, b]) => b > a);
+    }
+
+    /** Keeps `depth` metres in from a side clear for what comes next. */
+    clearAlong(side: ZoneSide, depth: number) {
+        const middle = add(scale(add(side.a, side.b), 0.5), scale(side.inward, depth / 2));
+        this.keepOut.push(rectangle(middle, side.along, side.length, depth));
+    }
+
+    /** How far the Zone reaches in from `side`, metres. */
+    depthFrom(side: ZoneSide): number {
+        return Math.max(
+            ...this.zone.shape.outer.map((p) =>
+                dot([p[0] - side.a[0], p[1] - side.a[1]], side.inward),
+            ),
+        );
     }
 
     /** The side most nearly facing `side` across the Zone. */
@@ -981,6 +1121,214 @@ function fillDesks(layout: Layout) {
     const single = (front: Vec2) => (x: number, y: number) => deskWithChair(layout.at(x, y), front);
     layout.fill([pair(neg(v)), pair(v)], AISLE);
     layout.fill([single(neg(v)), single(v)], AISLE);
+}
+
+/** The point `along` metres along a side from its start and `depth` in from its face. */
+const inFrom = (side: ZoneSide, along: number, depth: number): Vec2 =>
+    add(add(side.a, scale(side.along, along)), scale(side.inward, side.face + depth));
+
+/** Whether something `w` metres wide, `t` along `side`, would stand in the way in from a door. */
+const inWayIn = (side: ZoneSide, t: number, w: number) =>
+    side.doors.some((door) => Math.abs(t - door.t) < door.width / 2 + DOOR_SIDE + w / 2);
+
+/**
+ * The promo stand on a shop's display strip, facing the main aisle: as near as it fits to `share`
+ * of the way along the front (0 and 1 its corners), never in the way in from a door.
+ */
+function promoStand(layout: Layout, front: ZoneSide, share: number) {
+    const type = 'display-column';
+    const [w] = footprint(type);
+    const places: number[] = [];
+    for (let t = w / 2; t <= front.length - w / 2; t += 0.05)
+        if (!inWayIn(front, t, w)) places.push(t);
+    const wanted = front.length * share;
+    places.sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted));
+    places.some((t) =>
+        layout.one({
+            type,
+            at: inFrom(front, t, DOOR_CLEAR + STRIP_ITEM / 2),
+            front: neg(front.inward),
+        }),
+    );
+}
+
+/**
+ * Low things along a shop's display strip, in line with the promo stand: display tables, and
+ * pallets of boxes among them where `pallets`, a walkway at both ends of each and none in the way
+ * in from a door. The variant picks the end they start from and how far apart they stand.
+ */
+function displayStrip(layout: Layout, front: ZoneSide, pallets: boolean) {
+    const fromStart = layout.pick() < 0.5;
+    const gap = STRIP_GAPS[Math.floor(layout.pick() * STRIP_GAPS.length)]!;
+    let pallet = pallets && layout.pick() < PALLET_SHARE;
+    for (let from = 0; from <= front.length; from += 0.1) {
+        const t = fromStart ? from : front.length - from;
+        const type = pallet ? 'pallet-boxes' : 'table-display-1.2m';
+        const [w] = footprint(type);
+        const item: Placing = {
+            type,
+            at: inFrom(front, t, DOOR_CLEAR + STRIP_ITEM / 2),
+            front: neg(front.inward),
+        };
+        if (inWayIn(front, t, w) || !layout.clearAtEnds(item) || !layout.one(item)) continue;
+        pallet = pallets && layout.pick() < PALLET_SHARE;
+        from += w + gap - 0.1;
+    }
+}
+
+/**
+ * The `i`th shelf of a run of `type`: itself or its twin with other goods, in the order A B B A
+ * B A A B…, which never settles into a pattern as A B A B would.
+ */
+function shelfAt(type: string, i: number): string {
+    let odd = false;
+    for (let bits = i; bits > 0; bits >>= 1) if (bits & 1) odd = !odd;
+    return (odd && OTHER_GOODS[type]) || type;
+}
+
+/** What stands on a shop's floor in rows: how deep a row is, and how one stretch of it is filled. */
+interface ShopRow {
+    depth: number;
+    /** Places row `row` of `rows`, `y` across them, between `from` and `to` along them. */
+    fill(
+        layout: Layout,
+        at: { y: number; row: number; rows: number },
+        from: number,
+        to: number,
+    ): void;
+}
+
+/** Island shelves end to end, an end cap on each end of a row (ADR-0040 update 2026-12-22). */
+const ISLAND_ROW: ShopRow = {
+    depth: footprint('shelf-island-1.2m')[1],
+    fill(layout, { y, row }, from, to) {
+        const type = 'shelf-island-1.2m';
+        const [w] = footprint(type);
+        const [, capDepth] = footprint('shelf-end-0.9m');
+        // Too short for a shelf between two caps (under 2.1 m): the shelf alone.
+        const cap = to - from >= w + 2 * capDepth ? capDepth : 0;
+        for (const units of rowUnits(from, to, w, cap)) {
+            const shelf = (x: number): Placing => ({ type, at: layout.at(x, y), front: layout.v });
+            // Each row begins elsewhere in the order, so neighbours differ too.
+            const place = (xs: number[]) =>
+                xs.forEach((x, i) => layout.one({ ...shelf(x), type: shelfAt(type, i + 3 * row) }));
+            const capAt = (x: number, end: 1 | -1): Placing => ({
+                type: 'shelf-end-0.9m',
+                at: layout.at(x + end * (w / 2 + cap / 2), y),
+                front: scale(layout.u, end),
+                use: USE_CLEAR,
+            });
+            const free = units.filter((x) => layout.fits(shelf(x)));
+            if (cap === 0) {
+                place(free);
+                continue;
+            }
+            // Where an end's cap would stand in the way, the row is a shelf shorter there; a row of
+            // one shelf keeps it, and the cap that fits.
+            const capped = [...free];
+            while (capped.length > 0 && !layout.fits(capAt(capped[0]!, -1))) capped.shift();
+            while (capped.length > 0 && !layout.fits(capAt(capped.at(-1)!, 1))) capped.pop();
+            const shelves = capped.length > 0 ? capped : free;
+            place(shelves);
+            if (shelves.length === 0) continue;
+            layout.one(capAt(shelves[0]!, -1));
+            layout.one(capAt(shelves.at(-1)!, 1));
+        }
+    },
+};
+
+/**
+ * Nesting tables for clothes, one behind another with a walkway between: facing the front, or
+ * `sideways`, their long side along the row, where the shop is too narrow for that. A big shop, of
+ * `MIXED_ROWS` rows or more, has free-standing rails in every other place, as a chessboard has.
+ */
+const tableRow = (sideways: boolean): ShopRow => ({
+    depth: footprint('table-nesting')[sideways ? 1 : 0],
+    fill(layout, { y, row, rows }, from, to) {
+        const type = 'table-nesting';
+        const d = footprint(type)[sideways ? 0 : 1];
+        const n = Math.floor((to - from + SHOP_AISLE) / (d + SHOP_AISLE) + 1e-9);
+        const first = (from + to) / 2 - ((n - 1) * (d + SHOP_AISLE)) / 2;
+        for (let i = 0; i < n; i++)
+            layout.one({
+                type: rows >= MIXED_ROWS && (row + i) % 2 === 1 ? 'rack-clothes-1.2m' : type,
+                at: layout.at(first + i * (d + SHOP_AISLE), y),
+                front: sideways ? layout.v : neg(layout.u),
+            });
+    },
+});
+
+/**
+ * A shop's rows (ADR-0040 update 2026-12-22): along the layout's direction, clear of the display
+ * strip at the front, with aisles of `SHOP_AISLE` between the rows and beside the shelved Walls.
+ * Where one row does not leave that much, its aisles shrink to no less than `AISLE`; where even
+ * that does not fit, there is none, and it returns false.
+ */
+function shopRows(
+    layout: Layout,
+    { depth: d, fill }: ShopRow,
+    { front, strip, wallDepth }: { front: ZoneSide | undefined; strip: number; wallDepth: number },
+): boolean {
+    const { y0, y1 } = layout.extent();
+    /** Kept free in from the front: its own metre, then the strip or, with none, a walkway. */
+    const atFront = (side: ZoneSide) => side.face + (strip > 0 ? DOOR_CLEAR + strip : AISLE);
+    // What each edge of the Zone takes from the rows' width, and whether an aisle must be left
+    // beside it: shelves stand along a Wall or a neighbour, and an open edge's metre is its aisle.
+    const besideRows = (out: Vec2): { takes: number; aisle: boolean } => {
+        const sides = layout.sidesAt(out);
+        if (front && sides.includes(front)) return { takes: atFront(front), aisle: false };
+        const backed = sides.filter((s) => s.kind !== 'open');
+        if (backed.length === 0) return { takes: DOOR_CLEAR, aisle: false };
+        return { takes: Math.max(...backed.map((s) => s.face)) + wallDepth, aisle: true };
+    };
+    const [left, right] = [besideRows(neg(layout.v)), besideRows(layout.v)];
+    const width = y1 - y0 - left.takes - right.takes;
+    const edgeAisles = Number(left.aisle) + Number(right.aisle);
+    const rows = Math.max(
+        1,
+        Math.floor((width + (1 - edgeAisles) * SHOP_AISLE) / (d + SHOP_AISLE) + 1e-9),
+    );
+    const aisles = rows - 1 + edgeAisles;
+    const aisle = aisles > 0 ? (width - rows * d) / aisles : 0;
+    if (width < d || (aisles > 0 && aisle < AISLE + AISLE_SLACK)) return false;
+    const firstRow = y0 + left.takes + (left.aisle ? aisle : 0) + d / 2;
+    // With no aisle to share the width out to, the one row stands in the middle of it.
+    const middle = aisles === 0 ? (width - d) / 2 : 0;
+
+    // An L's inner front is at no edge of the Zone, so what it keeps free is kept here too.
+    if (front) layout.clearAlong(front, atFront(front) - AISLE_SLACK);
+    const endAisle = Math.min(SHOP_AISLE, aisles > 0 ? aisle : SHOP_AISLE);
+    const atEnd = (side: ZoneSide) => {
+        if (side === front) return atFront(side);
+        return side.kind === 'open' ? DOOR_CLEAR : side.face + wallDepth + endAisle;
+    };
+    for (let row = 0; row < rows; row++) {
+        const y = firstRow + middle + row * (d + aisle);
+        for (const [from, to] of layout.stretches(y, d, atEnd))
+            fill(layout, { y, row, rows }, from, to);
+    }
+    return true;
+}
+
+/**
+ * The centres of a row's units, `w` metres wide each, between `from` and `to`, part by part, with
+ * `cap` metres kept at both ends of each part for its end cap. Whole units only: a row is cut by a
+ * cross aisle once they are longer than `ROW_LENGTH`, into even parts, and what is left over goes
+ * to the row's two ends.
+ */
+function rowUnits(from: number, to: number, w: number, cap: number): number[][] {
+    const length = to - from;
+    let parts = 1;
+    let units = Math.floor((length - 2 * cap) / w + 1e-9);
+    while (units * w > ROW_LENGTH + 1e-9) {
+        parts++;
+        units = Math.floor(((length - (parts - 1) * SHOP_AISLE) / parts - 2 * cap) / w + 1e-9);
+    }
+    const part = units * w + 2 * cap + SHOP_AISLE;
+    const first = from + (length - (parts * part - SHOP_AISLE)) / 2 + cap + w / 2;
+    return Array.from({ length: parts }, (_, k) =>
+        Array.from({ length: units }, (_, i) => first + k * part + i * w),
+    );
 }
 
 const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOptions) => void> = {
@@ -1152,7 +1500,7 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
         layout.cornerPlants({ chance: 0.8 });
     },
 
-    shop(layout, zone) {
+    shop(layout, zone, options) {
         // A Zone drawn as narrow as a row of shelves: one row of island shelves down its middle.
         const e = layout.extent();
         if (Math.min(e.x1 - e.x0, e.y1 - e.y0) < 3) {
@@ -1166,48 +1514,54 @@ const RULES: Record<FurnishRule, (layout: Layout, zone: Zone, options: FurnishOp
             const n = Math.floor((span - 0.4) / w);
             for (let i = 0; i < n; i++)
                 layout.one({
-                    type,
+                    type: shelfAt(type, i),
                     at: add(layout.at(0, 0), scale(along, (i - (n - 1) / 2) * w)),
                     front: across,
                     exempt: true,
                 });
             return;
         }
-        const door = layout.entrance();
-        // The counter by the entrance, to one side, facing into the shop.
-        if (door) {
-            const fromStart = layout.pick() < 0.5;
+        const rails = RAIL_CATEGORIES.has(zone.category ?? '');
+        // The rows run in from the front, square to the main aisle, unless a direction is picked.
+        const front = layout.entrance({ byAisle: true });
+        if (front && options.direction === undefined) layout.turn(front.inward);
+        // The counter by the entrance, to one side, facing into the shop; a store with a checkout
+        // has its tills there.
+        const fromStart = layout.pick() < 0.5;
+        if (front && !layout.levelHas('checkout')) {
             const [w] = footprint('counter-1.6m');
-            for (let t = 0.4 + w / 2; t < door.length - w / 2; t += 0.2) {
-                const along = fromStart ? t : door.length - t;
-                const at = add(
-                    add(door.a, scale(door.along, along)),
-                    scale(door.inward, door.face + DOOR_CLEAR + 0.4),
-                );
-                const item: Placing = { type: 'counter-1.6m', at, front: door.inward };
+            for (let t = 0.4 + w / 2; t < front.length - w / 2; t += 0.2) {
+                const along = fromStart ? t : front.length - t;
+                const item: Placing = {
+                    type: 'counter-1.6m',
+                    at: inFrom(front, along, DOOR_CLEAR + 0.4),
+                    front: front.inward,
+                };
                 if (layout.one(item)) {
                     layout.clearInFront(item);
                     break;
                 }
             }
         }
+        const depth = front ? layout.depthFrom(front) : 0;
+        const strip =
+            depth < STRIP_FROM ? 0 : Math.min(STRIP_DEPTH[1], Math.max(STRIP_DEPTH[0], depth / 10));
+        // In a corner before the shelving, which then makes room for it.
+        const aside = front !== undefined && front.length <= PROMO_ASIDE;
+        if (front && strip > 0 && aside) promoStand(layout, front, fromStart ? 1 : 0);
+        const wallTypes = rails
+            ? ['rack-clothes-1.2m']
+            : ['shelf-tall-1.2m', 'shelf-tall-0.9m', 'shelf-tall-0.6m'];
         for (const side of layout.sides)
-            if (side.kind !== 'open' && side !== door)
-                layout.run(side, ['shelf-1.2m', 'shelf-0.9m', 'shelf-0.6m']);
-        const { v } = layout;
-        if (RAIL_CATEGORIES.has(zone.category ?? '')) {
-            const [w, d] = footprint('rack-clothes-1.2m');
-            layout.grid([2 * w, d], [2 * w + AISLE, d + AISLE], (x, y) => [
-                { type: 'rack-clothes-1.2m', at: layout.at(x - w / 2, y), front: v },
-                { type: 'rack-clothes-1.2m', at: layout.at(x + w / 2, y), front: v },
-            ]);
-        } else {
-            const [w, d] = footprint('shelf-island-1.2m');
-            layout.grid([2 * w, d], [2 * w + AISLE, d + AISLE], (x, y) => [
-                { type: 'shelf-island-1.2m', at: layout.at(x - w / 2, y), front: v },
-                { type: 'shelf-island-1.2m', at: layout.at(x + w / 2, y), front: v },
-            ]);
+            if (side.kind !== 'open' && side !== front) layout.run(side, wallTypes);
+
+        if (front && strip > 0) {
+            if (!aside) promoStand(layout, front, fromStart ? 0.75 : 0.25);
+            displayStrip(layout, front, !NO_PALLETS.has(zone.category ?? ''));
         }
+        const room = { front, strip, wallDepth: footprint(wallTypes[0]!)[1] };
+        if (!rails) shopRows(layout, ISLAND_ROW, room);
+        else if (!shopRows(layout, tableRow(false), room)) shopRows(layout, tableRow(true), room);
     },
 
     checkout(layout) {

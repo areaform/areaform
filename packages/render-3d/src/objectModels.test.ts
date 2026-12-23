@@ -4,7 +4,7 @@ import { createObjectModels } from './objectModels.ts';
 import { defaultTheme3D } from './theme3d.ts';
 
 const part = (
-    slot: 'base' | 'dark' | 'accent',
+    slot: 'base' | 'dark' | 'accent' | 'goods',
 ): { geometry: BufferGeometry; slot: typeof slot; repeat?: boolean } => ({
     geometry: new BoxGeometry(0.5, 0.5, 0.5).toNonIndexed(),
     slot,
@@ -24,6 +24,21 @@ describe('Object models', () => {
         expect(load).toHaveBeenCalledOnce();
         expect(load).toHaveBeenCalledWith('https://cdn.example/m/desk-1.6m.glb');
         expect(accentOf(models.get('desk-1.6m')!).sort()).toEqual([0, 1]);
+    });
+
+    it("marks a shelf's goods apart from its accent", async () => {
+        const loaded = vi.fn();
+        const models = createObjectModels(defaultTheme3D, loaded, undefined, async () => [
+            part('accent'),
+            part('goods'),
+        ]);
+        models.get('shelf-1.2m');
+        await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+        const marks = (name: string) => [...models.get('shelf-1.2m')!.getAttribute(name).array];
+        const [accent, goods] = [marks('objectAccent'), marks('objectGoods')];
+        expect(goods).toContain(1);
+        // Every vertex is one or the other here, never both.
+        expect(accent.every((a, i) => a + goods[i]! === 1)).toBe(true);
     });
 
     it('marks no accent on a plant', async () => {

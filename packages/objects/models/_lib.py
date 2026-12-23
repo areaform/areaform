@@ -9,11 +9,15 @@ import re
 import bmesh
 import bpy
 
-SLOTS = ('base', 'dark', 'accent')
+SLOTS = ('base', 'dark', 'accent', 'goods', 'goods-light', 'goods-dark', 'cardboard')
 PREVIEW = {
     'base': (0.86, 0.84, 0.80, 1),
     'dark': (0.25, 0.25, 0.27, 1),
     'accent': (0.23, 0.45, 0.85, 1),
+    'goods': (0.42, 0.60, 0.53, 1),
+    'goods-light': (0.52, 0.72, 0.64, 1),
+    'goods-dark': (0.32, 0.47, 0.41, 1),
+    'cardboard': (0.58, 0.38, 0.21, 1),
 }
 PLANT = {'base': (0.45, 0.58, 0.38, 1), 'dark': (0.55, 0.38, 0.27, 1)}
 CATALOGUE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'catalogue.ts')
@@ -99,6 +103,27 @@ def box(x0, y0, z0, x1, y1, z1, slot='base'):
     v = [bm.verts.new((x, y, z)) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
     quads = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
     _tag([bm.faces.new([v[i] for i in q]) for q in quads], slot)
+
+
+def goods(x0, x1, front, back, z, blocks):
+    """A row of goods standing on a shelf at height z from x0 to x1, its face at y = front and its
+    back at y = back: blocks is [(share of the width, height, slot), ...]. Backs and undersides,
+    which nobody sees, are left out: 8 triangles a block. The faces are wound outwards here, as
+    `finish` cannot tell the outside of an open box."""
+    bm = _state['bm']
+    total = sum(share for share, _, _ in blocks)
+    x = x0
+    for share, height, slot in blocks:
+        a, b = x + 0.008, x + (x1 - x0) * share / total - 0.008
+        x += (x1 - x0) * share / total
+        v = [bm.verts.new((px, py, pz)) for pz in (z, z + height) for py in (front, back) for px in (a, b)]
+        quads = [(0, 1, 5, 4), (4, 5, 7, 6), (2, 0, 4, 6), (1, 3, 7, 5)]
+        if front > back:
+            quads = [tuple(reversed(q)) for q in quads]
+        faces = [bm.faces.new([v[i] for i in q]) for q in quads]
+        _tag(faces, slot)
+        for f in faces:
+            f.tag = True
 
 
 def cyl(x, y, z0, z1, r, sides=8, slot='dark', r_top=None):
@@ -243,7 +268,8 @@ def finish():
             v.co.x -= shift[0]
             v.co.y -= shift[1]
             v.co.z -= shift[2]
-        bmesh.ops.recalc_face_normals(mesh_bm, faces=mesh_bm.faces)
+        bmesh.ops.recalc_face_normals(mesh_bm, faces=[f for f in mesh_bm.faces if not f.tag])
+        mesh_bm.normal_update()
     model_id = _state['id']
     # In a file of many models (show mode) each repeated part is named after its model; `export`
     # names it `repeat`, as the .glb needs.

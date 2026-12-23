@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { clickAt, colourAt, open, pageAt, routeOnPage, test } from './helpers.ts';
 
@@ -431,4 +432,51 @@ test('Wayfinding: the dotted line to a place behind the building goes round it',
         }
     const place = await pageAt(page, [30, 39]);
     expect(Math.hypot(dots.at(-1)!.x - place.x, dots.at(-1)!.y - place.y)).toBeLessThan(1);
+});
+
+test('a plan keeps drawing when another plan on the page is removed', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    const root = fileURLToPath(new URL('../../..', import.meta.url));
+    const frames = await page.evaluate(async (root) => {
+        const { createPixiRenderer } = await import(
+            `/@fs${root}packages/render-2d/src/pixiRenderer.ts`
+        );
+        const doc = await (await fetch(`/@fs${root}samples/expo.json`)).json();
+        const plan = () => {
+            const container = document.createElement('div');
+            container.style.cssText = 'width: 300px; height: 200px';
+            document.body.append(container);
+            return createPixiRenderer({ container });
+        };
+        const nextFrames = async (count: number) => {
+            for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+        };
+
+        const kept = await plan();
+        const removed = await plan();
+        // Drawn more than once, so its batches come from the pool that Pixi shares over the page.
+        for (let i = 0; i < 3; i++) {
+            kept.update(structuredClone(doc));
+            kept.setLevel(doc.levels[0].id);
+            await nextFrames(5);
+        }
+        // Removed before it drew anything, as when a page closes a plan while it still loads.
+        removed.destroy();
+        await nextFrames(5);
+
+        // Still drawing: each frame the plan draws clears its canvas.
+        let drawn = 0;
+        const clear = WebGL2RenderingContext.prototype.clear;
+        WebGL2RenderingContext.prototype.clear = function (mask) {
+            if ((this.canvas as HTMLCanvasElement).parentElement?.style.width === '300px') drawn++;
+            clear.call(this, mask);
+        };
+        await nextFrames(20);
+        WebGL2RenderingContext.prototype.clear = clear;
+        return drawn;
+    }, root);
+    expect(errors).toEqual([]);
+    expect(frames).toBeGreaterThan(5);
 });

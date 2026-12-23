@@ -14,6 +14,7 @@ import {
     type BufferGeometry,
 } from 'three';
 import { createObjectModels, type ObjectModels } from './objectModels.ts';
+import { goodsColour } from './objects.ts';
 import { withTheme3D, type Theme3DOptions } from './theme3d.ts';
 
 export interface ObjectPictureOptions {
@@ -75,23 +76,27 @@ export function pictureCamera(
 }
 
 /**
- * A copy of a model's geometry with its accent parts in `accent`, as each instance's colour paints
- * them in the 3D view: for one model drawn on its own (a picture, the catalogue's viewer).
+ * A copy of a model's geometry with its accent parts in `accent` and its goods in that colour
+ * deepened, as each instance's colours paint them in the 3D view: for one model drawn on its own (a picture, the catalogue's viewer).
  */
-export function withAccent(geometry: BufferGeometry, accent: Color): BufferGeometry {
+export function withInstanceColours(geometry: BufferGeometry, accent: Color): BufferGeometry {
     const painted = geometry.clone();
     const colors = painted.getAttribute('color') as BufferAttribute;
-    const accented = painted.getAttribute('objectAccent') as BufferAttribute | undefined;
-    if (!accented) return painted;
-    for (let i = 0; i < colors.count; i++) {
-        if (accented.getX(i) < 0.5) continue;
-        colors.setXYZ(
-            i,
-            colors.getX(i) * accent.r,
-            colors.getY(i) * accent.g,
-            colors.getZ(i) * accent.b,
-        );
-    }
+    const lay = (mark: string, colour: Color) => {
+        const marked = painted.getAttribute(mark) as BufferAttribute | undefined;
+        if (!marked) return;
+        for (let i = 0; i < colors.count; i++) {
+            if (marked.getX(i) < 0.5) continue;
+            colors.setXYZ(
+                i,
+                colors.getX(i) * colour.r,
+                colors.getY(i) * colour.g,
+                colors.getZ(i) * colour.b,
+            );
+        }
+    };
+    lay('objectAccent', accent);
+    lay('objectGoods', new Color().setRGB(...goodsColour([accent.r, accent.g, accent.b])));
     return painted;
 }
 
@@ -129,7 +134,7 @@ export function createObjectPictures(options: ObjectPictureOptions = {}): Object
             r.setClearColor(0x000000, 0);
             return r;
         })();
-        const painted = withAccent(geometry, accent);
+        const painted = withInstanceColours(geometry, accent);
         painted.computeBoundingBox();
         const box = painted.boundingBox!;
         const { position, target } = pictureCamera(

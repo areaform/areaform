@@ -41,9 +41,19 @@ describe('the catalogue', () => {
     });
 
     it('keeps the shelves one family: the same depth and height', () => {
-        const shelves = ['shelf-0.6m', 'shelf-0.9m', 'shelf-1.2m'].map((id) => objectType(id)!);
-        expect(shelves.map((s) => s.footprint[0])).toEqual([0.6, 0.9, 1.2]);
-        expect(new Set(shelves.map((s) => `${s.footprint[1]}×${s.height}`)).size).toBe(1);
+        for (const family of ['shelf', 'shelf-tall']) {
+            const shelves = ['0.6', '0.9', '1.2'].map((w) => objectType(`${family}-${w}m`)!);
+            expect(shelves.map((s) => s.footprint[0])).toEqual([0.6, 0.9, 1.2]);
+            expect(new Set(shelves.map((s) => `${s.footprint[1]}×${s.height}`)).size).toBe(1);
+        }
+        // A shelf's twin differs in its goods alone: the same place on the floor.
+        for (const type of ['shelf-tall', 'shelf-island'])
+            expect(objectType(`${type}-alt-1.2m`)!.footprint).toEqual(
+                objectType(`${type}-1.2m`)!.footprint,
+            );
+        // An end cap closes a row of island shelves: as wide as they are deep, and as high.
+        const [island, end] = [objectType('shelf-island-1.2m')!, objectType('shelf-end-0.9m')!];
+        expect([end.footprint[0], end.height]).toEqual([island.footprint[1], island.height]);
     });
 
     it('lists the Types for a Space Kind first', () => {

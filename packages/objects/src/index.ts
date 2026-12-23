@@ -19,10 +19,13 @@ export {
 export {
     checkModel,
     glbParts,
+    GOODS_SLOTS,
     MAX_PLANT_TRIANGLES,
+    MAX_GOODS_TRIANGLES,
     MAX_TRIANGLES,
     modelSize,
     REPEAT_NODE,
+    type GoodsSlot,
     type ModelPart,
 } from './glb.ts';
 export {
