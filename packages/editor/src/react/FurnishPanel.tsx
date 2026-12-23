@@ -20,7 +20,7 @@ export function FurnishPanel({
     const i18n = useI18n();
     const state = useControllerState(controller);
     if (!controller || !state || state.view !== '2d') return null;
-    const rule = !zone.restricted && furnishRule(doc.kind, zone.category);
+    const rule = !zone.restricted && furnishRule(doc.kind, zone.category, doc.categories);
     const furnish = state.furnish?.zoneId === zone.id ? state.furnish : null;
     return (
         <>
@@ -57,7 +57,7 @@ export function FurnishPanel({
                                 aria-pressed={furnish.side === null}
                                 onClick={() => controller.setFurnishSide(null)}
                             >
-                                {i18n.t('furnish.longest')}
+                                {i18n.t('furnish.automatic')}
                             </button>
                             <button
                                 type="button"

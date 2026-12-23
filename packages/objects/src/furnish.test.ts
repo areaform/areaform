@@ -348,6 +348,320 @@ describe('what a rule proposes (code review)', () => {
     });
 });
 
+describe('shop rows (ADR-0040 update 2026-12-22)', () => {
+    /** A shelf's Type, its twin with other goods counted as the same shelf. */
+    const sameShelf = (type: string) => type.replace('-alt-', '-');
+
+    it('mixes two versions of a shelf along the Walls and in the rows, in no short pattern', () => {
+        const { doc, level } = room('mall', 'supermarket', 20, 16);
+        const { objects } = applied(doc, level, 'z');
+        for (const type of ['shelf-tall', 'shelf-island']) {
+            const own = objects.filter((o) => o.type === `${type}-1.2m`).length;
+            const other = objects.filter((o) => o.type === `${type}-alt-1.2m`).length;
+            expect(other, type).toBeGreaterThan(5);
+            expect(Math.abs(own - other) / (own + other), type).toBeLessThan(0.3);
+        }
+        const x = objects.find((o) => o.type.startsWith('shelf-island'))!.position[0];
+        const row = objects
+            .filter((o) => o.type.startsWith('shelf-island') && Math.abs(o.position[0] - x) < 0.01)
+            .map((o) => o.type);
+        // Two of a kind stand together somewhere: not A B A B.
+        expect(row.some((type, i) => i > 0 && type === row[i - 1])).toBe(true);
+        expect(new Set(row).size).toBe(2);
+    });
+
+    /** The island shelves' rows: each row's x, and its shelves' y from south to north. */
+    const rowsOf = (objects: { type: string; position: Vec2 }[], type = 'shelf-island-1.2m') => {
+        const rows = new Map<number, number[]>();
+        for (const o of objects.filter((o) => sameShelf(o.type) === type)) {
+            const x = Math.round(o.position[0] * 100) / 100;
+            rows.set(
+                x,
+                [...(rows.get(x) ?? []), o.position[1]].sort((a, b) => a - b),
+            );
+        }
+        return [...rows].sort(([a], [b]) => a - b);
+    };
+
+    it('runs unbroken rows in from the front, 2 m apart, though the Zone is wider than deep', () => {
+        const { doc, level } = room('mall', 'books', 20, 12);
+        const rows = rowsOf(applied(doc, level, 'z').objects);
+        expect(rows.length).toBeGreaterThan(3);
+        for (const [i, [x, ys]] of rows.entries()) {
+            expect(ys.length).toBeGreaterThan(3);
+            ys.slice(1).forEach((y, k) => expect(y - ys[k]!).toBeCloseTo(1.2));
+            if (i > 0) expect(x - rows[i - 1]![0] - 0.9).toBeGreaterThanOrEqual(2 - 0.01);
+        }
+        expect(objectProblems(doc)).toEqual([]);
+    });
+
+    it('narrows the aisles of one row down to 1.2 m, and leaves the row out under that', () => {
+        const rows = (w: number) => {
+            const { doc, level } = room('mall', 'books', w, 14.8);
+            const objects = applied(doc, level, 'z').objects;
+            expect(objectProblems(doc)).toEqual([]);
+            expect(objects.some((o) => o.type === 'shelf-tall-1.2m')).toBe(true);
+            return rowsOf(objects).length;
+        };
+        expect(rows(5)).toBe(1);
+        expect(rows(4)).toBe(0);
+    });
+
+    it('cuts a row longer than 12 m with a 2 m cross aisle, and no shorter one', () => {
+        const gaps = (d: number) => {
+            const { doc, level } = room('mall', 'books', 8, d);
+            const [, ys] = rowsOf(applied(doc, level, 'z').objects)[0]!;
+            return ys.slice(1).flatMap((y, i) => (y - ys[i]! > 1.21 ? [y - ys[i]! - 1.2] : []));
+        };
+        expect(gaps(17)).toEqual([]);
+        const long = gaps(24);
+        expect(long).toHaveLength(1);
+        // 2 m between the two end caps, 0.45 m deep each.
+        expect(long[0]).toBeCloseTo(2 + 2 * 0.45);
+    });
+
+    it('closes both ends of a row with an end cap, facing away from it', () => {
+        const { doc, level } = room('mall', 'books', 12, 12);
+        const { objects } = applied(doc, level, 'z');
+        const caps = objects.filter((o) => o.type === 'shelf-end-0.9m');
+        const rows = rowsOf(objects);
+        expect(rows.length).toBeGreaterThan(1);
+        expect(caps).toHaveLength(rows.length * 2);
+        for (const [x, ys] of rows) {
+            const [south, north] = caps
+                .filter((c) => Math.abs(c.position[0] - x) < 0.01)
+                .sort((a, b) => a.position[1] - b.position[1]);
+            expect(ys[0]! - south!.position[1]).toBeCloseTo(0.6 + 0.225);
+            expect(north!.position[1] - ys.at(-1)!).toBeCloseTo(0.6 + 0.225);
+            // Rotation 0 faces south.
+            expect(Math.cos((south!.rotation * Math.PI) / 180)).toBeCloseTo(1);
+            expect(Math.cos((north!.rotation * Math.PI) / 180)).toBeCloseTo(-1);
+        }
+    });
+
+    it('has a cap on both ends beside a counter too, the row a shelf shorter there', () => {
+        for (const d of [6.6, 7.9, 9, 11]) {
+            const { doc, level } = room('mall', 'books', 4.5, d);
+            const { objects } = applied(doc, level, 'z');
+            const count = (type: string) =>
+                objects.filter((o) => sameShelf(o.type) === type).length;
+            expect(count('shelf-island-1.2m'), `${d} m`).toBeGreaterThan(0);
+            // At 6.6 m the row is one shelf, which the counter leaves room for one cap.
+            expect(count('shelf-end-0.9m'), `${d} m`).toBe(d < 7 ? 1 : 2);
+            expect(objectProblems(doc)).toEqual([]);
+        }
+    });
+
+    it('mixes rails in among the tables of a big clothes shop only', () => {
+        const onFloor = (w: number) => {
+            const { doc, level } = room('mall', 'fashion', w, 20);
+            const { objects } = applied(doc, level, 'z');
+            expect(objectProblems(doc)).toEqual([]);
+            // Clear of the rails along the Walls.
+            const inside = objects.filter(
+                ({ position: [x, y] }) => x > 2.5 && x < w - 0.5 && y > 2.5 && y < 19.5,
+            );
+            return ['table-nesting', 'rack-clothes-1.2m'].map(
+                (type) => inside.filter((o) => o.type === type).length,
+            );
+        };
+        const [tables, rails] = onFloor(18);
+        expect(Math.abs(tables! - rails!)).toBeLessThanOrEqual(2);
+        expect(rails).toBeGreaterThan(5);
+        expect(onFloor(6)[1]).toBe(0);
+    });
+
+    it('turns the nesting tables sideways in a clothes shop too narrow for them', () => {
+        for (const w of [4.6, 4.8, 6]) {
+            const { doc, level } = room('mall', 'fashion', w, 14);
+            const { objects } = applied(doc, level, 'z');
+            expect(
+                objects.some((o) => o.type === 'table-nesting'),
+                `${w} m`,
+            ).toBe(true);
+            expect(objectProblems(doc)).toEqual([]);
+        }
+    });
+
+    it('has a table on the strip of a small shop, and Shuffle varies the strip without pallets', () => {
+        const strips = (w: number) =>
+            Array.from({ length: 20 }, (_, variant) => {
+                const { doc, level } = openShop(w);
+                const { objects } = furnishZone(doc, level.id, 'z', { variant })!;
+                level.objects = objects;
+                expect(objectProblems(doc)).toEqual([]);
+                const on = (type: string) =>
+                    objects.filter((o) => o.type === type).map((o) => o.position[0].toFixed(2));
+                expect(on('display-column'), `${w} m`).toHaveLength(1);
+                return on('table-display-1.2m').sort().join();
+            });
+        for (const w of [6.5, 8]) expect(strips(w), `${w} m`).not.toContain('');
+        expect(new Set(strips(16)).size).toBeGreaterThan(4);
+    });
+
+    it('sets low tables on the display strip, and pallets only where they belong', () => {
+        const strip = (category: string) => {
+            const found = new Set<string>();
+            for (let variant = 0; variant < 6; variant++) {
+                const { doc, level } = room('mall', category, 16, 14);
+                const { objects } = furnishZone(doc, level.id, 'z', { variant })!;
+                level.objects = objects;
+                expect(objectProblems(doc), `${category} ${variant}`).toEqual([]);
+                const low = objects.filter((o) => /^(table-display|pallet)/.test(o.type));
+                expect(low.length, `${category} ${variant}`).toBeGreaterThan(1);
+                const xs = low.map((o) => o.position[0]).sort((a, b) => a - b);
+                xs.slice(1).forEach((x, i) => expect(x - xs[i]! - 1.2).toBeGreaterThan(1.18));
+                for (const o of low) found.add(o.type);
+            }
+            return found;
+        };
+        expect(strip('supermarket')).toContain('pallet-boxes');
+        expect(strip('books')).not.toContain('pallet-boxes');
+    });
+
+    it('stands the promo stand clear of the way in, wherever the door is', () => {
+        for (let at = 1; at <= 11; at += 0.5) {
+            const { doc, level } = room('mall', 'books', 12, 15);
+            level.openings[0] = { ...level.openings[0]!, offset: at } as (typeof level.openings)[0];
+            const { objects } = furnishZone(doc, level.id, 'z')!;
+            const stand = objects.find((o) => o.type === 'display-column');
+            expect(stand, `door at ${at}`).toBeDefined();
+            expect(Math.abs(stand!.position[0] - (1 + at)), `door at ${at}`).toBeGreaterThan(0.94);
+        }
+    });
+
+    /** A bookshop `w` metres wide between two others, open to a mall's aisle in the south. */
+    const openShop = (w: number) => {
+        const doc = createSpace({ name: 'M', kind: 'mall', size: [w + 4, 22] });
+        const level = doc.levels[0]!;
+        const zone = (id: string, category: string, x0: number, x1: number): Zone => ({
+            id,
+            category,
+            shape: { outer: square(x0, 5, x1, 20) },
+        });
+        level.zones = [
+            zone('z', 'books', 2, 2 + w),
+            zone('l', 'unit', 0, 2),
+            zone('r', 'unit', 2 + w, 4 + w),
+        ];
+        return { doc, level };
+    };
+
+    it('has a promo stand in a narrow open-fronted shop too', () => {
+        for (const w of [5, 5.5, 6.4, 7.5]) {
+            const { doc, level } = openShop(w);
+            const types = applied(doc, level, 'z').objects.map((o) => o.type);
+            expect(types, `${w} m`).toContain('display-column');
+            expect(objectProblems(doc)).toEqual([]);
+        }
+    });
+
+    /** An L open to the south: a deep arm (x 1–17) and a shorter one (x 17–35) from y 1 or `y`. */
+    const ell = (outer: Vec2[]) => {
+        const doc = createSpace({ name: 'L', kind: 'mall', size: [40, 30] });
+        const level = doc.levels[0]!;
+        level.zones = [{ id: 'z', category: 'books', shape: { outer } }];
+        return { doc, level };
+    };
+
+    it("cuts an L's long rows only, by each row's own length", () => {
+        const { doc, level } = ell([
+            [1, 1],
+            [35, 1],
+            [35, 15],
+            [17, 15],
+            [17, 25],
+            [1, 25],
+        ]);
+        const rows = rowsOf(furnishZone(doc, level.id, 'z', { direction: Math.PI / 2 })!.objects);
+        const cut = (ys: number[]) => ys.slice(1).some((y, i) => y - ys[i]! > 1.21);
+        const [long, short] = [rows.filter(([x]) => x < 16), rows.filter(([x]) => x > 18)];
+        expect(long.length).toBeGreaterThan(2);
+        expect(short.length).toBeGreaterThan(2);
+        expect(long.every(([, ys]) => cut(ys))).toBe(true);
+        expect(short.some(([, ys]) => cut(ys))).toBe(false);
+    });
+
+    it("keeps the strip free at a front that is an L's inner side", () => {
+        // The door is in the Wall along the inner side, y 10, from x 17 to 35.
+        const { doc, level } = ell([
+            [1, 1],
+            [17, 1],
+            [17, 10],
+            [35, 10],
+            [35, 28],
+            [1, 28],
+        ]);
+        level.wallNodes = [
+            { id: 'a', position: [17, 10] },
+            { id: 'b', position: [35, 10] },
+        ];
+        level.walls = [{ id: 'w', a: 'a', b: 'b', thickness: 0.1 }];
+        level.openings = [
+            { id: 'd', kind: 'door', host: 'wall', wallId: 'w', offset: 9, width: 1 },
+        ];
+        const shelves = applied(doc, level, 'z').objects.filter(
+            (o) => sameShelf(o.type) === 'shelf-island-1.2m' && o.position[0] > 17.5,
+        );
+        expect(shelves.length).toBeGreaterThan(5);
+        // 1 m clear and a strip of 2 m or more, to the first shelf's end.
+        for (const o of shelves) expect(o.position[1] - 0.6).toBeGreaterThanOrEqual(13);
+        expect(objectProblems(doc)).toEqual([]);
+    });
+
+    it('follows a direction picked by hand', () => {
+        const { doc, level } = room('mall', 'books', 20, 12);
+        const { objects } = furnishZone(doc, level.id, 'z', { direction: 0 })!;
+        const ys = objects
+            .filter((o) => sameShelf(o.type) === 'shelf-island-1.2m')
+            .map((o) => o.position[1]);
+        expect(new Set(ys.map((y) => y.toFixed(2))).size).toBeLessThan(5);
+    });
+
+    it('leaves the counter out where the Level has a checkout Zone', () => {
+        const counters = (extra: Zone[]) => {
+            const { doc, level } = room('store', 'department', 12, 10);
+            level.zones.push(...extra);
+            const { objects } = furnishZone(doc, level.id, 'z')!;
+            return objects.filter((o) => o.type === 'counter-1.6m').length;
+        };
+        expect(counters([])).toBe(1);
+        const tills = { outer: square(13.2, 1, 13.8, 2) };
+        expect(counters([{ id: 't', category: 'checkout', shape: tills }])).toBe(0);
+    });
+
+    it('hangs clothes along the Walls, with no shelves', () => {
+        const { doc, level } = room('mall', 'fashion', 10, 12);
+        const types = new Set(applied(doc, level, 'z').objects.map((o) => o.type));
+        expect(types).toContain('rack-clothes-1.2m');
+        expect(types).toContain('table-nesting');
+        expect([...types].filter((t) => t.startsWith('shelf'))).toEqual([]);
+        expect(objectProblems(doc)).toEqual([]);
+    });
+
+    it("furnishes a store's own Category as a department, but no Preset's and in no other kind", () => {
+        const own = [
+            { id: 'tools', label: 'Narzędzia' },
+            { id: 'wc', label: 'Toalety' },
+        ];
+        expect(furnishRule('store', 'tools', own)).toBe('shop');
+        expect(furnishRule('store', 'wc', own)).toBeUndefined();
+        // Built in elsewhere, but not in a store: departments there. A walkway's id stays one.
+        for (const id of ['kitchen', 'bathroom', 'office', 'corridor'])
+            expect(furnishRule('store', id, [{ id, label: id }])).toBe(
+                id === 'corridor' ? 'plants' : 'shop',
+            );
+        expect(furnishRule('store', 'gone', own)).toBeUndefined();
+        expect(furnishRule('office', 'tools', own)).toBeUndefined();
+        const { doc, level } = room('store', 'tools', 12, 10);
+        expect(furnishZone(doc, level.id, 'z')).toBeUndefined();
+        doc.categories = own;
+        expect(furnishZone(doc, level.id, 'z')!.objects.length).toBeGreaterThan(10);
+        level.zones[0]!.restricted = true;
+        expect(furnishZone(doc, level.id, 'z')).toBeUndefined();
+    });
+});
+
 describe('longestSide', () => {
     it('turns a round Zone square to the page', () => {
         const octagon: Vec2[] = Array.from({ length: 8 }, (_, i) => {

@@ -311,20 +311,23 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     const objectGroup = new Group();
     scene.add(objectGroup);
     /**
-     * Each model's per-instance stretch buffer, kept on its geometry and grown as needed, so
-     * redrawing makes no new buffers; an instance past a mesh's count is never drawn. The geometry
+     * A model's per-instance buffer of three numbers (its stretch, its goods' colour), kept on its
+     * geometry and grown as needed, so redrawing makes no new buffers; an instance past a mesh's count is never drawn. The geometry
      * belongs to `objectModels`, whose `dispose` frees it with this buffer.
      */
-    const stretchBufferOn = (geometry: BufferGeometry, count: number) => {
-        const current = geometry.getAttribute('objectStretch') as
-            InstancedBufferAttribute | undefined;
+    const instanceBufferOn = (
+        geometry: BufferGeometry,
+        name: 'objectStretch' | 'instanceGoods',
+        count: number,
+    ) => {
+        const current = geometry.getAttribute(name) as InstancedBufferAttribute | undefined;
         if (current && current.count >= count) return current;
         const attribute = new InstancedBufferAttribute(
             new Float32Array(Math.max(16, 2 ** Math.ceil(Math.log2(count))) * 3),
             3,
         );
         attribute.setUsage(DynamicDrawUsage);
-        geometry.setAttribute('objectStretch', attribute);
+        geometry.setAttribute(name, attribute);
         return attribute;
     };
     const clearObjects = () => {
@@ -335,14 +338,17 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     const repeatMesh = (geometry: BufferGeometry, copies: RepeatCopy[]) => {
         const mesh = new InstancedMesh(geometry, objectMaterial, copies.length);
         mesh.renderOrder = OBJECT_ORDER;
-        const stretchBuffer = stretchBufferOn(geometry, copies.length);
+        const stretchBuffer = instanceBufferOn(geometry, 'objectStretch', copies.length);
+        const goodsBuffer = instanceBufferOn(geometry, 'instanceGoods', copies.length);
         const colour = new Color();
         copies.forEach((copy, i) => {
             mesh.setMatrixAt(i, copy.matrix);
             mesh.setColorAt(i, colour.setRGB(...copy.accent));
             stretchBuffer.setXYZ(i, ...NO_STRETCH);
+            goodsBuffer.setXYZ(i, ...copy.goods);
         });
         stretchBuffer.needsUpdate = true;
+        goodsBuffer.needsUpdate = true;
         mesh.computeBoundingSphere();
         return mesh;
     };
@@ -380,7 +386,8 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
             mesh.renderOrder = OBJECT_ORDER;
             if (!geometry.boundingBox) geometry.computeBoundingBox();
             const { min, max } = geometry.boundingBox!;
-            const stretchBuffer = stretchBufferOn(geometry, instances.length);
+            const stretchBuffer = instanceBufferOn(geometry, 'objectStretch', instances.length);
+            const goodsBuffer = instanceBufferOn(geometry, 'instanceGoods', instances.length);
             let longest = 0;
             const copies: RepeatCopy[] = [];
             instances.forEach((instance, i) => {
@@ -388,6 +395,7 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                 matrix.compose(new Vector3(...instance.position), turn, one);
                 mesh.setMatrixAt(i, matrix);
                 mesh.setColorAt(i, accent.setRGB(...instance.accent));
+                goodsBuffer.setXYZ(i, ...instance.goods);
                 const stretch = stretchAttribute(instance.stretch, [min.x, max.x]);
                 stretchBuffer.setXYZ(i, ...stretch);
                 longest = Math.max(longest, stretch[0]);
@@ -395,9 +403,11 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
                     copies.push({
                         matrix: matrix.clone().multiply(new Matrix4().makeTranslation(x, 0, 0)),
                         accent: instance.accent,
+                        goods: instance.goods,
                     });
             });
             stretchBuffer.needsUpdate = true;
+            goodsBuffer.needsUpdate = true;
             mesh.computeBoundingSphere();
             // Culling must see the longest instance whole, past the model's own ends.
             mesh.boundingSphere!.radius += longest / 2;
@@ -1173,15 +1183,18 @@ export async function createThreeRenderer(options: Renderer3DOptions): Promise<R
     };
 }
 
-/** A copy of a Type's repeated part: where it stands and its Object's accent. */
+/** A copy of a Type's repeated part: where it stands and its Object's colours. */
 interface RepeatCopy {
     matrix: Matrix4;
     accent: Rgb;
+    goods: Rgb;
 }
 
 const OBJECT_DECLARATIONS = /* glsl */ `
     #include <common>
     attribute float objectAccent;
+    attribute float objectGoods;
+    attribute vec3 instanceGoods;
     uniform float objectGrow;
 `;
 // Up from the floor: the model's own heights, before its instance places and turns it.
@@ -1189,12 +1202,13 @@ const OBJECT_VERTEX = /* glsl */ `
     vec3 transformed = vec3(position);
     transformed.y *= objectGrow;
 `;
-// The slots' colours, with the instance's accent only on the accent parts.
+// The slots' colours, with the instance's accent and goods colours only on their parts.
 const OBJECT_COLOR = /* glsl */ `
     vColor = vec4(1.0);
     vColor.rgb *= color.rgb;
     #ifdef USE_INSTANCING_COLOR
         vColor.rgb *= mix(vec3(1.0), instanceColor.xyz, objectAccent);
+        vColor.rgb *= mix(vec3(1.0), instanceGoods, objectGoods);
     #endif
 `;
 

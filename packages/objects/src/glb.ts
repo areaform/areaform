@@ -85,7 +85,13 @@ export function modelSize(parts: ModelPart[], plant = false) {
 /** The most triangles a model may have; plants may have more (docs/notes/object-models.md). */
 export const MAX_TRIANGLES = 300;
 export const MAX_PLANT_TRIANGLES = 500;
-const SLOTS = new Set(['base', 'dark', 'accent']);
+/** Shelving with goods on it may have more too. */
+export const MAX_GOODS_TRIANGLES = 400;
+/** The slots of the goods on a shelf, in three shades (docs/notes/object-models.md). */
+export const GOODS_SLOTS = ['goods', 'goods-light', 'goods-dark'] as const;
+export type GoodsSlot = (typeof GOODS_SLOTS)[number];
+const GOODS: ReadonlySet<string> = new Set(GOODS_SLOTS);
+const SLOTS: ReadonlySet<string> = new Set(['base', 'dark', 'accent', 'cardboard', ...GOODS_SLOTS]);
 
 /**
  * What in a `.glb` breaks the model standard (docs/notes/object-models.md), in plain words; empty
@@ -133,12 +139,15 @@ export function checkModel(bytes: Uint8Array, plant = false): string[] {
             (sum, p) => sum + (json.accessors[p.indices ?? p.attributes.POSITION]?.count ?? 0) / 3,
             0,
         );
-    const limit = plant ? MAX_PLANT_TRIANGLES : MAX_TRIANGLES;
+    const stocked = parts.some((p) => GOODS.has(p.slot));
+    const limit = plant ? MAX_PLANT_TRIANGLES : stocked ? MAX_GOODS_TRIANGLES : MAX_TRIANGLES;
     if (triangles > limit * 1.1)
         problems.push(`It has ${triangles} triangles; keep it to about ${limit}.`);
     for (const material of json.materials ?? [])
         if (!SLOTS.has(material.name ?? ''))
-            problems.push(`Material "${material.name ?? ''}" is not one of base, dark and accent.`);
+            problems.push(
+                `Material "${material.name ?? ''}" is not one of ${[...SLOTS].join(', ')}.`,
+            );
     if (plant && parts.some((p) => p.slot === 'accent')) problems.push('A plant has no accent.');
     if (json.images?.length || json.textures?.length)
         problems.push('It has textures; models have none.');
