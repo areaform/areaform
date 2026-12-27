@@ -48,12 +48,13 @@
         "@areaform/objects": "workspace:*",
         "@areaform/render-2d": "workspace:*",
         "@areaform/render-3d": "workspace:*",
-        "@modelcontextprotocol/sdk": "^1.32.1",
+        "@modelcontextprotocol/server": "^2.6.0",
         "@resvg/resvg-js": "^2.6.2",
         "three": "^0.186.1",
         "zod": "^4.6.7"
     },
     "devDependencies": {
+        "@modelcontextprotocol/client": "^2.6.0",
         "@types/node": "^24.19.2",
         "vitest": "^5.0.5"
     }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { createServer } from './server.ts';
 
-await createServer().connect(new StdioServerTransport());
+// One server, so one Draft, for the connection; it answers the 2026-07-28 protocol and the older ones.
+serveStdio(() => createServer());
