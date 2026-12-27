@@ -4,8 +4,8 @@
 //   node packages/mcp/eval/demo-hall-agent.ts <frame screenshot.png> <out dir> [figma frame url]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const [screenshot, out, FIGMA] = process.argv.slice(2);
 if (!screenshot || !out) {

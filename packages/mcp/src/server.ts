@@ -1,7 +1,6 @@
 import { type Command, type Vec2 } from '@areaform/core';
 import { existsSync, readFileSync } from 'node:fs';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { commandReference } from './commandReference.ts';
 import {
