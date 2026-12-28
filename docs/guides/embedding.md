@@ -439,7 +439,7 @@ Drag to orbit, right-drag or `Shift`-drag to pan, and scroll to zoom towards the
 
 Without WebGL 2 the **3D** button is greyed out, and a View asked to start in 3D starts in 2D (unless `views` leaves 2D out).
 
-On Areaform's hosting, the owner picks how `embed.js` first shows a Space in the Publish dialog (**Show the plan first as**): the 2D plan, 3D, or `auto`, which is 3D when the plan is at least 480 px wide and 2D on a phone. The choice reaches the client's site on its next page load, with no new Publish. A page can say otherwise with `data-view` on the snippet's element, or `?af-view=` in its address (for a QR code), each `2d`, `3d` or `auto`; `data-view` comes first. The address parameter has the `af-` prefix, so it never takes the site's own `?view=` for ours; `embed.js` reads the page's address and never changes it:
+On Areaform's hosting, the owner picks how `embed.js` first shows a Space in the Publish dialog (**Show the plan first as**): the 2D plan, 3D, or `auto`, which is 3D when the plan is at least 480 px wide and 2D on a phone. A Space made since 2026-12-28 starts in 3D with the tour. The choice reaches the client's site on its next page load, with no new Publish. A page can say otherwise with `data-view` on the snippet's element, or `?af-view=` in its address (for a QR code), each `2d`, `3d` or `auto`; `data-view` comes first. The address parameter has the `af-` prefix, so it never takes the site's own `?view=` for ours; `embed.js` reads the page's address and never changes it:
 
 ```html
 <div data-areaform="sp_…" data-view="auto"></div>
